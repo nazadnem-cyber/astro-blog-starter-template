@@ -1,15 +1,15 @@
 ---
-title: "Markdown Style Guide"
-description: "Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro."
+title: "Руководство по стилю Markdown"
+description: "Пример базового синтаксиса Markdown, который можно использовать при написании контента в Astro."
 pubDate: "Jun 19 2024"
 heroImage: "/blog-placeholder-1.jpg"
 ---
 
-Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.
+Пример базового синтаксиса Markdown, который можно использовать при написании контента в Astro.
 
-## Headings
+## Заголовки
 
-The following HTML `<h1>`—`<h6>` elements represent six levels of section headings. `<h1>` is the highest section level while `<h6>` is the lowest.
+Следующие HTML-элементы `<h1>`—`<h6>` представляют шесть уровней заголовков разделов. `<h1>` — самый высокий уровень раздела, а `<h6>` — самый низкий.
 
 # H1
 
@@ -23,79 +23,79 @@ The following HTML `<h1>`—`<h6>` elements represent six levels of section head
 
 ###### H6
 
-## Paragraph
+## Абзац
 
-Xerum, quo qui aut unt expliquam qui dolut labo. Aque venitatiusda cum, voluptionse latur sitiae dolessi aut parist aut dollo enim qui voluptate ma dolestendit peritin re plis aut quas inctum laceat est volestemque commosa as cus endigna tectur, offic to cor sequas etum rerum idem sintibus eiur? Quianimin porecus evelectur, cum que nis nust voloribus ratem aut omnimi, sitatur? Quiatem. Nam, omnis sum am facea corem alique molestrunt et eos evelece arcillit ut aut eos eos nus, sin conecerem erum fuga. Ri oditatquam, ad quibus unda veliamenimin cusam et facea ipsamus es exerum sitate dolores editium rerore eost, temped molorro ratiae volorro te reribus dolorer sperchicium faceata tiustia prat.
+Далеко-далеко за словесными горами, в стране гласных и согласных, живут рыбные тексты. Вдали от всех они обитают в буквенных домах на берегу Семантика большого языкового океана. Маленький ручеёк Даль журчит по всей стране и обеспечивает её всеми необходимыми правилами. Эта парадигматическая страна, в которой жареные члены предложения залетают прямо в рот. Даже всемогущая пунктуация не имеет власти над рыбными текстами, ведущими безорфографичный образ жизни.
 
-Itatur? Quiatae cullecum rem ent aut odis in re eossequodi nonsequ idebis ne sapicia is sinveli squiatum, core et que aut hariosam ex eat.
+Однажды одна маленькая строчка решила выйти на прогулку по огромной стране. Взяв с собой безопасную инициативу, она отправилась в путь, и вскоре ей встретились подзаголовки, запятые и точки.
 
-## Images
+## Изображения
 
-### Syntax
-
-```markdown
-![Alt text](./full/or/relative/path/of/image)
-```
-
-### Output
-
-![blog placeholder](/blog-placeholder-about.jpg)
-
-## Blockquotes
-
-The blockquote element represents content that is quoted from another source, optionally with a citation which must be within a `footer` or `cite` element, and optionally with in-line changes such as annotations and abbreviations.
-
-### Blockquote without attribution
-
-#### Syntax
+### Синтаксис
 
 ```markdown
-> Tiam, ad mint andaepu dandae nostion secatur sequo quae.  
-> **Note** that you can use _Markdown syntax_ within a blockquote.
+![Альтернативный текст](./полный/или/относительный/путь/к/изображению)
 ```
 
-#### Output
+### Результат
 
-> Tiam, ad mint andaepu dandae nostion secatur sequo quae.  
-> **Note** that you can use _Markdown syntax_ within a blockquote.
+![заглушка блога](/blog-placeholder-about.jpg)
 
-### Blockquote with attribution
+## Цитаты
 
-#### Syntax
+Элемент цитаты представляет содержимое, взятое из другого источника, при необходимости с указанием авторства, которое должно находиться внутри элемента `footer` или `cite`, а также с возможными встроенными изменениями, например примечаниями и сокращениями.
+
+### Цитата без указания автора
+
+#### Синтаксис
 
 ```markdown
-> Don't communicate by sharing memory, share memory by communicating.<br>
-> — <cite>Rob Pike[^1]</cite>
+> Далеко-далеко за словесными горами живут рыбные тексты.  
+> **Обратите внимание**, что внутри цитаты можно использовать _разметку Markdown_.
 ```
 
-#### Output
+#### Результат
 
-> Don't communicate by sharing memory, share memory by communicating.<br>
-> — <cite>Rob Pike[^1]</cite>
+> Далеко-далеко за словесными горами живут рыбные тексты.  
+> **Обратите внимание**, что внутри цитаты можно использовать _разметку Markdown_.
 
-[^1]: The above quote is excerpted from Rob Pike's [talk](https://www.youtube.com/watch?v=PAAkCSZUG1c) during Gopherfest, November 18, 2015.
+### Цитата с указанием автора
 
-## Tables
-
-### Syntax
+#### Синтаксис
 
 ```markdown
-| Italics   | Bold     | Code   |
-| --------- | -------- | ------ |
-| _italics_ | **bold** | `code` |
+> Не общайтесь через разделяемую память — разделяйте память через общение.<br>
+> — <cite>Роб Пайк[^1]</cite>
 ```
 
-### Output
+#### Результат
 
-| Italics   | Bold     | Code   |
-| --------- | -------- | ------ |
-| _italics_ | **bold** | `code` |
+> Не общайтесь через разделяемую память — разделяйте память через общение.<br>
+> — <cite>Роб Пайк[^1]</cite>
 
-## Code Blocks
+[^1]: Приведённая цитата взята из [доклада](https://www.youtube.com/watch?v=PAAkCSZUG1c) Роба Пайка на Gopherfest, 18 ноября 2015 года.
 
-### Syntax
+## Таблицы
 
-we can use 3 backticks ``` in new line and write snippet and close with 3 backticks on new line and to highlight language specific syntax, write one word of language name after first 3 backticks, for eg. html, javascript, css, markdown, typescript, txt, bash
+### Синтаксис
+
+```markdown
+| Курсив   | Жирный     | Код   |
+| -------- | ---------- | ----- |
+| _курсив_ | **жирный** | `код` |
+```
+
+### Результат
+
+| Курсив   | Жирный     | Код   |
+| -------- | ---------- | ----- |
+| _курсив_ | **жирный** | `код` |
+
+## Блоки кода
+
+### Синтаксис
+
+можно использовать 3 обратные кавычки ``` в новой строке, написать фрагмент и закрыть его тремя обратными кавычками на новой строке; чтобы включить подсветку синтаксиса конкретного языка, напишите одно слово с названием языка после первых трёх кавычек, например html, javascript, css, markdown, typescript, txt, bash
 
 ````markdown
 ```html
@@ -112,7 +112,7 @@ we can use 3 backticks ``` in new line and write snippet and close with 3 backti
 ```
 ````
 
-### Output
+### Результат
 
 ```html
 <!doctype html>
@@ -127,88 +127,88 @@ we can use 3 backticks ``` in new line and write snippet and close with 3 backti
 </html>
 ```
 
-## List Types
+## Типы списков
 
-### Ordered List
+### Упорядоченный список
 
-#### Syntax
+#### Синтаксис
 
 ```markdown
-1. First item
-2. Second item
-3. Third item
+1. Первый пункт
+2. Второй пункт
+3. Третий пункт
 ```
 
-#### Output
+#### Результат
 
-1. First item
-2. Second item
-3. Third item
+1. Первый пункт
+2. Второй пункт
+3. Третий пункт
 
-### Unordered List
+### Неупорядоченный список
 
-#### Syntax
+#### Синтаксис
 
 ```markdown
-- List item
-- Another item
-- And another item
+- Пункт списка
+- Ещё один пункт
+- И ещё один пункт
 ```
 
-#### Output
+#### Результат
 
-- List item
-- Another item
-- And another item
+- Пункт списка
+- Ещё один пункт
+- И ещё один пункт
 
-### Nested list
+### Вложенный список
 
-#### Syntax
+#### Синтаксис
 
 ```markdown
-- Fruit
-  - Apple
-  - Orange
-  - Banana
-- Dairy
-  - Milk
-  - Cheese
+- Фрукты
+  - Яблоко
+  - Апельсин
+  - Банан
+- Молочные продукты
+  - Молоко
+  - Сыр
 ```
 
-#### Output
+#### Результат
 
-- Fruit
-  - Apple
-  - Orange
-  - Banana
-- Dairy
-  - Milk
-  - Cheese
+- Фрукты
+  - Яблоко
+  - Апельсин
+  - Банан
+- Молочные продукты
+  - Молоко
+  - Сыр
 
-## Other Elements — abbr, sub, sup, kbd, mark
+## Другие элементы — abbr, sub, sup, kbd, mark
 
-### Syntax
+### Синтаксис
 
 ```markdown
-<abbr title="Graphics Interchange Format">GIF</abbr> is a bitmap image format.
+<abbr title="Формат обмена графическими изображениями">GIF</abbr> — это формат растровых изображений.
 
 H<sub>2</sub>O
 
 X<sup>n</sup> + Y<sup>n</sup> = Z<sup>n</sup>
 
-Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd> to end the session.
+Нажмите <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd>, чтобы завершить сеанс.
 
-Most <mark>salamanders</mark> are nocturnal, and hunt for insects, worms, and other small creatures.
+Большинство <mark>саламандр</mark> ведут ночной образ жизни и охотятся на насекомых, червей и других мелких существ.
 ```
 
-### Output
+### Результат
 
-<abbr title="Graphics Interchange Format">GIF</abbr> is a bitmap image format.
+<abbr title="Формат обмена графическими изображениями">GIF</abbr> — это формат растровых изображений.
 
 H<sub>2</sub>O
 
 X<sup>n</sup> + Y<sup>n</sup> = Z<sup>n</sup>
 
-Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd> to end the session.
+Нажмите <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd>, чтобы завершить сеанс.
 
-Most <mark>salamanders</mark> are nocturnal, and hunt for insects, worms, and other small creatures.
+Большинство <mark>саламандр</mark> ведут ночной образ жизни и охотятся на насекомых, червей и других мелких существ.
