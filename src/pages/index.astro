@@ -10,7 +10,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
+	<body class="space-page">
 		<Header />
 		<main>
 			<h1>🧑‍🚀 Hello, Astronaut!</h1>
@@ -48,3 +48,124 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 		<Footer />
 	</body>
 </html>
+
+<style is:global>
+	/* Космический фон только для главной страницы */
+	body.space-page {
+		min-height: 100vh;
+		color: #cdd8f2;
+		background-color: #05060f;
+		background-image:
+			radial-gradient(60% 50% at 82% -5%, rgba(99, 102, 241, 0.35), transparent 70%),
+			radial-gradient(45% 40% at 6% 18%, rgba(217, 70, 239, 0.16), transparent 70%),
+			radial-gradient(60% 45% at 50% 108%, rgba(14, 165, 233, 0.18), transparent 70%),
+			radial-gradient(1.4px 1.4px at 24px 33px, #fff, transparent 60%),
+			radial-gradient(1.7px 1.7px at 150px 71px, #e8f0ff, transparent 60%),
+			radial-gradient(1.2px 1.2px at 61px 200px, #d6e4ff, transparent 60%),
+			radial-gradient(2px 2px at 240px 180px, #fff, transparent 60%),
+			radial-gradient(1px 1px at 120px 150px, #cbd9ff, transparent 60%),
+			radial-gradient(1.3px 1.3px at 200px 40px, #fff, transparent 60%),
+			radial-gradient(1.6px 1.6px at 90px 250px, #e2ecff, transparent 60%),
+			radial-gradient(2.2px 2.2px at 300px 300px, #fff, transparent 60%);
+		background-size:
+			auto,
+			auto,
+			auto,
+			180px 180px,
+			227px 227px,
+			263px 263px,
+			311px 311px,
+			197px 197px,
+			241px 241px,
+			293px 293px,
+			340px 340px;
+		background-repeat:
+			no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat,
+			repeat;
+		background-attachment: fixed;
+	}
+
+	body.space-page h1,
+	body.space-page h2,
+	body.space-page h3,
+	body.space-page h4,
+	body.space-page h5,
+	body.space-page h6 {
+		color: #f4f7ff;
+	}
+
+	body.space-page a {
+		color: #93b6ff;
+	}
+
+	body.space-page a:hover {
+		color: #c3d6ff;
+	}
+
+	body.space-page code {
+		background-color: rgba(255, 255, 255, 0.12);
+		color: #e9efff;
+	}
+
+	body.space-page pre {
+		background-color: rgba(6, 9, 22, 0.75);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	body.space-page blockquote {
+		border-left-color: #93b6ff;
+		color: #dee6ff;
+	}
+
+	body.space-page hr {
+		border-top-color: rgba(255, 255, 255, 0.16);
+	}
+
+	body.space-page main {
+		margin: 2.5rem auto;
+		padding: 2.5em 2em;
+		background: rgba(9, 13, 30, 0.55);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 20px;
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+		backdrop-filter: blur(3px);
+	}
+
+	body.space-page header {
+		background: rgba(7, 10, 24, 0.72);
+		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07);
+		backdrop-filter: blur(8px);
+	}
+
+	body.space-page nav a {
+		color: #cfd9f2;
+	}
+
+	body.space-page nav a:hover {
+		color: #fff;
+	}
+
+	body.space-page nav a.active {
+		border-bottom-color: #93b6ff;
+	}
+
+	body.space-page footer {
+		background: transparent;
+		color: #93a2c4;
+	}
+
+	body.space-page footer .social-links a {
+		color: #93a2c4;
+	}
+
+	body.space-page footer .social-links a:hover {
+		color: #fff;
+	}
+
+	@media (max-width: 720px) {
+		body.space-page main {
+			padding: 1.5em 1.25em;
+			margin: 1.5rem auto;
+		}
+	}
+</style>
