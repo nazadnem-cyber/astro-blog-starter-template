@@ -2,11 +2,12 @@
 interface Props {
   size?: number;
   src?: string;
+  showWordmark?: boolean;
   class?: string;
   alt?: string;
 }
 
-const { size = 38, src, class: className, alt = 'IVA' } = Astro.props;
+const { size = 38, src, showWordmark = true, class: className, alt = 'IVA' } = Astro.props;
 ---
 
 {src ? (

@@ -1,1 +1,258 @@
+---
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 
+const year = new Date().getFullYear();
+
+const nav = [
+  { label: 'Главная', href: '/' },
+  { label: 'Услуги', href: '/services/' },
+  { label: 'О компании', href: '/about/' },
+  { label: 'Новости', href: '/news/' },
+  { label: 'Контакты', href: '/contacts/' },
+  { label: 'Политика конфиденциальности', href: '/privacy/' },
+];
+
+const serviceLinks = [
+  { label: 'Техническая поддержка', href: '/services/#it-support' },
+  { label: 'Создание сайтов', href: '/services/#web-development' },
+  { label: 'SMM', href: '/services/#smm' },
+  { label: 'Продвижение на Авито', href: '/services/#avito' },
+  { label: 'Фирменный стиль', href: '/services/#branding' },
+  { label: 'Мерч и кастомизация', href: '/services/#merch' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" aria-label={`${site.brand} — на главную`}>
+          <Logo size={44} />
+        </a>
+        <p>{site.description}</p>
+        <div class="footer-messengers">
+          <a class="btn btn--tg btn--sm" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={18} />
+            Telegram
+          </a>
+          <a class="btn btn--wa btn--sm" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={18} />
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <nav class="footer-col" aria-label="Навигация в подвале">
+        <h2 class="footer-title">Разделы</h2>
+        <ul role="list">
+          {nav.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Услуги в подвале">
+        <h2 class="footer-title">Услуги</h2>
+        <ul role="list">
+          {serviceLinks.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="footer-col footer-contacts">
+        <h2 class="footer-title">Контакты</h2>
+        <a class="footer-contact" href={`tel:${site.phoneHref}`}>
+          <Icon name="phone" size={17} />
+          {site.phone}
+        </a>
+        <a class="footer-contact" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={17} />
+          {site.email}
+        </a>
+        <a class="footer-contact" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="telegram" size={17} />
+          {site.telegram}
+        </a>
+        <p class="footer-note"><Icon name="clock" size={16} /> {site.schedule}</p>
+        <p class="footer-note"><Icon name="map-pin" size={16} /> {site.geography}</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        <p>{site.legalName}</p>
+        <p>ИНН {site.inn} · ОГРНИП {site.ogrnip}</p>
+      </div>
+      <div class="footer-meta">
+        <a href="/privacy/">Политика конфиденциальности</a>
+        <p>© {year} {site.brand}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(760px 420px at 8% 0%, rgba(46, 91, 255, 0.07), transparent 62%),
+      radial-gradient(620px 360px at 96% 100%, rgba(255, 107, 61, 0.06), transparent 60%),
+      var(--surface-2);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 0.8fr));
+    gap: clamp(28px, 5vw, 64px);
+    padding-block: clamp(52px, 7vw, 80px) 46px;
+  }
+
+  .footer-brand p {
+    max-width: 38ch;
+    margin-top: 18px;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .footer-messengers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .footer-title {
+    margin-bottom: 16px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .footer-col ul {
+    display: grid;
+    gap: 2px;
+    list-style: none;
+  }
+
+  .footer-col li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    transition: color 0.25s var(--ease);
+  }
+
+  .footer-col li a:hover {
+    color: var(--it);
+  }
+
+  .footer-contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .footer-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    color: var(--ink);
+    font-size: 0.93rem;
+    font-weight: 500;
+  }
+
+  .footer-contact svg {
+    color: var(--ink-soft);
+  }
+
+  .footer-contact:hover {
+    color: var(--it);
+  }
+
+  .footer-contact:hover svg {
+    color: var(--it);
+  }
+
+  .footer-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .footer-note svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 22px 26px;
+    border-top: 1px solid rgba(231, 224, 210, 0.9);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .footer-legal p + p {
+    margin-top: 3px;
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .footer-meta a {
+    text-decoration: underline;
+    text-decoration-color: rgba(90, 100, 120, 0.32);
+    text-underline-offset: 3px;
+  }
+
+  .footer-meta a:hover {
+    color: var(--it);
+  }
+
+  @media (max-width: 1024px) {
+    .footer-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+      gap: 34px;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .footer-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+</style>
