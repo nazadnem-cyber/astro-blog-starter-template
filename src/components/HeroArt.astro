@@ -1,8 +1,8 @@
 ---
 const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
-const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
+const clipId = `hero-clip-${Math.random().toString(36).slice(2, 8)}`;
 
-// Deterministic PRNG
+// Deterministic PRNG — identical picture on every build.
 function makeRandom(seed: number): () => number {
   let t = seed >>> 0;
   return () => {
@@ -17,139 +17,182 @@ function makeRandom(seed: number): () => number {
 const rand = makeRandom(2026);
 const palette = ['#9d6fff', '#ffc53d', '#2dd4bf', '#f472b6', '#3b82f6', '#ff7a45', '#ffffff'];
 
-interface TriangleParticle {
-  x: number;
-  y: number;
-  size: number;
-  rotation: number;
+interface Point { x: number; y: number }
+interface Triangle {
   points: string;
   color: string;
   opacity: number;
-  strokeWidth: number;
+  width: number;
   filled: boolean;
-  delay: string;
-  duration: string;
-  ambient: boolean;
+}
+interface SmoothLine {
+  d: string;
+  color: string;
+  width: number;
+  opacity: number;
+  flow?: boolean;
 }
 
-function getTrianglePoints(cx: number, cy: number, size: number, rot: number): string {
+function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 3; i++) {
-    const a = rot + (i * 2 * Math.PI) / 3 - Math.PI / 2;
+    const a = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
     pts.push(`${(cx + Math.cos(a) * size).toFixed(1)},${(cy + Math.sin(a) * size).toFixed(1)}`);
   }
   return pts.join(' ');
 }
 
-const particles: TriangleParticle[] = [];
+// Catmull–Rom → cubic Bézier: smooth, continuous contours without jagged polygon edges.
+function smoothPath(points: Point[], closed = false): string {
+  if (points.length < 2) return '';
+  const at = (i: number): Point => points[closed ? (i + points.length) % points.length : Math.max(0, Math.min(i, points.length - 1))];
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  const segments = closed ? points.length : points.length - 1;
+  for (let i = 0; i < segments; i++) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return closed ? `${d} Z` : d;
+}
 
-function addTri(x: number, y: number, size: number, ambient = false) {
+const triangles: Triangle[] = [];
+const lines: SmoothLine[] = [];
+
+function addTriangle(x: number, y: number, size: number): void {
   if (x < 15 || x > 545 || y < 15 || y > 505) return;
-
   const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.4;
-  const rot = rand() * Math.PI * 2;
-  
-  particles.push({
-    x,
-    y,
-    size,
-    rotation: rot,
-    points: getTrianglePoints(x, y, size, rot),
+  triangles.push({
+    points: trianglePoints(x, y, size, rand() * Math.PI * 2),
     color,
-    opacity: ambient ? 0.2 + rand() * 0.3 : 0.5 + rand() * 0.5,
-    strokeWidth: 0.8 + rand() * 0.7,
-    filled,
-    delay: `${(rand() * 5).toFixed(2)}s`,
-    duration: `${(3 + rand() * 4).toFixed(2)}s`,
-    ambient,
+    opacity: 0.45 + rand() * 0.5,
+    width: 0.8 + rand() * 0.7,
+    filled: rand() < 0.4,
   });
 }
 
-// Organic brain shape using reference proportions inside the 560x520 circular canvas container
 const hemispheres = [
   { cx: 215, cy: 235, rx: 135, ry: 142 },
   { cx: 375, cy: 235, rx: 135, ry: 142 },
 ];
 
 for (const [idx, h] of hemispheres.entries()) {
-  // Outer perimeter contour
-  for (let i = 0; i < 420; i++) {
-    const theta = (i / 420) * Math.PI * 2;
-    const gyri = 1 + 0.055 * Math.sin(theta * 8) + 0.03 * Math.cos(theta * 13);
-    const scale = 0.96 + rand() * 0.06;
+  // Smooth anatomical outline of each hemisphere.
+  const outline: Point[] = [];
+  for (let i = 0; i < 56; i++) {
+    const theta = (i / 56) * Math.PI * 2;
+    const bump = 1 + 0.05 * Math.sin(theta * 7) + 0.025 * Math.cos(theta * 12);
+    outline.push({
+      x: h.cx + Math.cos(theta) * h.rx * bump,
+      y: h.cy + Math.sin(theta) * h.ry * bump,
+    });
+  }
+  lines.push({ d: smoothPath(outline, true), color: '#9d6fff', width: 2, opacity: 0.55, flow: idx === 0 });
 
-    let rx = h.rx * gyri * scale;
-    let ry = h.ry * gyri * scale;
+  // Curved sulci / gyri ribbons.
+  for (let k = 0; k < 7; k++) {
+    const ribbon: Point[] = [];
+    for (let x = h.cx - 100; x <= h.cx + 100; x += 10) {
+      ribbon.push({
+        x,
+        y: h.cy - 108 + k * 34 + 13 * Math.sin((x - h.cx) / 18 + k * 0.75),
+      });
+    }
+    lines.push({
+      d: smoothPath(ribbon),
+      color: palette[k % palette.length],
+      width: 1.5,
+      opacity: 0.3,
+      flow: k === 3,
+    });
+  }
 
-    const x = h.cx + Math.cos(theta) * rx;
-    const y = h.cy + Math.sin(theta) * ry;
-
+  // Static triangle texture — no per-element animation.
+  for (let i = 0; i < 130; i++) {
+    const theta = (i / 130) * Math.PI * 2;
+    const bump = 1 + 0.05 * Math.sin(theta * 7) + 0.025 * Math.cos(theta * 12);
+    const x = h.cx + Math.cos(theta) * h.rx * bump;
+    const y = h.cy + Math.sin(theta) * h.ry * bump;
     if (idx === 0 && x > 292) continue;
     if (idx === 1 && x < 298) continue;
-
-    addTri(x, y, 3.2 + rand() * 3.2);
+    addTriangle(x, y, 3 + rand() * 3);
   }
 
-  // Internal volume
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 360; i++) {
     const theta = rand() * Math.PI * 2;
-    const r = Math.pow(rand(), 0.65);
-    const x = h.cx + Math.cos(theta) * h.rx * r * 0.96;
-    const y = h.cy + Math.sin(theta) * h.ry * r * 0.96;
-
+    const r = Math.pow(rand(), 0.7);
+    const x = h.cx + Math.cos(theta) * h.rx * r * 0.95;
+    const y = h.cy + Math.sin(theta) * h.ry * r * 0.95;
     if (idx === 0 && x > 290) continue;
     if (idx === 1 && x < 300) continue;
-
-    const fold = Math.sin((x - h.cx) / 10 + Math.cos((y - h.cy) / 13) * 2);
-    if (Math.abs(fold) > 0.7) continue;
-
-    addTri(x, y, 2.5 + rand() * 3.5);
-  }
-
-  // Gyri ribbons
-  for (let k = 0; k < 12; k++) {
-    for (let x = h.cx - 105; x <= h.cx + 105; x += 4) {
-      if (idx === 0 && x > 291) continue;
-      if (idx === 1 && x < 299) continue;
-
-      const y = h.cy - 115 + k * 22 + 11 * Math.sin((x - h.cx) / 15 + k * 0.8);
-      addTri(x + (rand() - 0.5) * 3, y + (rand() - 0.5) * 3, 2.4 + rand() * 3.0);
-    }
+    const fold = Math.sin((x - h.cx) / 12 + Math.cos((y - h.cy) / 15) * 2);
+    if (Math.abs(fold) > 0.72) continue;
+    addTriangle(x, y, 2.4 + rand() * 3.2);
   }
 }
 
-// Cerebellum
-for (let ring = 1; ring <= 5; ring++) {
-  const sc = ring / 5;
-  for (let i = 0; i < 95; i++) {
-    const theta = (i / 95) * Math.PI * 2;
-    const x = 330 + Math.cos(theta) * 75 * sc * (1 + 0.08 * Math.sin(theta * 10));
-    const y = 385 + Math.sin(theta) * 38 * sc * (1 + 0.08 * Math.cos(theta * 6));
-    addTri(x, y, 2.4 + rand() * 3.0);
+// Longitudinal fissure — smooth central divide.
+const fissure: Point[] = [];
+for (let y = 96; y <= 350; y += 16) {
+  fissure.push({ x: 280 + 3 * Math.sin(y / 42), y });
+}
+lines.push({ d: smoothPath(fissure), color: '#ffc53d', width: 2.5, opacity: 0.7, flow: true });
+
+// Cerebellum — nested smooth ridges.
+for (let ring = 1; ring <= 4; ring++) {
+  const scale = ring / 4;
+  const ridge: Point[] = [];
+  for (let i = 0; i < 44; i++) {
+    const theta = (i / 44) * Math.PI * 2;
+    const r = 1 + 0.06 * Math.sin(theta * 9);
+    ridge.push({
+      x: 330 + Math.cos(theta) * 72 * scale * r,
+      y: 385 + Math.sin(theta) * 34 * scale * r,
+    });
+  }
+  lines.push({ d: smoothPath(ridge, true), color: ring % 2 ? '#ffc53d' : '#2dd4bf', width: 1.4, opacity: 0.32 });
+}
+
+// Brain stem.
+for (const offset of [-9, 9]) {
+  const stem: Point[] = [];
+  for (let y = 390; y <= 462; y += 12) {
+    stem.push({ x: 282 + offset + 3 * Math.sin(y / 25), y });
+  }
+  lines.push({ d: smoothPath(stem), color: '#9d6fff', width: 1.6, opacity: 0.42 });
+}
+
+// Cerebellum triangle texture.
+for (let ring = 1; ring <= 4; ring++) {
+  const scale = ring / 4;
+  for (let i = 0; i < 55; i++) {
+    const theta = (i / 55) * Math.PI * 2;
+    addTriangle(
+      330 + Math.cos(theta) * 72 * scale,
+      385 + Math.sin(theta) * 34 * scale,
+      2.3 + rand() * 2.8,
+    );
   }
 }
 
-// Brain stem
-for (let i = 0; i < 65; i++) {
-  const x = 285 + rand() * 38;
-  const y = 415 + rand() * 55;
-  addTri(x, y, 2.2 + rand() * 3.0);
+// Sparse ambient field.
+for (let i = 0; i < 90; i++) {
+  const x = 35 + rand() * 490;
+  const y = 35 + rand() * 450;
+  if (Math.hypot(x - 280, y - 260) > 240) continue;
+  if (hemispheres.some((h) => Math.hypot(x - h.cx, y - h.cy) < 130)) continue;
+  addTriangle(x, y, 1.6 + rand() * 2.4);
 }
 
-// Background floating triangles across circular container
-for (let i = 0; i < 180; i++) {
-  const x = 30 + rand() * 500;
-  const y = 30 + rand() * 460;
-  const dCenter = Math.hypot(x - 280, y - 260);
-  if (dCenter > 240) continue;
-
-  const dLeft = Math.hypot(x - 215, y - 235);
-  const dRight = Math.hypot(x - 375, y - 235);
-  if (dLeft < 135 || dRight < 135) continue;
-
-  addTri(x, y, 1.6 + rand() * 2.8, true);
-}
+// Only a small subset animates: transform + opacity only, no filters.
+const sparks = triangles.filter((_, i) => i % 29 === 0).slice(0, 48);
+const staticTriangles = triangles.filter((t) => !sparks.includes(t));
 ---
 
 <svg
@@ -162,33 +205,60 @@ for (let i = 0; i < 180; i++) {
 >
   <defs>
     <radialGradient id={glowId} cx="50%" cy="45%" r="65%">
-      <stop offset="0%" stop-color="#9d6fff" stop-opacity="0.4"></stop>
-      <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.18"></stop>
+      <stop offset="0%" stop-color="#9d6fff" stop-opacity="0.38"></stop>
+      <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.16"></stop>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
-    <clipPath id="circle-clip">
+    <clipPath id={clipId}>
       <circle cx="280" cy="260" r="248"></circle>
     </clipPath>
   </defs>
 
-  <!-- Circular container with transparent/dark glowing background, no black square -->
   <circle cx="280" cy="260" r="248" fill="#050508" stroke="#2a2a38" stroke-width="2"></circle>
   <circle cx="280" cy="260" r="248" fill={`url(#${glowId})`}></circle>
 
-  <!-- Clipped brain artwork inside the circle -->
-  <g clip-path="url(#circle-clip)">
-    {particles.map((p, index) => (
-      <polygon
-        class:list={['brain-triangle', { 'brain-triangle--ambient': p.ambient }]}
-        points={p.points}
-        fill={p.filled ? p.color : 'none'}
-        stroke={p.filled ? 'none' : p.color}
-        stroke-width={p.strokeWidth}
-        opacity={p.opacity}
-        style={`--pd:${p.delay};--pt:${p.duration};--tx:${((index % 7) - 3) * 1.5}px;--ty:${(((index * 3) % 7) - 3) * 1.5}px`}
-        data-i={index}
-      ></polygon>
-    ))}
+  <g class="brain-core">
+    <g clip-path={`url(#${clipId})`}>
+      <g class="brain-texture">
+        {staticTriangles.map((t) => (
+          <polygon
+            points={t.points}
+            fill={t.filled ? t.color : 'none'}
+            stroke={t.filled ? 'none' : t.color}
+            stroke-width={t.width}
+            opacity={t.opacity}
+          ></polygon>
+        ))}
+      </g>
+
+      <!-- Smooth vector contours and gyri lines -->
+      <g class="brain-lines" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        {lines.map((line) => (
+          <path
+            class:list={{ 'line-flow': line.flow }}
+            d={line.d}
+            stroke={line.color}
+            stroke-width={line.width}
+            opacity={line.opacity}
+          ></path>
+        ))}
+      </g>
+
+      <!-- A few animated sparks for the living effect -->
+      <g class="brain-sparks">
+        {sparks.map((t, i) => (
+          <polygon
+            class:list={['spark', `spark--${i % 3}`]}
+            points={t.points}
+            fill={t.filled ? t.color : 'none'}
+            stroke={t.filled ? 'none' : t.color}
+            stroke-width={t.width}
+            opacity={t.opacity}
+            style={`--sd:${(i * 0.17).toFixed(2)}s`}
+          ></polygon>
+        ))}
+      </g>
+    </g>
   </g>
 </svg>
 
@@ -199,46 +269,82 @@ for (let i = 0; i < 180; i++) {
     overflow: visible;
   }
 
-  .brain-triangle {
+  .brain-core {
+    transform-box: view-box;
+    transform-origin: 280px 235px;
+    animation: brain-breathe 10s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .brain-lines {
+    animation: lines-pulse 9s ease-in-out infinite;
+  }
+
+  .line-flow {
+    stroke-dasharray: 12 16;
+    animation: line-flow 9s linear infinite;
+  }
+
+  .spark {
     transform-box: fill-box;
     transform-origin: center;
-    animation: triangle-shimmer var(--pt) ease-in-out var(--pd) infinite alternate;
+    animation: spark-float 4s ease-in-out infinite;
+    animation-delay: var(--sd, 0s);
   }
 
-  .brain-triangle--ambient {
-    animation-name: triangle-drift;
+  .spark--1 {
+    animation-duration: 5.5s;
+    animation-direction: alternate-reverse;
   }
 
-  @keyframes triangle-shimmer {
-    0% {
-      transform: translate(0, 0) scale(0.9);
-      opacity: 0.35;
-      filter: brightness(0.7);
+  .spark--2 {
+    animation-duration: 6.5s;
+  }
+
+  @keyframes brain-breathe {
+    0%,
+    100% {
+      transform: scale(1);
     }
     50% {
-      transform: translate(var(--tx), var(--ty)) scale(1.15);
-      opacity: 0.95;
-      filter: brightness(1.35) drop-shadow(0 0 4px currentColor);
-    }
-    100% {
-      transform: translate(0, 0) scale(1);
-      opacity: 0.6;
-      filter: brightness(1);
+      transform: scale(1.015);
     }
   }
 
-  @keyframes triangle-drift {
-    0% {
-      transform: translate(0, 0);
-      opacity: 0.2;
+  @keyframes lines-pulse {
+    0%,
+    100% {
+      opacity: 0.8;
     }
     50% {
-      transform: translate(6px, -8px);
-      opacity: 0.45;
+      opacity: 1;
     }
+  }
+
+  @keyframes line-flow {
+    to {
+      stroke-dashoffset: -56;
+    }
+  }
+
+  @keyframes spark-float {
+    0%,
     100% {
-      transform: translate(0, 0);
-      opacity: 0.2;
+      transform: translate(0, 0) scale(0.85);
+      opacity: 0.4;
+    }
+    50% {
+      transform: translate(4px, -6px) scale(1.25);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brain-core,
+    .brain-lines,
+    .line-flow,
+    .spark {
+      animation: none;
     }
   }
 </style>
