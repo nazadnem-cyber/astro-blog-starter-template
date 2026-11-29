@@ -56,15 +56,16 @@ function isActive(href: string): boolean {
             <circle cx="630" cy="96" r="16" fill="#ffffff"></circle>
             <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
           </g>
-          <path d="M668 214C698 240 694 290 718 320C740 348 734 384 752 410" stroke="#15846e" stroke-width="5" stroke-linecap="round" fill="none"></path>
+          <path d="M642 206C620 250 590 300 560 350C530 400 505 440 486 474" stroke="#15846e" stroke-width="5" stroke-linecap="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2">
-            <circle cx="672" cy="220" r="9" fill="#ef4444"></circle>
-            <circle cx="696" cy="250" r="9" fill="#ffc53d"></circle>
-            <circle cx="700" cy="282" r="9" fill="#22c55e"></circle>
-            <circle cx="719" cy="314" r="9" fill="#ef4444"></circle>
-            <circle cx="732" cy="346" r="9" fill="#ffc53d"></circle>
-            <circle cx="739" cy="378" r="9" fill="#22c55e"></circle>
-            <circle cx="752" cy="406" r="9" fill="#ef4444"></circle>
+            <circle class="garland-bulb" cx="638" cy="214" r="9" fill="currentColor" style="color:#ef4444;--gd:0s"></circle>
+            <circle class="garland-bulb" cx="620" cy="248" r="9" fill="currentColor" style="color:#ffc53d;--gd:0.25s"></circle>
+            <circle class="garland-bulb" cx="600" cy="282" r="9" fill="currentColor" style="color:#22c55e;--gd:0.5s"></circle>
+            <circle class="garland-bulb" cx="578" cy="316" r="9" fill="currentColor" style="color:#ef4444;--gd:0.75s"></circle>
+            <circle class="garland-bulb" cx="556" cy="350" r="9" fill="currentColor" style="color:#ffc53d;--gd:1s"></circle>
+            <circle class="garland-bulb" cx="532" cy="384" r="9" fill="currentColor" style="color:#22c55e;--gd:1.25s"></circle>
+            <circle class="garland-bulb" cx="508" cy="418" r="9" fill="currentColor" style="color:#ef4444;--gd:1.5s"></circle>
+            <circle class="garland-bulb" cx="486" cy="470" r="9" fill="currentColor" style="color:#ffc53d;--gd:1.75s"></circle>
           </g>
         </svg>
       </span>
@@ -206,6 +207,32 @@ function isActive(href: string): boolean {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.18s ease-out;
+  }
+
+  .garland-bulb {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: garland-blink 1.8s ease-in-out infinite;
+    animation-delay: var(--gd, 0s);
+  }
+
+  @keyframes garland-blink {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15);
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .garland-bulb {
+      animation: none;
+    }
   }
 
   .desktop-nav {
