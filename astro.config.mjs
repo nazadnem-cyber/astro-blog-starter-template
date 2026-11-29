@@ -2,10 +2,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-export const SITE = 'https://astro-blog-starter-template.pages.dev';
+export const SITE = process.env.SITE_URL || 'https://iva-21y.pages.dev';
 
 export default defineConfig({
   site: SITE,
+  base: process.env.SITE_BASE || '/',
   output: 'static',
   trailingSlash: 'always',
   compressHTML: true,

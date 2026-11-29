@@ -8,13 +8,15 @@ const publicDir = path.join(root, 'public');
 const configPath = path.join(root, 'astro.config.mjs');
 
 const configSource = await readFile(configPath, 'utf8');
-const siteMatch = configSource.match(/export const SITE\s*=\s*['"]([^'"]+)['"]/);
+const siteMatch =
+  configSource.match(/export const SITE\s*=\s*process\.env\.SITE_URL\s*\|\|\s*['"]([^'"]+)['"]/) ||
+  configSource.match(/export const SITE\s*=\s*['"]([^'"]+)['"]/);
 
 if (!siteMatch) {
   throw new Error('Не удалось найти export const SITE в astro.config.mjs');
 }
 
-const site = siteMatch[1].replace(/\/+$/, '');
+const site = (process.env.SITE_URL || siteMatch[1]).replace(/\/+$/, '');
 const host = new URL(site).host;
 
 await mkdir(publicDir, { recursive: true });
