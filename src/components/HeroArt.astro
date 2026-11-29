@@ -16,151 +16,150 @@ function makeRandom(seed: number): () => number {
   };
 }
 
-const rand = makeRandom(99231);
-const palette = ['#8052ff', '#ffb829', '#15846e', '#d94f9a', '#3b6bff', '#ff6b3d', '#ffffff', '#e0c3fc'];
+const rand = makeRandom(10485);
+const palette = ['#9d6fff', '#ffc53d', '#2dd4bf', '#f472b6', '#3b82f6', '#ff7a45', '#ffffff'];
 
-interface Particle {
+interface TriangleParticle {
+  x: number;
+  y: number;
+  size: number;
+  rotation: number;
   points: string;
   color: string;
   opacity: number;
-  width: number;
+  strokeWidth: number;
   filled: boolean;
   delay: string;
   duration: string;
-  ambient?: boolean;
+  ambient: boolean;
 }
 
-function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
+function getTrianglePoints(cx: number, cy: number, size: number, rot: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 3; i++) {
-    const a = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
+    const a = rot + (i * 2 * Math.PI) / 3 - Math.PI / 2;
     pts.push(`${(cx + Math.cos(a) * size).toFixed(1)},${(cy + Math.sin(a) * size).toFixed(1)}`);
   }
   return pts.join(' ');
 }
 
-const particles: Particle[] = [];
+const particles: TriangleParticle[] = [];
 
-function addParticle(x: number, y: number, size: number, ambient = false): void {
-  if (x < 15 || x > 545 || y < 15 || y > 505) return;
-  
+function addTri(x: number, y: number, size: number, ambient = false) {
+  if (x < 10 || x > 550 || y < 10 || y > 510) return;
+
   // Exclude center card area for logo
-  const lx = (x - 280) / 64;
-  const ly = (y - 250) / 64;
+  const lx = (x - 280) / 62;
+  const ly = (y - 250) / 62;
   if (lx * lx + ly * ly < 1.0) return;
 
   const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.4;
+  const filled = rand() < 0.35;
+  const rot = rand() * Math.PI * 2;
+  
   particles.push({
-    points: trianglePoints(x, y, size, rand() * 360),
+    x,
+    y,
+    size,
+    rotation: rot,
+    points: getTrianglePoints(x, y, size, rot),
     color,
-    opacity: ambient ? 0.2 + rand() * 0.3 : 0.5 + rand() * 0.5,
-    width: 0.8 + rand() * 1.2,
+    opacity: ambient ? 0.15 + rand() * 0.25 : 0.45 + rand() * 0.55,
+    strokeWidth: 0.8 + rand() * 0.8,
     filled,
-    delay: `${(rand() * 6).toFixed(2)}s`,
-    duration: `${(3.5 + rand() * 4).toFixed(2)}s`,
+    delay: `${(rand() * 5).toFixed(2)}s`,
+    duration: `${(3 + rand() * 4).toFixed(2)}s`,
     ambient,
   });
 }
 
-// True anatomical brain shape matching the reference screenshot:
-// Two distinct massive hemispheres with natural asymmetric lobes, 
-// a clear deep longitudinal fissure (split) down the middle,
-// dense textured gyri/sulci folds filling the volume,
-// and a distinct cerebellum + brainstem at the bottom-left/center.
-
+// Exact reference contour construction:
+// A rich, dense, smoothly rounded organic brain shape (large frontal lobe top-left, occipital lobe bottom-right, deep longitudinal cleft down the middle).
 const hemispheres = [
-  // Left Hemisphere (shifted left, natural organic shape)
-  { cx: 205, cy: 215, rx: 125, ry: 135 },
-  // Right Hemisphere (shifted right)
-  { cx: 355, cy: 215, rx: 125, ry: 135 },
+  // Left hemisphere
+  { cx: 200, cy: 215, rx: 128, ry: 136 },
+  // Right hemisphere
+  { cx: 360, cy: 215, rx: 128, ry: 136 },
 ];
 
 for (const [idx, h] of hemispheres.entries()) {
-  // Dense outer boundary layer (gyri crust)
-  for (let i = 0; i < 320; i++) {
-    const theta = (i / 320) * Math.PI * 2;
-    // Multi-frequency sinusoidal bumpiness for realistic brain convolutions
-    const gyri = 1 + 0.07 * Math.sin(theta * 9 + h.cx) + 0.04 * Math.sin(theta * 17) + 0.02 * Math.cos(theta * 25);
-    const scale = 0.95 + rand() * 0.08;
-    
+  // 1. Dense outer perimeter contour (smooth dense layer of triangles outlining the brain)
+  for (let i = 0; i < 380; i++) {
+    const theta = (i / 380) * Math.PI * 2;
+    // Smooth natural gyri wave modulation
+    const gyri = 1 + 0.05 * Math.sin(theta * 8) + 0.025 * Math.cos(theta * 14);
+    const scale = 0.96 + rand() * 0.06;
+
     let rx = h.rx * gyri * scale;
     let ry = h.ry * gyri * scale;
-    
-    // Frontal lobe is wider, occipital/temporal tapers smoothly
-    if (theta > Math.PI * 0.5 && theta < Math.PI * 1.5) {
-      rx *= 0.94;
-    }
 
     const x = h.cx + Math.cos(theta) * rx;
     const y = h.cy + Math.sin(theta) * ry;
-    
-    // Prevent particles from crossing the exact center fissure
+
+    // Strict boundary for center fissure
     if (idx === 0 && x > 275) continue;
     if (idx === 1 && x < 285) continue;
 
-    addParticle(x, y, 2.5 + rand() * 3.5);
+    addTri(x, y, 3.2 + rand() * 3.2);
   }
 
-  // Deep volumetric sulci & gyri folds filling the interior
-  for (let i = 0; i < 700; i++) {
+  // 2. Volumetric internal packing with dense overlapping triangle mesh (smooth gradient fill like reference)
+  for (let i = 0; i < 900; i++) {
     const theta = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand());
-    const x = h.cx + Math.cos(theta) * h.rx * r * 0.94;
-    const y = h.cy + Math.sin(theta) * h.ry * r * 0.94;
-    
+    const r = Math.pow(rand(), 0.7); // smooth radial distribution
+    const x = h.cx + Math.cos(theta) * h.rx * r * 0.95;
+    const y = h.cy + Math.sin(theta) * h.ry * r * 0.95;
+
     if (idx === 0 && x > 274) continue;
     if (idx === 1 && x < 286) continue;
 
-    // Organic fold pattern (sulci channels)
-    const fold = Math.sin((x - h.cx) / 11 + Math.cos((y - h.cy) / 14) * 2.2);
-    if (Math.abs(fold) > 0.65) continue; // leaves natural dark sulci gaps
+    // Sulci folding filter for organic curves
+    const fold = Math.sin((x - h.cx) / 10 + Math.cos((y - h.cy) / 13) * 2);
+    if (Math.abs(fold) > 0.72) continue;
 
-    addParticle(x, y, 2.0 + rand() * 3.8);
+    addTri(x, y, 2.5 + rand() * 3.5);
   }
 
-  // Curved anatomical sulcus ribbon lines inside hemispheres
-  for (let k = 0; k < 9; k++) {
-    for (let x = h.cx - 95; x <= h.cx + 95; x += 5) {
+  // 3. Flowing gyri sulcus ribbons for smooth organic internal texture
+  for (let k = 0; k < 11; k++) {
+    for (let x = h.cx - 95; x <= h.cx + 95; x += 4.5) {
       if (idx === 0 && x > 273) continue;
       if (idx === 1 && x < 287) continue;
 
-      const y = h.cy - 100 + k * 26 + 12 * Math.sin((x - h.cx) / 16 + k * 0.9);
-      addParticle(x + (rand() - 0.5) * 4, y + (rand() - 0.5) * 4, 2.2 + rand() * 3.2);
+      const y = h.cy - 105 + k * 23 + 10 * Math.sin((x - h.cx) / 15 + k * 0.8);
+      addTri(x + (rand() - 0.5) * 3, y + (rand() - 0.5) * 3, 2.4 + rand() * 3.0);
     }
   }
 }
 
-// Cerebellum at bottom right/center (ridged layered structure as in reference)
-for (let ring = 1; ring <= 6; ring++) {
-  const scale = ring / 6;
-  for (let i = 0; i < 85; i++) {
-    const theta = (i / 85) * Math.PI * 2;
-    const ridge = 1 + 0.08 * Math.sin(theta * 11);
-    const x = 310 + Math.cos(theta) * 75 * scale * ridge;
-    const y = 355 + Math.sin(theta) * 38 * scale * ridge;
-    addParticle(x, y, 2.2 + rand() * 3.2);
+// Cerebellum cluster at the bottom center/right
+for (let ring = 1; ring <= 5; ring++) {
+  const sc = ring / 5;
+  for (let i = 0; i < 90; i++) {
+    const theta = (i / 90) * Math.PI * 2;
+    const x = 315 + Math.cos(theta) * 70 * sc * (1 + 0.08 * Math.sin(theta * 10));
+    const y = 360 + Math.sin(theta) * 35 * sc * (1 + 0.08 * Math.cos(theta * 6));
+    addTri(x, y, 2.4 + rand() * 3.0);
   }
 }
 
-// Brain stem extending downwards
-for (let i = 0; i < 50; i++) {
-  const x = 270 + rand() * 40;
-  const y = 385 + rand() * 55;
-  addParticle(x, y, 2.2 + rand() * 3.2);
+// Brain stem tapering downward smoothly
+for (let i = 0; i < 60; i++) {
+  const x = 272 + rand() * 36;
+  const y = 390 + rand() * 65;
+  addTri(x, y, 2.2 + rand() * 3.0);
 }
 
-// Swarming ambient triangle particles floating across the entire canvas (matching reference background)
-for (let i = 0; i < 180; i++) {
-  const x = 20 + rand() * 520;
-  const y = 20 + rand() * 480;
-  
-  // Skip if inside core brain volume
-  const dLeft = Math.hypot(x - 205, y - 215);
-  const dRight = Math.hypot(x - 355, y - 215);
-  if (dLeft < 115 || dRight < 115) continue;
+// Background floating ambient triangles (matching reference starfield / particle field)
+for (let i = 0; i < 200; i++) {
+  const x = 15 + rand() * 530;
+  const y = 15 + rand() * 490;
 
-  addParticle(x, y, 1.8 + rand() * 3.0, true);
+  const dLeft = Math.hypot(x - 200, y - 215);
+  const dRight = Math.hypot(x - 360, y - 215);
+  if (dLeft < 125 || dRight < 125) continue;
+
+  addTri(x, y, 1.6 + rand() * 2.8, true);
 }
 ---
 
@@ -176,9 +175,9 @@ for (let i = 0; i < 180; i++) {
     <pattern id={dotId} width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
     </pattern>
-    <radialGradient id={glowId} cx="40%" cy="30%" r="80%">
-      <stop offset="0%" stop-color="#8052ff" stop-opacity="0.32"></stop>
-      <stop offset="50%" stop-color="#ffb829" stop-opacity="0.14"></stop>
+    <radialGradient id={glowId} cx="45%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#9d6fff" stop-opacity="0.38"></stop>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.15"></stop>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
     <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
@@ -189,19 +188,19 @@ for (let i = 0; i < 180; i++) {
     </clipPath>
   </defs>
 
-  <rect x="28" y="24" width="504" height="472" rx="40" fill="#060609" stroke="#2a2a38"></rect>
+  <rect x="28" y="24" width="504" height="472" rx="40" fill="#050508" stroke="#2a2a38"></rect>
   <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
-  <circle cx="260" cy="210" r="280" fill={`url(#${glowId})`}></circle>
+  <circle cx="270" cy="210" r="270" fill={`url(#${glowId})`}></circle>
 
   {particles.map((p, index) => (
     <polygon
-      class:list={['brain-particle', { 'brain-particle--ambient': p.ambient }]}
+      class:list={['brain-triangle', { 'brain-triangle--ambient': p.ambient }]}
       points={p.points}
       fill={p.filled ? p.color : 'none'}
       stroke={p.filled ? 'none' : p.color}
-      stroke-width={p.width}
+      stroke-width={p.strokeWidth}
       opacity={p.opacity}
-      style={`--pd:${p.delay};--pt:${p.duration};--tx:${((index % 9) - 4) * 1.8}px;--ty:${(((index * 5) % 9) - 4) * 1.8}px`}
+      style={`--pd:${p.delay};--pt:${p.duration};--tx:${((index % 7) - 3) * 1.5}px;--ty:${(((index * 3) % 7) - 3) * 1.5}px`}
       data-i={index}
     ></polygon>
   ))}
@@ -227,13 +226,13 @@ for (let i = 0; i < 180; i++) {
     overflow: visible;
   }
 
-  .brain-particle {
+  .brain-triangle {
     transform-box: fill-box;
     transform-origin: center;
-    animation: triangle-float var(--pt) cubic-bezier(0.4, 0, 0.6, 1) var(--pd) infinite alternate;
+    animation: triangle-shimmer var(--pt) ease-in-out var(--pd) infinite alternate;
   }
 
-  .brain-particle--ambient {
+  .brain-triangle--ambient {
     animation-name: triangle-drift;
   }
 
@@ -242,35 +241,35 @@ for (let i = 0; i < 180; i++) {
     animation: hero-float 8s ease-in-out infinite;
   }
 
-  @keyframes triangle-float {
+  @keyframes triangle-shimmer {
     0% {
-      transform: translate(0, 0) scale(0.85);
+      transform: translate(0, 0) scale(0.9);
       opacity: 0.35;
-      filter: brightness(0.8);
+      filter: brightness(0.7);
     }
     50% {
-      transform: translate(var(--tx), var(--ty)) scale(1.2);
-      opacity: 1;
-      filter: brightness(1.3) drop-shadow(0 0 3px currentColor);
+      transform: translate(var(--tx), var(--ty)) scale(1.15);
+      opacity: 0.95;
+      filter: brightness(1.35) drop-shadow(0 0 4px currentColor);
     }
     100% {
-      transform: translate(0, 0) scale(0.95);
-      opacity: 0.5;
+      transform: translate(0, 0) scale(1);
+      opacity: 0.6;
       filter: brightness(1);
     }
   }
 
   @keyframes triangle-drift {
     0% {
-      transform: translate(0, 0) rotate(0deg);
+      transform: translate(0, 0);
       opacity: 0.2;
     }
     50% {
-      transform: translate(8px, -10px) rotate(180deg);
-      opacity: 0.5;
+      transform: translate(6px, -8px);
+      opacity: 0.45;
     }
     100% {
-      transform: translate(0, 0) rotate(360deg);
+      transform: translate(0, 0);
       opacity: 0.2;
     }
   }
