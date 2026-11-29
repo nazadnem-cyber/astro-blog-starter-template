@@ -541,7 +541,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   if (errorPanel) errorPanel.hidden = true;
 
   const requestController = new AbortController();
-  const timeout = window.setTimeout(() => requestController.abort(), 8000);
+  const timeout = window.setTimeout(() => requestController.abort(), 6000);
 
   try {
     let sent = false;
@@ -597,16 +597,15 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    // Last resort: set a one-tap Telegram link with the lead text prefilled
-    const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
-    form.dataset.pendingLead = leadText;
-    const tgLink = form.querySelector<HTMLAnchorElement>('[data-telegram-fallback]');
-    if (tgLink) tgLink.href = `https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`;
-    const successText = form.querySelector<HTMLElement>('[data-form-success-text]');
-    if (successText) {
-      successText.textContent = 'Автоотправка недоступна с этого устройства. Нажмите «Отправить в Telegram» — сообщение откроется с готовым текстом заявки.';
+    if (!sent) {
+      // Nothing was delivered: show an honest error with a one-tap Telegram link.
+      const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
+      form.dataset.pendingLead = leadText;
+      const tgLink = form.querySelector<HTMLAnchorElement>('[data-telegram-fallback]');
+      if (tgLink) tgLink.href = `https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`;
+      showFormError(form, 'Автоотправка недоступна. Нажмите «Отправить в Telegram» в панели ниже — там уже готов текст заявки.');
+      return;
     }
-    showFormPanel(form, 'success');
   } catch {
     showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
   } finally {
