@@ -1,4 +1,4 @@
-export type DirectionId = 'it' | 'marketing' | 'design';
+﻿export type DirectionId = 'it' | 'marketing' | 'design';
 
 export interface Direction {
   id: DirectionId;
@@ -20,6 +20,12 @@ export interface Service {
   description: string;
   includes: string[];
   icon: string;
+  /** Median market entry price in Yekaterinburg (research in PRICE_RESEARCH.md). */
+  priceFrom: string;
+  /** Typical delivery time. */
+  term: string;
+  /** Marks a service that combines several directions. */
+  complex?: boolean;
 }
 
 export const directions: Direction[] = [
@@ -27,9 +33,9 @@ export const directions: Direction[] = [
     id: 'it',
     label: 'ИТ-услуги',
     shortLabel: 'ИТ',
-    title: 'Техника, сайты и реклама работают как одна система',
+    title: 'Техника и сайты работают как одна система',
     description:
-      'Поддерживаем оборудование, чиним то, что сломалось, собираем сайты и запускаем рекламу. Чтобы касса печатала чек, сайт открывался, а заявки находили вас.',
+      'Поддерживаем оборудование, чиним то, что сломалось, собираем сайты и настраиваем рабочие процессы. Чтобы касса печатала чек, сайт открывался, а сотрудники занимались бизнесом, а не настройками.',
     promise: 'От одного сбойного принтера до полного ИТ-контура магазина или офиса.',
     color: 'var(--it)',
     soft: 'var(--it-soft)',
@@ -76,6 +82,8 @@ export const services: Service[] = [
       'Помощь сотрудникам в рабочее время',
     ],
     icon: 'headset',
+    priceFrom: '1 500 ₽/мес за рабочее место',
+    term: 'от 3 дней',
   },
   {
     slug: 'software-setup',
@@ -91,6 +99,8 @@ export const services: Service[] = [
       'Проверка совместимости с оборудованием',
     ],
     icon: 'settings',
+    priceFrom: '3 000 ₽',
+    term: '1–2 дня',
   },
   {
     slug: 'equipment-diagnostics',
@@ -106,6 +116,8 @@ export const services: Service[] = [
       'ПК, ноутбуки и периферия',
     ],
     icon: 'scan',
+    priceFrom: '1 500 ₽',
+    term: '1–3 дня',
   },
   {
     slug: 'web-development',
@@ -121,10 +133,13 @@ export const services: Service[] = [
       'SEO-база и техническая оптимизация',
     ],
     icon: 'code',
+    priceFrom: '70 000 ₽',
+    term: '3–6 недель',
+    complex: true,
   },
   {
     slug: 'ads',
-    direction: 'it',
+    direction: 'marketing',
     title: 'Настройка рекламных кампаний',
     short: 'Запускаем рекламу там, где вас уже ищут.',
     description:
@@ -136,6 +151,8 @@ export const services: Service[] = [
       'Еженедельный контроль бюджета',
     ],
     icon: 'target',
+    priceFrom: '25 000 ₽',
+    term: '1–2 недели',
   },
   {
     slug: 'it-consulting',
@@ -151,6 +168,8 @@ export const services: Service[] = [
       'Разбор рисков и точек роста',
     ],
     icon: 'compass',
+    priceFrom: '15 000 ₽',
+    term: '3–5 дней',
   },
   {
     slug: 'hardware-selection',
@@ -166,6 +185,8 @@ export const services: Service[] = [
       'Программное обеспечение и лицензии',
     ],
     icon: 'cpu',
+    priceFrom: '5 000 ₽',
+    term: '2–4 дня',
   },
   {
     slug: 'computer-repair',
@@ -181,6 +202,8 @@ export const services: Service[] = [
       'Переустановка и настройка системы',
     ],
     icon: 'wrench',
+    priceFrom: '700 ₽',
+    term: '1–3 дня',
   },
   {
     slug: 'content-management',
@@ -196,6 +219,8 @@ export const services: Service[] = [
       'Ответы на комментарии и сообщения',
     ],
     icon: 'file-text',
+    priceFrom: '12 000 ₽/мес',
+    term: '1 месяц',
   },
   {
     slug: 'smm',
@@ -211,6 +236,8 @@ export const services: Service[] = [
       'Отчёты и корректировка',
     ],
     icon: 'message',
+    priceFrom: '20 000 ₽/мес',
+    term: '1 месяц',
   },
   {
     slug: 'promotion',
@@ -226,6 +253,8 @@ export const services: Service[] = [
       'Аналитика обращений',
     ],
     icon: 'trending-up',
+    priceFrom: '25 000 ₽/мес',
+    term: '1 месяц',
   },
   {
     slug: 'seo',
@@ -241,6 +270,8 @@ export const services: Service[] = [
       'Локальное SEO и карты',
     ],
     icon: 'search',
+    priceFrom: '30 000 ₽/мес',
+    term: '3–6 месяцев',
   },
   {
     slug: 'avito',
@@ -256,6 +287,8 @@ export const services: Service[] = [
       'Работа с отзывами и вопросами',
     ],
     icon: 'tag',
+    priceFrom: '7 000 ₽/мес',
+    term: '1–2 недели',
   },
   {
     slug: 'branding',
@@ -271,6 +304,8 @@ export const services: Service[] = [
       'Файлы для печати и веба',
     ],
     icon: 'palette',
+    priceFrom: '25 000 ₽',
+    term: '2–4 недели',
   },
   {
     slug: 'brand-media',
@@ -286,6 +321,8 @@ export const services: Service[] = [
       'Подготовка файлов к печати',
     ],
     icon: 'layers',
+    priceFrom: '15 000 ₽',
+    term: '1–2 недели',
   },
   {
     slug: 'merch',
@@ -301,6 +338,8 @@ export const services: Service[] = [
       'Производство и контроль качества',
     ],
     icon: 'shopping-bag',
+    priceFrom: '10 000 ₽ + тираж',
+    term: '2–3 недели',
   },
   {
     slug: 'custom-apparel',
@@ -316,6 +355,8 @@ export const services: Service[] = [
       'Подготовка к носке и уходу',
     ],
     icon: 'shirt',
+    priceFrom: '3 500 ₽/изделие',
+    term: '1–2 недели',
   },
   {
     slug: 'social-design',
@@ -331,6 +372,8 @@ export const services: Service[] = [
       'Адаптация под форматы площадок',
     ],
     icon: 'image',
+    priceFrom: '8 000 ₽/комплект',
+    term: '3–5 дней',
   },
 ];
 

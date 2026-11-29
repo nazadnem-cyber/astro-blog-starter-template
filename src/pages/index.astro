@@ -38,20 +38,20 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
 
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="hero-kicker hero-anim" style="--d: 0ms;">
+        <p class="hero-kicker hero-anim">
           <span class="kicker-dot"></span>
           ИП · удалённо по всей России
         </p>
 
-        <h1 class="hero-anim" style="--d: 80ms;">
+        <h1 class="hero-anim">
           ИТ, маркетинг и дизайн <span class="hero-accent">под ключ</span> для вашего бизнеса
         </h1>
 
-        <p class="hero-sub hero-anim" style="--d: 160ms;">
+        <p class="hero-sub hero-anim">
           Настроим технику, приведём клиентов из интернета и сделаем так, чтобы бренд выглядел дорого. Отвечаем в течение 15 минут и берём задачу в работу без долгих согласований.
         </p>
 
-        <div class="hero-actions hero-anim" style="--d: 240ms;">
+        <div class="hero-actions hero-anim">
           <a class="btn btn--primary" href="#lead">
             Получить консультацию
             <Icon name="arrow-right" size={19} />
@@ -62,14 +62,14 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
           </a>
         </div>
 
-        <ul class="hero-trust hero-anim" style="--d: 320ms;" role="list">
+        <ul class="hero-trust hero-anim" role="list">
           <li><Icon name="clock" size={17} /> Ответ за 15 минут</li>
           <li><Icon name="shield" size={17} /> Работаем по договору</li>
           <li><Icon name="map-pin" size={17} /> Удалённо по всей РФ</li>
         </ul>
       </div>
 
-      <div class="hero-visual hero-anim" style="--d: 180ms;">
+      <div class="hero-visual hero-anim">
         <HeroArt />
       </div>
     </div>
@@ -283,9 +283,9 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
     margin-left: auto;
   }
 
+  /* The first screen must be visible immediately — no fade-in delay or empty gap. */
   .hero-anim {
-    animation: hero-in 0.75s var(--ease) both;
-    animation-delay: var(--d, 0ms);
+    opacity: 1;
   }
 
   .directions-grid {

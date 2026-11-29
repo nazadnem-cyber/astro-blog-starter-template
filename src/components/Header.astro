@@ -14,9 +14,13 @@ const nav = [
   { label: 'Контакты', href: `${base}contacts/`, accent: 'var(--marketing)' },
 ];
 
+const homePath = base.replace(/\/+$/, '') || '/';
+
 function isActive(href: string): boolean {
   const clean = href.replace(/\/+$/, '') || '/';
-  if (clean === '/') return path === '/';
+  // "Главная" should be underlined only on the exact home URL,
+  // not on every nested route that starts with the base path.
+  if (clean === homePath) return path === homePath;
   return path === clean || path.startsWith(`${clean}/`);
 }
 ---

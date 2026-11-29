@@ -38,6 +38,14 @@ import Icon from './Icon.astro';
     transform: none;
   }
 
+  /* Hide the button while the footer is on screen so it never overlaps content. */
+  .scroll-top[data-in-footer='true'] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+
   .scroll-top:hover {
     border-color: rgba(46, 91, 255, 0.4);
     color: var(--it);

@@ -315,10 +315,12 @@ const groups = directions.map((direction) => ({
     cursor: pointer;
   }
 
-  .select-chevron {
+  /* The icon is rendered by a child component, so it needs a global selector. */
+  .select-wrap :global(.select-chevron) {
     position: absolute;
     top: 50%;
     right: 14px;
+    z-index: 1;
     color: var(--ink-soft);
     pointer-events: none;
     transform: translateY(-50%);

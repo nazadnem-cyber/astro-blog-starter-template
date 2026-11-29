@@ -173,6 +173,18 @@ function initScrollTop(signal: AbortSignal): void {
     },
     { signal },
   );
+
+  const footer = document.querySelector<HTMLElement>('footer.site-footer');
+  if (footer && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        button.dataset.inFooter = String(entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(footer);
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  }
 }
 
 function initReveal(): void {
@@ -195,7 +207,7 @@ function initReveal(): void {
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    { threshold: 0.05, rootMargin: '0px 0px 80px 0px' },
   );
 
   items.forEach((item) => revealObserver?.observe(item));

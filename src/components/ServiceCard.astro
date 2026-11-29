@@ -51,6 +51,12 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
         </ul>
       </div>
 
+      <div class="service-pricing">
+        <span class="price">от {service.priceFrom}</span>
+        <span class="term">{service.term}</span>
+        {service.complex && <span class="complex-badge">Комплексная услуга</span>}
+      </div>
+
       <a class="btn btn--secondary btn--sm service-cta" href={`${import.meta.env.BASE_URL}contacts/?service=${service.slug}`}>
         Обсудить задачу
         <Icon name="arrow-right" size={17} />
@@ -213,6 +219,35 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
     flex: 0 0 auto;
     margin-top: 2px;
     color: var(--accent);
+  }
+
+  .service-pricing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: -6px 0 18px;
+  }
+
+  .service-pricing .price {
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .service-pricing .term {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .complex-badge {
+    padding: 3px 8px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.68rem;
+    font-weight: 600;
   }
 
   .service-cta {
