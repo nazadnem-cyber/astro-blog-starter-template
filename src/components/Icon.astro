@@ -9,6 +9,7 @@ interface Props {
 const { name, size = 24, class: className, title } = Astro.props;
 
 const icons: Record<string, string> = {
+  'arrow-up': '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   'arrow-right': '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
   'arrow-up-right': '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',

@@ -35,6 +35,7 @@ function init(): void {
   initHeader(signal);
   initMobileMenu(signal);
   initMessengerWidget(signal);
+  initScrollTop(signal);
   initReveal();
   initAccordions(signal);
   initForms(signal);
@@ -150,6 +151,25 @@ function initMessengerWidget(signal: AbortSignal): void {
         setOpen(false);
         toggle.focus();
       }
+    },
+    { signal },
+  );
+}
+
+function initScrollTop(signal: AbortSignal): void {
+  const button = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
+  if (!button) return;
+
+  const update = (): void => {
+    button.dataset.visible = window.scrollY > 300 ? 'true' : 'false';
+  };
+
+  update();
+  window.addEventListener('scroll', update, { passive: true, signal });
+  button.addEventListener(
+    'click',
+    () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     },
     { signal },
   );

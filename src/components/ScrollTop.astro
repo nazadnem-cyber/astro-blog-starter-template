@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="scroll-top" type="button" data-scroll-top aria-label="Наверх" title="Наверх">
+  <Icon name="arrow-up" size={22} />
+</button>
+
+<style>
+  .scroll-top {
+    position: fixed;
+    right: clamp(16px, 2.4vw, 28px);
+    bottom: calc(clamp(16px, 2.4vw, 28px) + 76px);
+    z-index: 960;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.25s var(--ease),
+      visibility 0.25s;
+  }
+
+  .scroll-top[data-visible='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .scroll-top:hover {
+    border-color: rgba(46, 91, 255, 0.4);
+    color: var(--it);
+    transform: translateY(-2px);
+  }
+
+  .scroll-top:active {
+    transform: scale(0.96);
+  }
+
+  @media (max-width: 760px) {
+    .scroll-top {
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      width: 46px;
+      height: 46px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-top {
+      transition: none;
+    }
+  }
+</style>
