@@ -4,13 +4,14 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const base = import.meta.env.BASE_URL;
 
 const nav = [
-  { label: 'Главная', href: '/', accent: 'var(--it)' },
-  { label: 'Услуги', href: '/services/', accent: 'var(--it)' },
-  { label: 'О компании', href: '/about/', accent: 'var(--marketing)' },
-  { label: 'Новости', href: '/news/', accent: 'var(--design)' },
-  { label: 'Контакты', href: '/contacts/', accent: 'var(--marketing)' },
+  { label: 'Главная', href: `${base}`, accent: 'var(--it)' },
+  { label: 'Услуги', href: `${base}services/`, accent: 'var(--it)' },
+  { label: 'О компании', href: `${base}about/`, accent: 'var(--marketing)' },
+  { label: 'Новости', href: `${base}news/`, accent: 'var(--design)' },
+  { label: 'Контакты', href: `${base}contacts/`, accent: 'var(--marketing)' },
 ];
 
 function isActive(href: string): boolean {
@@ -22,8 +23,8 @@ function isActive(href: string): boolean {
 
 <header class="site-header" data-header>
   <div class="container header-inner">
-    <a class="brand-link" href="/" aria-label={`${site.brand} — на главную`}>
-      <Logo src="/logo.png" />
+    <a class="brand-link" href={base} aria-label={`${site.brand} — на главную`}>
+      <Logo src={`${base}logo.png`} />
     </a>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -42,7 +43,7 @@ function isActive(href: string): boolean {
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn--primary btn--sm header-cta" href="/#lead">
+      <a class="btn btn--primary btn--sm header-cta" href={`${base}#lead`}>
         Оставить заявку
         <Icon name="arrow-up-right" size={17} />
       </a>
@@ -81,7 +82,7 @@ function isActive(href: string): boolean {
         }
       </nav>
 
-      <a class="btn btn--primary btn--block mobile-cta" href="/#lead">
+      <a class="btn btn--primary btn--block mobile-cta" href={`${base}#lead`}>
         Оставить заявку
         <Icon name="arrow-right" size={19} />
       </a>

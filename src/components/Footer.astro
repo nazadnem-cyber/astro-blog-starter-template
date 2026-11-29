@@ -4,23 +4,24 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 
 const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL;
 
 const nav = [
-  { label: 'Главная', href: '/' },
-  { label: 'Услуги', href: '/services/' },
-  { label: 'О компании', href: '/about/' },
-  { label: 'Новости', href: '/news/' },
-  { label: 'Контакты', href: '/contacts/' },
-  { label: 'Политика конфиденциальности', href: '/privacy/' },
+  { label: 'Главная', href: `${base}` },
+  { label: 'Услуги', href: `${base}services/` },
+  { label: 'О компании', href: `${base}about/` },
+  { label: 'Новости', href: `${base}news/` },
+  { label: 'Контакты', href: `${base}contacts/` },
+  { label: 'Политика конфиденциальности', href: `${base}privacy/` },
 ];
 
 const serviceLinks = [
-  { label: 'Техническая поддержка', href: '/services/#it-support' },
-  { label: 'Создание сайтов', href: '/services/#web-development' },
-  { label: 'SMM', href: '/services/#smm' },
-  { label: 'Продвижение на Авито', href: '/services/#avito' },
-  { label: 'Фирменный стиль', href: '/services/#branding' },
-  { label: 'Мерч и кастомизация', href: '/services/#merch' },
+  { label: 'Техническая поддержка', href: `${base}services/#it-support` },
+  { label: 'Создание сайтов', href: `${base}services/#web-development` },
+  { label: 'SMM', href: `${base}services/#smm` },
+  { label: 'Продвижение на Авито', href: `${base}services/#avito` },
+  { label: 'Фирменный стиль', href: `${base}services/#branding` },
+  { label: 'Мерч и кастомизация', href: `${base}services/#merch` },
 ];
 ---
 
@@ -28,8 +29,8 @@ const serviceLinks = [
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="/" aria-label={`${site.brand} — на главную`}>
-          <Logo src="/logo.png" size={44} />
+        <a href={base} aria-label={`${site.brand} — на главную`}>
+          <Logo src={`${base}logo.png`} size={44} />
         </a>
         <p>{site.description}</p>
         <div class="footer-messengers">
@@ -87,7 +88,7 @@ const serviceLinks = [
         <p>ИНН {site.inn} · ОГРНИП {site.ogrnip}</p>
       </div>
       <div class="footer-meta">
-        <a href="/privacy/">Политика конфиденциальности</a>
+        <a href={`${base}privacy/`}>Политика конфиденциальности</a>
         <p>© {year} {site.brand}</p>
       </div>
     </div>

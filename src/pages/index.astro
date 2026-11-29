@@ -104,7 +104,7 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
 
       <div class="catalog-foot" data-reveal>
         <p>Не знаете, с чего начать? Опишите задачу — подскажем, что делать в первую очередь.</p>
-        <a class="btn btn--secondary btn--sm" href="/services/">
+        <a class="btn btn--secondary btn--sm" href={`${import.meta.env.BASE_URL}services/`}>
           Все услуги подробно
           <Icon name="arrow-right" size={17} />
         </a>
@@ -123,7 +123,7 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
           <p class="eyebrow eyebrow--design">Новости и заметки</p>
           <h2>Полезное для тех, кто делает бизнес руками</h2>
         </div>
-        <a class="btn btn--secondary btn--sm" href="/news/">
+        <a class="btn btn--secondary btn--sm" href={`${import.meta.env.BASE_URL}news/`}>
           Все новости
           <Icon name="arrow-right" size={17} />
         </a>

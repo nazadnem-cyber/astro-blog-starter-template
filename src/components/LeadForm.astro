@@ -12,6 +12,7 @@ interface Props {
 const { compact = false, heading, text } = Astro.props;
 
 const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.nazadnem.workers.dev').trim();
+const base = import.meta.env.BASE_URL;
 const turnstileSitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 const uid = `lead-${Math.random().toString(36).slice(2, 8)}`;
 const id = (name: string): string => `${uid}-${name}`;
@@ -113,7 +114,7 @@ const groups = directions.map((direction) => ({
     <div class="consent-row">
       <input id={id('consent')} type="checkbox" name="consent" required aria-describedby={id('consent-error')} />
       <label for={id('consent')}>
-        Согласен с <a href="/privacy/">политикой обработки персональных данных</a> и на обработку моих данных для ответа на заявку.
+        Согласен с <a href={`${base}privacy/`}>политикой обработки персональных данных</a> и на обработку моих данных для ответа на заявку.
       </label>
     </div>
     <p class="field-error" id={id('consent-error')} data-error-for="consent" aria-live="polite"></p>

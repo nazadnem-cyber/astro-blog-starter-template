@@ -12,7 +12,7 @@ import Icon from './Icon.astro';
     <Icon name="whatsapp" size={19} />
     <span>WhatsApp</span>
   </a>
-  <a class="mobile-bar-link mobile-bar-link--lead" href="/contacts/#lead">
+  <a class="mobile-bar-link mobile-bar-link--lead" href={`${import.meta.env.BASE_URL}contacts/#lead`}>
     <Icon name="send" size={18} />
     <span>Заявка</span>
   </a>

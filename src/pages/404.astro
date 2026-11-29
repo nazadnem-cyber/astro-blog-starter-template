@@ -4,10 +4,10 @@ import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 
 const links = [
-  { label: 'Главная', href: '/', text: 'Вернуться на стартовую страницу' },
-  { label: 'Услуги', href: '/services/', text: 'ИТ, маркетинг и дизайн — 18 услуг' },
-  { label: 'Новости', href: '/news/', text: 'Заметки и практические разборы' },
-  { label: 'Контакты', href: '/contacts/', text: 'Написать нам напрямую' },
+  { label: 'Главная', href: `${import.meta.env.BASE_URL}`, text: 'Вернуться на стартовую страницу' },
+  { label: 'Услуги', href: `${import.meta.env.BASE_URL}services/`, text: 'ИТ, маркетинг и дизайн — 18 услуг' },
+  { label: 'Новости', href: `${import.meta.env.BASE_URL}news/`, text: 'Заметки и практические разборы' },
+  { label: 'Контакты', href: `${import.meta.env.BASE_URL}contacts/`, text: 'Написать нам напрямую' },
 ];
 ---
 
@@ -32,11 +32,11 @@ const links = [
         </p>
 
         <div class="nf-actions">
-          <a class="btn btn--primary" href="/">
+          <a class="btn btn--primary" href={import.meta.env.BASE_URL}>
             <Icon name="home" size={19} />
             На главную
           </a>
-          <a class="btn btn--secondary" href="/contacts/#lead">
+          <a class="btn btn--secondary" href={`${import.meta.env.BASE_URL}contacts/#lead`}>
             Написать нам
             <Icon name="arrow-right" size={19} />
           </a>

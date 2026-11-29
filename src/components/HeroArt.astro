@@ -51,7 +51,7 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
   <g class="center-card" filter={`url(#${shadowId})`}>
     <rect x="205" y="185" width="150" height="150" rx="34" fill="#fff" stroke="#E7E0D2"></rect>
     <image
-      href="/logo.png"
+      href={`${import.meta.env.BASE_URL}logo.png`}
       x="205"
       y="185"
       width="150"
