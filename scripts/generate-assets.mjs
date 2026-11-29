@@ -17,6 +17,7 @@ if (!siteMatch) {
 }
 
 const site = (process.env.SITE_URL || siteMatch[1]).replace(/\/+$/, '');
+const basePath = ((process.env.SITE_BASE || '/').replace(/\/+$/, '') || '') + '/';
 const host = new URL(site).host;
 
 await mkdir(publicDir, { recursive: true });
@@ -25,9 +26,9 @@ await mkdir(publicDir, { recursive: true });
 
 const robots = `User-agent: *
 Allow: /
-Disallow: /admin/
+Disallow: ${basePath}admin/
 
-Sitemap: ${site}/sitemap-index.xml
+Sitemap: ${site}${basePath}sitemap-index.xml
 `;
 
 await writeFile(path.join(publicDir, 'robots.txt'), robots, 'utf8');

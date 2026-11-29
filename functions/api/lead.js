@@ -1,6 +1,3 @@
-const TELEGRAM_BOT_TOKEN = '9142083651:AAE_H52eLK5ntrbnWXxmGOfMtMm8VVmwKYk';
-const TELEGRAM_CHAT_ID = '434427705';
-
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -15,8 +12,9 @@ export async function onRequestPost(context) {
       return json({ ok: false }, 400);
     }
 
-    const token = env.TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN;
-    const chat = env.TELEGRAM_CHAT_ID || TELEGRAM_CHAT_ID;
+    const token = env.TELEGRAM_BOT_TOKEN;
+    const chat = env.TELEGRAM_CHAT_ID;
+    if (!token || !chat) return json({ ok: false, error: 'Lead delivery is not configured' }, 502);
     const text = [
       'Новая заявка с сайта IVA',
       '',
