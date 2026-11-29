@@ -40,11 +40,32 @@ function isActive(href: string): boolean {
               <stop offset="0.55" stop-color="#2563eb"></stop>
               <stop offset="1" stop-color="#141b3a"></stop>
             </radialGradient>
+            <linearGradient id="santa-red" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ff6b6b"></stop>
+              <stop offset="1" stop-color="#c81e2c"></stop>
+            </linearGradient>
           </defs>
           <image href={`${base}logo.png`} width="960" height="959" mask="url(#pupil-mask)"></image>
           <circle cx="449" cy="514" r="52" fill="#101a38"></circle>
           <circle class="brand-pupil" cx="449" cy="514" r="38" fill={`url(#${pupilId})`}></circle>
           <circle class="brand-pupil brand-pupil--glint" cx="437" cy="500" r="8" fill="#ffffff" opacity="0.7"></circle>
+
+          <!-- New Year hat and garland on the upper right arm of the V -->
+          <g transform="rotate(-14 620 200)">
+            <path d="M580 190C578 145 600 108 630 96C662 115 674 155 665 190Z" fill="url(#santa-red)"></path>
+            <circle cx="630" cy="96" r="16" fill="#ffffff"></circle>
+            <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
+          </g>
+          <path d="M668 214C698 240 694 290 718 320C740 348 734 384 752 410" stroke="#15846e" stroke-width="5" stroke-linecap="round" fill="none"></path>
+          <g stroke="#ffffff" stroke-width="2">
+            <circle cx="672" cy="220" r="9" fill="#ef4444"></circle>
+            <circle cx="696" cy="250" r="9" fill="#ffc53d"></circle>
+            <circle cx="700" cy="282" r="9" fill="#22c55e"></circle>
+            <circle cx="719" cy="314" r="9" fill="#ef4444"></circle>
+            <circle cx="732" cy="346" r="9" fill="#ffc53d"></circle>
+            <circle cx="739" cy="378" r="9" fill="#22c55e"></circle>
+            <circle cx="752" cy="406" r="9" fill="#ef4444"></circle>
+          </g>
         </svg>
       </span>
     </a>
