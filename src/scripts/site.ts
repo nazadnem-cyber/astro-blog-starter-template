@@ -36,6 +36,7 @@ function init(): void {
   initMobileMenu(signal);
   initMessengerWidget(signal);
   initScrollTop(signal);
+  initHummingbird(signal);
   initReveal();
   initAccordions(signal);
   initForms(signal);
@@ -185,6 +186,100 @@ function initScrollTop(signal: AbortSignal): void {
     observer.observe(footer);
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
+}
+
+/* --------------------------- Hummingbird Easter egg --------------------------- */
+
+function initHummingbird(signal: AbortSignal): void {
+  const bird = document.querySelector<HTMLButtonElement>('[data-hummingbird]');
+  const modal = document.querySelector<HTMLElement>('[data-hummingbird-modal]');
+  if (!bird || !modal) return;
+
+  let frame = 0;
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  const pad = 18;
+  const size = 44;
+  const speed = 0.11; // px per millisecond
+  const start = performance.now();
+
+  const measure = (): void => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+  };
+  window.addEventListener('resize', measure, { passive: true, signal });
+
+  const render = (now: number): void => {
+    const edgeW = Math.max(1, width - pad * 2 - size);
+    const edgeH = Math.max(1, height - pad * 2 - size);
+    const perimeter = 2 * (edgeW + edgeH);
+    const distance = ((now - start) * speed) % perimeter;
+    const bob = Math.sin(now / 280) * 3;
+    let x = pad;
+    let y = pad;
+    let angle = 0;
+
+    if (distance < edgeW) {
+      x = pad + distance;
+      y = pad + bob;
+    } else if (distance < edgeW + edgeH) {
+      x = pad + edgeW + bob;
+      y = pad + (distance - edgeW);
+      angle = 90;
+    } else if (distance < 2 * edgeW + edgeH) {
+      x = pad + edgeW - (distance - edgeW - edgeH);
+      y = pad + edgeH - bob;
+      angle = 180;
+    } else {
+      x = pad - bob;
+      y = pad + edgeH - (distance - 2 * edgeW - edgeH);
+      angle = 270;
+    }
+
+    const tilt = Math.sin(now / 240) * 6;
+    bird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(angle + tilt).toFixed(1)}deg)`;
+    frame = window.requestAnimationFrame(render);
+  };
+
+  if (prefersReducedMotion()) {
+    bird.style.transform = `translate3d(${width - size - pad}px, ${pad}px, 0)`;
+  } else {
+    frame = window.requestAnimationFrame(render);
+  }
+
+  const close = (): void => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    bird.focus();
+  };
+
+  const open = (): void => {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector<HTMLButtonElement>('.hummingbird-close')?.focus();
+  };
+
+  bird.addEventListener('click', open, { signal });
+  modal.querySelectorAll<HTMLElement>('[data-hummingbird-close]').forEach((el) => {
+    el.addEventListener('click', close, { signal });
+  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') close();
+    },
+    { signal },
+  );
+
+  signal.addEventListener(
+    'abort',
+    () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = '';
+    },
+    { once: true },
+  );
 }
 
 function initReveal(): void {

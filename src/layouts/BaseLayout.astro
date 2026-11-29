@@ -15,6 +15,7 @@ import { ClientRouter } from 'astro:transitions';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Hummingbird from '../components/Hummingbird.astro';
 import MessengerWidget from '../components/MessengerWidget.astro';
 import MobileBar from '../components/MobileBar.astro';
 import ScrollTop from '../components/ScrollTop.astro';
@@ -57,6 +58,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <MessengerWidget />
     <MobileBar />
     <ScrollTop />
+    <Hummingbird />
 
     {
       schemas.map((schema) => (
