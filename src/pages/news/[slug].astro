@@ -1,0 +1,383 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import Icon from '../../components/Icon.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import NewsCover from '../../components/NewsCover.astro';
+import site from '../../data/site.json';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+import { formatDate, readingMinutes, tagClass } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news');
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+}
+
+const { entry } = Astro.props;
+const { title, description, date, tag, cover } = entry.data;
+const { Content } = await render(entry);
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const pageUrl = new URL(`/news/${entry.id}/`, baseUrl).href;
+const minutes = readingMinutes(entry.body);
+
+const crumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Новости', href: '/news/' },
+  { label: title, href: `/news/${entry.id}/` },
+];
+
+const shareText = `${title} — ${site.brand}`;
+const telegramShare = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareText)}`;
+const whatsappShare = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`;
+
+const allPosts = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const related = allPosts.filter((post) => post.id !== entry.id).slice(0, 2);
+
+const jsonLd = [
+  articleSchema({
+    baseUrl,
+    title,
+    description,
+    date,
+    tag,
+    slug: entry.id,
+  }),
+  breadcrumbSchema(baseUrl, crumbs),
+];
+---
+
+<BaseLayout
+  title={`${title} — IVA`}
+  description={description}
+  type="article"
+  publishedTime={date.toISOString()}
+  jsonLd={jsonLd}
+>
+  <article class="article">
+    <header class="article-head">
+      <div class="article-bg" aria-hidden="true"></div>
+      <div class="container">
+        <Breadcrumbs items={crumbs} />
+
+        <div class="article-meta">
+          <span class:list={['chip', `chip--${tagClass(tag)}`]}>{tag}</span>
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>{minutes} мин чтения</span>
+        </div>
+
+        <h1>{title}</h1>
+        <p class="article-lead">{description}</p>
+      </div>
+    </header>
+
+    <div class="container article-layout">
+      <div class="article-main">
+        <div class="article-cover" data-reveal>
+          {
+            cover ? (
+              <img src={cover} alt={title} width="1200" height="675" loading="eager" decoding="async" />
+            ) : (
+              <NewsCover tag={tag} title={title} />
+            )
+          }
+        </div>
+
+        <div class="prose article-prose">
+          <Content />
+        </div>
+
+        <div class="article-foot">
+          <div class="share">
+            <p class="share-label">Поделиться заметкой</p>
+            <div class="share-actions">
+              <a class="btn btn--tg btn--sm" href={telegramShare} target="_blank" rel="noopener noreferrer">
+                <Icon name="telegram" size={17} />
+                Telegram
+              </a>
+              <a class="btn btn--wa btn--sm" href={whatsappShare} target="_blank" rel="noopener noreferrer">
+                <Icon name="whatsapp" size={17} />
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <a class="btn btn--secondary btn--sm" href="/news/">
+            <Icon name="arrow-right" size={17} />
+            Все новости
+          </a>
+        </div>
+      </div>
+
+      <aside class="article-aside">
+        <div class="aside-card">
+          <p class="aside-label">Есть похожая задача?</p>
+          <h2>Разберёмся без общих советов</h2>
+          <p>Напишите, что происходит, — ответим в течение {site.responseTime} и предложим следующий шаг.</p>
+          <a class="btn btn--primary btn--block btn--sm" href="/contacts/#lead">
+            Оставить заявку
+            <Icon name="arrow-right" size={17} />
+          </a>
+          <a class="btn btn--tg btn--block btn--sm" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={17} />
+            {site.telegram}
+          </a>
+        </div>
+
+        <div class="aside-note">
+          <Icon name="clock" size={17} />
+          <p>{site.schedule}. Отвечаем в течение {site.responseTime}.</p>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section section--tight related-section">
+        <div class="container">
+          <div class="related-head" data-reveal>
+            <p class="eyebrow eyebrow--design">Читайте также</p>
+            <h2>Другие заметки</h2>
+          </div>
+          <div class="related-grid">
+            {related.map((post, index) => (
+              <NewsCard entry={post} index={index} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .article-head {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(34px, 5vw, 56px));
+    padding-bottom: clamp(26px, 4vw, 40px);
+    overflow: hidden;
+  }
+
+  .article-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(700px 360px at 88% 0%, rgba(139, 61, 255, 0.08), transparent 64%),
+      radial-gradient(600px 320px at 4% 10%, rgba(46, 91, 255, 0.07), transparent 62%);
+    pointer-events: none;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 16px;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .article-head h1 {
+    max-width: 24ch;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+  }
+
+  .article-lead {
+    max-width: 62ch;
+    margin-top: 18px;
+    color: var(--ink-soft);
+    font-size: clamp(1.02rem, 1.5vw, 1.14rem);
+    line-height: 1.65;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    gap: clamp(28px, 4.6vw, 56px);
+    align-items: start;
+    padding-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  .article-main {
+    min-width: 0;
+  }
+
+  .article-cover {
+    aspect-ratio: 16 / 9;
+    margin-bottom: clamp(24px, 3.4vw, 36px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .article-cover img,
+  .article-cover :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-prose {
+    max-width: 72ch;
+  }
+
+  .article-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: clamp(32px, 4vw, 48px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .share-label {
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .article-aside {
+    position: sticky;
+    top: 106px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .aside-card {
+    display: grid;
+    gap: 9px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(340px 200px at 100% 0%, rgba(46, 91, 255, 0.1), transparent 70%),
+      var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .aside-label {
+    color: var(--it);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .aside-card h2 {
+    font-family: var(--font-body);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .aside-card > p:not(.aside-label) {
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .aside-card .btn:first-of-type {
+    margin-top: 6px;
+  }
+
+  .aside-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .aside-note svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--it);
+  }
+
+  .related-head {
+    margin-bottom: clamp(22px, 3vw, 32px);
+  }
+
+  .related-head h2 {
+    margin-top: 2px;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .article-aside {
+      position: static;
+    }
+
+    .aside-card {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .article-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .article-foot > .btn {
+      width: 100%;
+    }
+  }
+</style>

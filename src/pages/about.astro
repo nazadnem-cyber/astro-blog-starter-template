@@ -1,47 +1,737 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaSection from '../components/CtaSection.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema, professionalServiceSchema } from '../lib/schema';
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const crumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'О компании', href: '/about/' },
+];
+
+const jsonLd = [professionalServiceSchema(baseUrl), breadcrumbSchema(baseUrl, crumbs)];
+
+const principles = [
+  {
+    title: 'Говорим как есть',
+    text: 'Если задача не наша, решение дороже нужного или результат не оправдает вложений — скажем об этом до начала работы, а не после.',
+    icon: 'message',
+  },
+  {
+    title: 'Одна точка ответственности',
+    text: 'Вы общаетесь с человеком, который делает и отвечает за результат. Без переключений между отделами и потерянных сообщений.',
+    icon: 'user',
+  },
+  {
+    title: 'Фиксируем договорённости',
+    text: 'Объём, сроки и стоимость — в смете и договоре. Новые задачи обсуждаем отдельно, а не добавляем в счёт задним числом.',
+    icon: 'file-text',
+  },
+  {
+    title: 'Остаёмся после сдачи',
+    text: 'Проект закончился — поддержка нет. Отвечаем на вопросы, помогаем разобраться и предлагаем следующий шаг, когда он нужен.',
+    icon: 'heart',
+  },
+];
+
+const workflow = [
+  {
+    title: 'Первый контакт',
+    text: 'Пишете в Telegram, WhatsApp или оставляете заявку. Отвечаем в течение 15 минут в рабочее время и уточняем вводные.',
+  },
+  {
+    title: 'Бриф и смета',
+    text: 'Созваниваемся на 15 минут или переписываемся. Присылаем план: что делаем, сколько это стоит и сколько займёт.',
+  },
+  {
+    title: 'Работа и связь',
+    text: 'Работаем по согласованному плану, показываем промежуточные результаты и держим в курсе на каждом этапе.',
+  },
+  {
+    title: 'Сдача и поддержка',
+    text: 'Передаём результат, объясняем, как пользоваться, и остаёмся на связи. На работы действует гарантия 30 дней.',
+  },
+];
+
+const guarantees = [
+  {
+    title: 'Гарантия 30 дней',
+    text: 'Если проблема связана с тем, что сделали мы, — исправляем бесплатно. Без споров и «это не входит в договор».',
+    icon: 'shield',
+  },
+  {
+    title: 'Договор и чек',
+    text: 'Работаем как ИП: заключаем договор, выдаём чек и закрывающие документы. Оплата на расчётный счёт или по счёту.',
+    icon: 'file-text',
+  },
+  {
+    title: 'Прозрачные сроки',
+    text: 'Называем реальные даты, а не «постараемся». Если сроки сдвигаются — предупреждаем заранее и объясняем почему.',
+    icon: 'clock',
+  },
+];
 ---
 
-<Layout
-	title="Обо мне"
-	description="Далеко-далеко за словесными горами"
-	pubDate={new Date('August 08 2021')}
-	heroImage="/blog-placeholder-about.jpg"
+<BaseLayout
+  title="О компании IVA — ИТ, маркетинг и дизайн для малого бизнеса"
+  description="IVA — небольшая команда под руководством ИП Ивасюк Виктора Александровича. Три направления, один ответственный за результат, работа по договору и гарантия 30 дней."
+  jsonLd={jsonLd}
 >
-	<p>
-		Далеко-далеко за словесными горами, в стране гласных и согласных, живут рыбные тексты. Вдали от
-		всех они обитают в буквенных домах на берегу Семантика большого языкового океана. Маленький
-		ручеёк Даль журчит по всей стране и обеспечивает её всеми необходимыми правилами. Эта
-		парадигматическая страна, в которой жареные члены предложения залетают прямо в рот.
-	</p>
+  <PageHero
+    eyebrow="О компании"
+    title="Небольшая команда, которая не прячется за отделами"
+    text="IVA — это ИТ, маркетинг и дизайн в одной точке. Мы помогаем магазинам, кафе, офисам и локальным брендам решать задачи, которые обычно приходится дробить между тремя подрядчиками."
+  >
+    <Fragment slot="breadcrumbs">
+      <Breadcrumbs items={crumbs} />
+    </Fragment>
 
-	<p>
-		Даже всемогущая пунктуация не имеет власти над рыбными текстами, ведущими безорфографичный
-		образ жизни. Однажды одна маленькая строчка решила выйти на прогулку по огромной стране. Взяв с
-		собой безопасную инициативу, она отправилась в путь, и вскоре ей встретились подзаголовки,
-		запятые и точки. Дальше путь лежал через буквенные перевалы, где ветер переставлял слова
-		местами, а ручьи уносили знаки препинания в океан.
-	</p>
+    <div slot="aside" class="founder-card">
+      <div class="founder-top">
+        <span class="founder-mark" aria-hidden="true">И</span>
+        <div>
+          <p class="founder-name">{site.founder}</p>
+          <p class="founder-role">Основатель IVA · ИП</p>
+        </div>
+      </div>
+      <p class="founder-quote">
+        «Мне важно, чтобы после разговора у человека осталось понятное ощущение: что делать, сколько это стоит и когда будет готово».
+      </p>
+      <div class="founder-contacts">
+        <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="telegram" size={17} />
+          {site.telegram}
+        </a>
+        <a href={`tel:${site.phoneHref}`}>
+          <Icon name="phone" size={17} />
+          {site.phone}
+        </a>
+        <p><Icon name="clock" size={16} /> {site.schedule}</p>
+      </div>
+    </div>
+  </PageHero>
 
-	<p>
-		Встретив на своём пути заглавные буквы, она решила продолжить путешествие и попала в город
-		Буквоград. Там её ждали переписанные тексты, которые несли ответственность за все правила.
-		Путешественница увидела, как местные жители используют запятые и точки, и поняла, что значит
-		настоящая орфография. В этом городе каждый знак был на своём месте, а слова выстраивались в
-		ровные ряды, словно дома на главной площади.
-	</p>
+  <section class="section section--tight story-section">
+    <div class="container story-layout">
+      <div class="story-text" data-reveal>
+        <p class="eyebrow eyebrow--it">Как всё началось</p>
+        <h2>Сначала это была одна задача, потом — три направления</h2>
+        <p>
+          IVA выросла из простой истории: ко мне начали обращаться знакомые предприниматели с просьбами «посмотри, почему не работает касса», «сделай сайт, чтобы был» и «нужен логотип, только не как у всех».
+        </p>
+        <p>
+          Постепенно выяснилось, что эти задачи редко живут отдельно. Сайт не приносит заявок, если на нём нет понятного предложения и нормального визуала. Реклама не работает, если техника падает в самый неподходящий момент. А красивый бренд не помогает, если о нём никто не знает.
+        </p>
+        <p>
+          Так появилась IVA — место, где техническую часть, трафик и визуал можно обсудить с одним человеком. Я не изображаю агентство на 50 сотрудников: часть задач делаю сам, для части подключаю проверенных специалистов. Ответственность за результат при этом остаётся на мне.
+        </p>
+      </div>
 
-	<p>
-		Она прошла мимо большого и могучего алфавита и оказалась в стране, где всё состоит из
-		предложений и абзацев. Здесь каждый мог найти себе занятие по душе: кто-то расставлял знаки
-		препинания, кто-то подбирал синонимы, а кто-то просто наслаждался чтением. Местные жители
-		рассказывали ей о далёких землях, где тексты ещё только учатся складываться в слова.
-	</p>
+      <div class="story-aside" data-reveal style="--reveal-delay: 100ms;">
+        <div class="story-note">
+          <p class="story-note-label">Миссия</p>
+          <p>
+            Сделать так, чтобы у малого бизнеса был доступ к нормальной технической, маркетинговой и дизайнерской помощи — без агентских бюджетов, сложных договоров на 40 страниц и разговоров на птичьем языке.
+          </p>
+        </div>
 
-	<p>
-		Возвратившись домой, маленькая строчка рассказала своим друзьям о путешествии. С тех пор рыбные
-		тексты стали чаще выходить из своих буквенных домов, чтобы увидеть большой мир, полный слов,
-		предложений и удивительных историй. И хотя за словесными горами всё ещё живут гласные и
-		согласные, теперь они знают: даже одна строчка способна изменить целую страну.
-	</p>
-</Layout>
+        <div class="story-facts">
+          <div class="story-fact">
+            <span>3</span>
+            <p>направления в одной команде</p>
+          </div>
+          <div class="story-fact">
+            <span>18</span>
+            <p>услуг под задачи малого бизнеса</p>
+          </div>
+          <div class="story-fact">
+            <span>15</span>
+            <p>минут — стандарт ответа</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface principles-section">
+    <div class="container">
+      <SectionHead
+        eyebrow="Принципы"
+        title="Четыре правила, по которым мы работаем"
+        text="Это не лозунги для сайта, а то, на что можно опереться в разговоре. Если мы нарушили одно из них — скажите, разберёмся."
+      />
+
+      <div class="principles-grid">
+        {
+          principles.map((item, index) => (
+            <article class="principle" style={`--reveal-delay: ${index * 70}ms;`} data-reveal>
+              <span class="principle-icon">
+                <Icon name={item.icon} size={22} />
+              </span>
+              <span class="principle-num">0{index + 1}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section workflow-section">
+    <div class="container workflow-layout">
+      <div class="workflow-head" data-reveal>
+        <p class="eyebrow eyebrow--marketing">Как устроена работа</p>
+        <h2>Понятный процесс вместо переписки в четырёх чатах</h2>
+        <p class="lead">
+          Мы не начинаем с «пришлите ТЗ». Сначала разбираемся, что происходит и какой результат нужен, — а потом предлагаем решение.
+        </p>
+        <a class="btn btn--secondary btn--sm" href="/contacts/#lead">
+          Начать с заявки
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+
+      <ol class="workflow-list" role="list">
+        {
+          workflow.map((step, index) => (
+            <li class="workflow-step" style={`--reveal-delay: ${index * 80}ms;`} data-reveal>
+              <span class="workflow-num">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--surface guarantees-section">
+    <div class="container">
+      <SectionHead
+        eyebrow="Гарантии"
+        title="Что вы получаете кроме результата"
+        text="Договорённости должны быть удобны обеим сторонам. Поэтому фиксируем их заранее и не меняем правила по ходу игры."
+      />
+
+      <div class="guarantees-grid">
+        {
+          guarantees.map((item, index) => (
+            <article class="guarantee" style={`--reveal-delay: ${index * 70}ms;`} data-reveal>
+              <span class="guarantee-icon">
+                <Icon name={item.icon} size={23} />
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="requisites" data-reveal>
+        <div class="requisites-head">
+          <p class="eyebrow eyebrow--design">Реквизиты</p>
+          <h3>Работаем официально</h3>
+        </div>
+        <dl class="requisites-list">
+          <div>
+            <dt>Наименование</dt>
+            <dd>{site.legalName}</dd>
+          </div>
+          <div>
+            <dt>ИНН</dt>
+            <dd>{site.inn}</dd>
+          </div>
+          <div>
+            <dt>ОГРНИП</dt>
+            <dd>{site.ogrnip}</dd>
+          </div>
+          <div>
+            <dt>Регион</dt>
+            <dd>{site.address}</dd>
+          </div>
+          <div>
+            <dt>Телефон</dt>
+            <dd><a href={`tel:${site.phoneHref}`}>{site.phone}</a></dd>
+          </div>
+          <div>
+            <dt>Почта</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .founder-card {
+    width: min(100%, 380px);
+    padding: clamp(20px, 2.6vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .founder-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .founder-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2e5bff 0%, #8b3dff 100%);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .founder-name {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .founder-role {
+    margin-top: 2px;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .founder-quote {
+    margin: 16px 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .founder-contacts {
+    display: grid;
+    gap: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .founder-contacts a,
+  .founder-contacts p {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+
+  .founder-contacts a {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .founder-contacts a:hover {
+    color: var(--it);
+  }
+
+  .story-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(32px, 6vw, 76px);
+    align-items: start;
+  }
+
+  .story-text {
+    display: grid;
+    gap: 16px;
+  }
+
+  .story-text h2 {
+    max-width: 24ch;
+    margin-bottom: 2px;
+    font-size: clamp(1.65rem, 3vw, 2.4rem);
+  }
+
+  .story-text p:not(.eyebrow) {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+
+  .story-aside {
+    display: grid;
+    gap: 16px;
+  }
+
+  .story-note {
+    padding: clamp(20px, 2.6vw, 26px);
+    border: 1px solid rgba(139, 61, 255, 0.2);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(320px 200px at 100% 0%, rgba(139, 61, 255, 0.12), transparent 70%),
+      var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .story-note-label {
+    margin-bottom: 10px;
+    color: var(--design);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .story-note p:last-child {
+    color: var(--ink);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  .story-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .story-fact {
+    padding: 16px 14px;
+  }
+
+  .story-fact + .story-fact {
+    border-left: 1px solid var(--line);
+  }
+
+  .story-fact span {
+    display: block;
+    color: var(--it);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .story-fact:nth-child(2) span {
+    color: var(--marketing);
+  }
+
+  .story-fact:nth-child(3) span {
+    color: var(--design);
+  }
+
+  .story-fact p {
+    margin-top: 7px;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .principle {
+    position: relative;
+    padding: clamp(20px, 2.4vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .principle:hover {
+    transform: translateY(-4px);
+    border-color: rgba(46, 91, 255, 0.26);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .principle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 18px;
+    border-radius: 13px;
+    background: var(--it-soft);
+    color: var(--it);
+  }
+
+  .principle:nth-child(2) .principle-icon {
+    background: var(--marketing-soft);
+    color: var(--marketing);
+  }
+
+  .principle:nth-child(3) .principle-icon {
+    background: var(--design-soft);
+    color: var(--design);
+  }
+
+  .principle:nth-child(4) .principle-icon {
+    background: rgba(31, 169, 122, 0.12);
+    color: var(--ok);
+  }
+
+  .principle-num {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    color: var(--line);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .principle h3 {
+    margin-bottom: 8px;
+    font-size: 1.02rem;
+  }
+
+  .principle p {
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.58;
+  }
+
+  .workflow-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+
+  .workflow-head {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    position: sticky;
+    top: 110px;
+  }
+
+  .workflow-head h2 {
+    max-width: 17ch;
+  }
+
+  .workflow-list {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    counter-reset: workflow;
+  }
+
+  .workflow-step {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .workflow-step:first-child {
+    padding-top: 0;
+  }
+
+  .workflow-step:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .workflow-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 107, 61, 0.24);
+    border-radius: 13px;
+    background: var(--marketing-soft);
+    color: var(--marketing);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .workflow-step h3 {
+    margin-bottom: 6px;
+    font-size: 1.06rem;
+  }
+
+  .workflow-step p {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .guarantees-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: clamp(30px, 4vw, 46px);
+  }
+
+  .guarantee {
+    padding: clamp(22px, 2.8vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .guarantee-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--it);
+  }
+
+  .guarantee:nth-child(2) .guarantee-icon {
+    color: var(--marketing);
+  }
+
+  .guarantee:nth-child(3) .guarantee-icon {
+    color: var(--design);
+  }
+
+  .guarantee h3 {
+    margin-bottom: 7px;
+    font-size: 1.04rem;
+  }
+
+  .guarantee p {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.58;
+  }
+
+  .requisites {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: clamp(24px, 4vw, 50px);
+    padding: clamp(22px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .requisites-head h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .requisites-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+  }
+
+  .requisites-list dt {
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .requisites-list dd {
+    margin: 3px 0 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .requisites-list a {
+    color: var(--it);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 1024px) {
+    .principles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .story-layout,
+    .workflow-layout,
+    .requisites {
+      grid-template-columns: 1fr;
+    }
+
+    .workflow-head {
+      position: static;
+    }
+
+    .guarantees-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .principles-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .story-facts {
+      grid-template-columns: 1fr;
+    }
+
+    .story-fact + .story-fact {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+
+    .requisites-list {
+      grid-template-columns: 1fr;
+    }
+
+    .workflow-step {
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .workflow-num {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  accent?: 'it' | 'marketing' | 'design';
+}
+
+const { eyebrow, title, text, accent = 'it' } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['page-hero', { 'page-hero--split': hasAside }]}>
+  <div class="page-hero-bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-hero-grid">
+      <div class="page-hero-content">
+        <slot name="breadcrumbs" />
+        <p class:list={['eyebrow', `eyebrow--${accent}`]}>{eyebrow}</p>
+        <h1>{title}</h1>
+        {text && <p class="lead">{text}</p>}
+        <slot />
+      </div>
+      {hasAside && (
+        <div class="page-hero-aside">
+          <slot name="aside" />
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(38px, 6vw, 66px));
+    padding-bottom: clamp(34px, 5vw, 54px);
+    overflow: hidden;
+  }
+
+  .page-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(720px 380px at 86% 8%, rgba(139, 61, 255, 0.075), transparent 64%),
+      radial-gradient(620px 340px at 8% 0%, rgba(46, 91, 255, 0.07), transparent 62%),
+      radial-gradient(480px 260px at 50% 100%, rgba(255, 107, 61, 0.045), transparent 70%);
+    pointer-events: none;
+  }
+
+  .page-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(28px, 5vw, 60px);
+    align-items: end;
+  }
+
+  .page-hero--split .page-hero-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    align-items: center;
+  }
+
+  .page-hero-content {
+    display: grid;
+    gap: 16px;
+    max-width: 820px;
+  }
+
+  .page-hero-content :global(.breadcrumbs) {
+    margin-bottom: 8px;
+  }
+
+  .page-hero-content h1 {
+    max-width: 19ch;
+    font-size: clamp(2.1rem, 4.8vw, 3.7rem);
+  }
+
+  .page-hero-content .lead {
+    max-width: 60ch;
+  }
+
+  .page-hero-aside {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 900px) {
+    .page-hero--split .page-hero-grid {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .page-hero-aside {
+      justify-content: flex-start;
+    }
+  }
+</style>

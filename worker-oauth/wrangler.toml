@@ -1,0 +1,17 @@
+name = "iva-oauth"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Секреты (wrangler secret put):
+# GITHUB_CLIENT_ID
+# GITHUB_CLIENT_SECRET
+#
+# Переменные:
+# CMS_ORIGIN — origin админки, например "https://your-project.pages.dev"
+# OAUTH_CALLBACK_URL — необязательно, если нужен явный callback
+#
+# Callback URL в GitHub OAuth App:
+#   https://<worker-name>.<account>.workers.dev/callback
+
+[vars]
+CMS_ORIGIN = ""

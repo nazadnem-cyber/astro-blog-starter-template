@@ -1,0 +1,188 @@
+---
+import type { Direction } from '../data/services';
+import { servicesByDirection } from '../data/services';
+import Icon from './Icon.astro';
+
+interface Props {
+  direction: Direction;
+  index?: number;
+}
+
+const { direction, index = 0 } = Astro.props;
+const items = servicesByDirection(direction.id).slice(0, 3);
+---
+
+<article
+  class="direction-card"
+  style={`--accent: ${direction.color}; --accent-soft: ${direction.soft}; --reveal-delay: ${index * 90}ms;`}
+  data-reveal
+>
+  <div class="direction-top">
+    <span class="icon-tile">
+      <Icon name={direction.icon} size={25} />
+    </span>
+    <span class="direction-index">0{index + 1}</span>
+  </div>
+
+  <p class="direction-label">{direction.label}</p>
+  <h3>{direction.title}</h3>
+  <p class="direction-text">{direction.description}</p>
+
+  <ul class="direction-list" role="list">
+    {
+      items.map((service) => (
+        <li>
+          <Icon name="check" size={16} />
+          {service.title}
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="direction-promise">{direction.promise}</p>
+
+  <a class="link-arrow direction-link" href={`/services/#${direction.id}`}>
+    Услуги направления
+    <Icon name="arrow-up-right" size={18} />
+  </a>
+</article>
+
+<style>
+  .direction-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: clamp(22px, 2.6vw, 30px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.4s var(--ease),
+      border-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+
+  .direction-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #fff));
+    opacity: 0.9;
+  }
+
+  .direction-card::after {
+    content: '';
+    position: absolute;
+    top: -90px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%);
+    pointer-events: none;
+    transition: transform 0.5s var(--ease);
+  }
+
+  .direction-card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+    box-shadow: 0 24px 56px rgba(84, 62, 28, 0.12);
+  }
+
+  .direction-card:hover::after {
+    transform: scale(1.25);
+  }
+
+  .direction-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .direction-card:hover .icon-tile {
+    transform: rotate(-4deg) scale(1.05);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .direction-index {
+    color: var(--line);
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    transition: color 0.4s var(--ease);
+  }
+
+  .direction-card:hover .direction-index {
+    color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  }
+
+  .direction-label {
+    margin-bottom: 8px;
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .direction-card h3 {
+    max-width: 20ch;
+    margin-bottom: 12px;
+    font-size: clamp(1.22rem, 1.7vw, 1.4rem);
+    line-height: 1.28;
+  }
+
+  .direction-text {
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .direction-list {
+    display: grid;
+    gap: 8px;
+    margin: 20px 0 18px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .direction-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ink);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .direction-list svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+
+  .direction-promise {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .direction-link {
+    margin-top: 16px;
+    color: var(--accent);
+  }
+</style>

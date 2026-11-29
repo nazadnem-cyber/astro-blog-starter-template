@@ -1,0 +1,562 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema, professionalServiceSchema } from '../lib/schema';
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const crumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Контакты', href: '/contacts/' },
+];
+
+const jsonLd = [professionalServiceSchema(baseUrl), breadcrumbSchema(baseUrl, crumbs)];
+
+const channels = [
+  {
+    label: 'Telegram',
+    value: site.telegram,
+    href: site.telegramUrl,
+    icon: 'telegram',
+    tone: 'tg',
+    note: 'Самый быстрый способ — пишите сразу, отвечаем в течение 15 минут.',
+  },
+  {
+    label: 'WhatsApp',
+    value: site.whatsapp,
+    href: site.whatsappUrl,
+    icon: 'whatsapp',
+    tone: 'wa',
+    note: 'Удобно, если привыкли к переписке в WhatsApp. Тот же номер, что и телефон.',
+  },
+];
+---
+
+<BaseLayout
+  title="Контакты — IVA, ИТ, маркетинг и дизайн"
+  description="Напишите в Telegram, WhatsApp, позвоните или оставьте заявку. Отвечаем в течение 15 минут, работаем круглосуточно и удалённо по всей России."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Контакты"
+    title="На связи 24/7 — выбирайте удобный способ"
+    text="Не нужно готовить техническое задание. Напишите, что происходит и какой результат нужен, — зададим пару вопросов и предложим следующий шаг."
+  >
+    <Fragment slot="breadcrumbs">
+      <Breadcrumbs items={crumbs} />
+    </Fragment>
+
+    <div class="hero-badges">
+      <span class="hero-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        Отвечаем за 15 минут
+      </span>
+      <span class="hero-badge">
+        <Icon name="clock" size={16} />
+        Круглосуточно
+      </span>
+      <span class="hero-badge">
+        <Icon name="map-pin" size={16} />
+        Удалённо по России
+      </span>
+    </div>
+
+    <div slot="aside" class="hero-card">
+      <p class="hero-card-label">Быстрый контакт</p>
+      <a class="hero-card-main" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+        <span class="hero-card-icon">
+          <Icon name="telegram" size={24} />
+        </span>
+        <span>
+          <strong>Telegram</strong>
+          <small>{site.telegram}</small>
+        </span>
+        <Icon name="arrow-up-right" size={19} />
+      </a>
+      <a class="hero-card-main hero-card-main--wa" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+        <span class="hero-card-icon">
+          <Icon name="whatsapp" size={24} />
+        </span>
+        <span>
+          <strong>WhatsApp</strong>
+          <small>{site.phone}</small>
+        </span>
+        <Icon name="arrow-up-right" size={19} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight contact-section" id="lead">
+    <div class="container contact-layout">
+      <div class="contact-form" data-reveal>
+        <div class="contact-form-head">
+          <p class="eyebrow eyebrow--it">Заявка</p>
+          <h2>Расскажите о задаче</h2>
+          <p>Заполните форму — ответим в течение {site.responseTime} и предложим план. Или напишите в мессенджер, если так удобнее.</p>
+        </div>
+
+        <LeadForm />
+      </div>
+
+      <aside class="contact-side" data-reveal style="--reveal-delay: 100ms;">
+        <div class="channel-list">
+          {
+            channels.map((channel) => (
+              <a
+                class:list={['channel', `channel--${channel.tone}`]}
+                href={channel.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="channel-icon">
+                  <Icon name={channel.icon} size={26} />
+                </span>
+                <span class="channel-body">
+                  <span class="channel-label">{channel.label}</span>
+                  <strong>{channel.value}</strong>
+                  <small>{channel.note}</small>
+                </span>
+                <Icon name="arrow-up-right" size={20} />
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="contact-card">
+          <h3>Позвонить или написать</h3>
+          <a class="contact-line" href={`tel:${site.phoneHref}`}>
+            <span class="contact-line-icon"><Icon name="phone" size={18} /></span>
+            <span>
+              <small>Телефон</small>
+              <strong>{site.phone}</strong>
+            </span>
+          </a>
+          <a class="contact-line" href={`mailto:${site.email}`}>
+            <span class="contact-line-icon"><Icon name="mail" size={18} /></span>
+            <span>
+              <small>Почта</small>
+              <strong>{site.email}</strong>
+            </span>
+          </a>
+          <a class="contact-line" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <span class="contact-line-icon"><Icon name="telegram" size={18} /></span>
+            <span>
+              <small>Telegram</small>
+              <strong>{site.telegram}</strong>
+            </span>
+          </a>
+        </div>
+
+        <div class="contact-card contact-card--plain">
+          <h3>График и география</h3>
+          <div class="contact-info">
+            <span class="contact-line-icon"><Icon name="clock" size={18} /></span>
+            <div>
+              <small>Режим работы</small>
+              <p>{site.schedule}</p>
+            </div>
+          </div>
+          <div class="contact-info">
+            <span class="contact-line-icon"><Icon name="map-pin" size={18} /></span>
+            <div>
+              <small>География</small>
+              <p>{site.geography}</p>
+            </div>
+          </div>
+          <div class="contact-info">
+            <span class="contact-line-icon"><Icon name="send" size={18} /></span>
+            <div>
+              <small>Время ответа</small>
+              <p>В течение {site.responseTime} в рабочее время, ночью — утром следующего дня.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-note">
+          <Icon name="lock" size={17} />
+          <p>
+            Данные из формы уходят напрямую в Telegram и на почту. Мы не храним их на сервере и не используем cookie.
+            Подробнее — в <a href="/privacy/">политике конфиденциальности</a>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.66);
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .hero-badge svg {
+    color: var(--it);
+  }
+
+  .badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(31, 169, 122, 0.14);
+  }
+
+  .hero-card {
+    width: min(100%, 360px);
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .hero-card-label {
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .hero-card-main {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 10px;
+    border: 1px solid rgba(42, 171, 238, 0.2);
+    border-radius: 13px;
+    background: rgba(42, 171, 238, 0.06);
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      background-color 0.3s var(--ease);
+  }
+
+  .hero-card-main + .hero-card-main {
+    margin-top: 8px;
+  }
+
+  .hero-card-main--wa {
+    border-color: rgba(37, 211, 102, 0.22);
+    background: rgba(37, 211, 102, 0.07);
+  }
+
+  .hero-card-main:hover {
+    transform: translateY(-2px);
+    border-color: rgba(42, 171, 238, 0.45);
+    background: rgba(42, 171, 238, 0.1);
+  }
+
+  .hero-card-main--wa:hover {
+    border-color: rgba(37, 211, 102, 0.45);
+    background: rgba(37, 211, 102, 0.11);
+  }
+
+  .hero-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #2aabee;
+    color: #fff;
+  }
+
+  .hero-card-main--wa .hero-card-icon {
+    background: #25d366;
+  }
+
+  .hero-card-main strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .hero-card-main small {
+    display: block;
+    margin-top: 1px;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+  }
+
+  .hero-card-main > svg {
+    color: var(--ink-soft);
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(26px, 4vw, 46px);
+    align-items: start;
+  }
+
+  .contact-form-head {
+    margin-bottom: 22px;
+  }
+
+  .contact-form-head h2 {
+    max-width: 18ch;
+    margin-bottom: 10px;
+    font-size: clamp(1.6rem, 2.9vw, 2.3rem);
+  }
+
+  .contact-form-head > p:not(.eyebrow) {
+    max-width: 56ch;
+    color: var(--ink-soft);
+    font-size: 0.96rem;
+  }
+
+  .contact-side {
+    display: grid;
+    gap: 14px;
+  }
+
+  .channel-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .channel {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid rgba(42, 171, 238, 0.22);
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(240px 140px at 100% 0%, rgba(42, 171, 238, 0.12), transparent 72%),
+      var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .channel--wa {
+    border-color: rgba(37, 211, 102, 0.24);
+    background:
+      radial-gradient(240px 140px at 100% 0%, rgba(37, 211, 102, 0.13), transparent 72%),
+      var(--surface);
+  }
+
+  .channel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(42, 171, 238, 0.5);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .channel--wa:hover {
+    border-color: rgba(37, 211, 102, 0.5);
+  }
+
+  .channel-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #2aabee;
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(42, 171, 238, 0.26);
+  }
+
+  .channel--wa .channel-icon {
+    background: #25d366;
+    box-shadow: 0 10px 24px rgba(37, 211, 102, 0.26);
+  }
+
+  .channel-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .channel-body strong {
+    display: block;
+    font-size: 1.02rem;
+  }
+
+  .channel-body small {
+    display: block;
+    margin-top: 3px;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .channel > svg {
+    color: var(--ink-soft);
+  }
+
+  .contact-card {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .contact-card h3 {
+    margin-bottom: 12px;
+    font-size: 0.96rem;
+  }
+
+  .contact-line {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 52px;
+    padding: 6px 0;
+    border-top: 1px solid rgba(231, 224, 210, 0.7);
+  }
+
+  .contact-line:first-of-type {
+    border-top: 0;
+  }
+
+  .contact-line-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--it);
+  }
+
+  .contact-line small,
+  .contact-info small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+  }
+
+  .contact-line strong {
+    display: block;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-line:hover strong {
+    color: var(--it);
+  }
+
+  .contact-card--plain {
+    display: grid;
+    gap: 0;
+  }
+
+  .contact-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(231, 224, 210, 0.7);
+  }
+
+  .contact-info:first-of-type {
+    border-top: 0;
+  }
+
+  .contact-info .contact-line-icon {
+    margin-top: 1px;
+  }
+
+  .contact-info p {
+    margin-top: 1px;
+    color: var(--ink);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .contact-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink-soft);
+  }
+
+  .contact-note svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--it);
+  }
+
+  .contact-note p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .contact-note a {
+    color: var(--it);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 900px) {
+    .contact-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-side {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-card {
+      width: 100%;
+    }
+
+    .channel {
+      grid-template-columns: 48px minmax(0, 1fr);
+      padding: 14px;
+    }
+
+    .channel-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+
+    .channel > svg {
+      display: none;
+    }
+  }
+</style>

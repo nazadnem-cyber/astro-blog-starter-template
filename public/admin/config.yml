@@ -1,0 +1,90 @@
+backend:
+  name: github
+  repo: nazadnem-cyber/astro-blog-starter-template
+  branch: main
+  base_url: https://iva-oauth.nazadnem-cyber.workers.dev
+  auth_endpoint: auth
+
+locale: ru
+logo_url: /favicon.svg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: news
+    label: Новости
+    label_singular: Новость
+    description: Заметки и статьи на странице /news/
+    folder: src/content/news
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - label: Заголовок
+        name: title
+        widget: string
+        hint: До 160 символов. Показывается в карточке и на странице статьи.
+      - label: Описание
+        name: description
+        widget: text
+        hint: 1–2 предложения для карточки, поиска и превью в мессенджерах.
+      - label: Дата
+        name: date
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Тег
+        name: tag
+        widget: select
+        options:
+          - ИТ
+          - Маркетинг
+          - Дизайн
+      - label: Обложка
+        name: cover
+        widget: image
+        required: false
+        hint: Необязательно. Если не загружать, будет авторская SVG-обложка в цвете тега.
+      - label: Текст
+        name: body
+        widget: markdown
+
+  - name: settings
+    label: Настройки сайта
+    description: Бренд, контакты и реквизиты. Эти данные используются на всех страницах.
+    files:
+      - name: site
+        label: Бренд, контакты и реквизиты
+        file: src/data/site.json
+        format: json
+        fields:
+          - { label: Бренд, name: brand, widget: string }
+          - { label: Юридическое название, name: legalName, widget: string }
+          - { label: Основатель, name: founder, widget: string }
+          - { label: Слоган, name: slogan, widget: string }
+          - { label: Описание, name: description, widget: text }
+          - { label: Телефон (как показывать), name: phone, widget: string }
+          - { label: Телефон (для ссылки tel:), name: phoneHref, widget: string }
+          - { label: Email, name: email, widget: string }
+          - { label: Telegram (отображение), name: telegram, widget: string }
+          - { label: Telegram (ник без @), name: telegramHandle, widget: string }
+          - { label: Ссылка Telegram, name: telegramUrl, widget: string }
+          - { label: WhatsApp (отображение), name: whatsapp, widget: string }
+          - { label: Ссылка WhatsApp, name: whatsappUrl, widget: string }
+          - { label: График работы, name: schedule, widget: string }
+          - { label: Время ответа, name: responseTime, widget: string }
+          - { label: География, name: geography, widget: string }
+          - { label: Регион, name: region, widget: string }
+          - { label: Адрес регистрации, name: address, widget: string }
+          - { label: ИНН, name: inn, widget: string }
+          - { label: ОГРНИП, name: ogrnip, widget: string }
+          - { label: Дата редакции политики, name: privacyUpdated, widget: string }
+          - label: Ссылки на профили (sameAs)
+            name: sameAs
+            widget: list
+            required: false
+            field: { label: Ссылка, name: url, widget: string }

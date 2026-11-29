@@ -1,0 +1,240 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+
+const facts = [
+  { value: '3', label: 'направления: ИТ, маркетинг, дизайн', color: 'var(--it)' },
+  { value: '12+', label: 'услуг для малого бизнеса', color: 'var(--marketing)' },
+  { value: '15', label: 'минут — время ответа', color: 'var(--design)' },
+  { value: '1', label: 'человек ведёт заявку — владелец', color: 'var(--it)' },
+];
+
+const advantages = [
+  {
+    title: 'Один ответственный',
+    text: 'Заявку ведёт владелец, а не менеджер, который передаёт задачу по цепочке. Вы всегда знаете, с кем говорите.',
+    icon: 'user',
+  },
+  {
+    title: 'Понятная смета',
+    text: 'Фиксируем объём и стоимость до старта. Новые задачи обсуждаем отдельно, а не добавляем в счёт задним числом.',
+    icon: 'file-text',
+  },
+  {
+    title: 'Без навязанных услуг',
+    text: 'Не продаём сайт, если достаточно настроить рекламу. Предлагаем то, что решает задачу, а не увеличивает чек.',
+    icon: 'target',
+  },
+  {
+    title: 'Договор и чек',
+    text: 'Работаем как ИП: заключаем договор, выдаём чек и закрывающие документы. Оплата удобным способом.',
+    icon: 'shield',
+  },
+  {
+    title: 'Поддержка после сдачи',
+    text: 'Не пропадаем после запуска: отвечаем на вопросы, помогаем разобраться и остаёмся на связи.',
+    icon: 'heart',
+  },
+  {
+    title: 'Простой язык',
+    text: 'Объясняем без терминов, которые нужно гуглить. Если что-то можно сделать проще — скажем об этом.',
+    icon: 'message',
+  },
+];
+---
+
+<section class="section section--surface why-section">
+  <div class="container">
+    <SectionHead
+      eyebrow="Почему мы"
+      title="Небольшая команда, которая отвечает за результат"
+      text="IVA — это ИТ, маркетинг и дизайн в одной точке. Мы не изображаем агентство на 50 человек и не прячемся за отделами."
+    />
+
+    <div class="facts" data-reveal>
+      {
+        facts.map((fact) => (
+          <div class="fact" style={`--accent: ${fact.color};`}>
+            <span class="fact-value">{fact.value}</span>
+            <span class="fact-label">{fact.label}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="advantages">
+      {
+        advantages.map((item, index) => (
+          <article class="advantage" style={`--reveal-delay: ${(index % 3) * 70}ms;`} data-reveal>
+            <span class="advantage-icon">
+              <Icon name={item.icon} size={21} />
+            </span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: clamp(30px, 4vw, 48px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .fact {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: clamp(20px, 2.6vw, 30px);
+  }
+
+  .fact + .fact {
+    border-left: 1px solid var(--line);
+  }
+
+  .fact::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+
+  .fact-value {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .fact-label {
+    max-width: 22ch;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .advantages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .advantage {
+    padding: clamp(20px, 2.4vw, 26px);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.55);
+    transition:
+      background-color 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .advantage:hover {
+    transform: translateY(-4px);
+    border-color: var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .advantage-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    color: var(--it);
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+
+  .advantage:nth-child(2) .advantage-icon,
+  .advantage:nth-child(5) .advantage-icon {
+    color: var(--marketing);
+  }
+
+  .advantage:nth-child(3) .advantage-icon,
+  .advantage:nth-child(6) .advantage-icon {
+    color: var(--design);
+  }
+
+  .advantage:hover .advantage-icon {
+    background: var(--it);
+    color: #fff;
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  .advantage:nth-child(2):hover .advantage-icon,
+  .advantage:nth-child(5):hover .advantage-icon {
+    background: var(--marketing);
+  }
+
+  .advantage:nth-child(3):hover .advantage-icon,
+  .advantage:nth-child(6):hover .advantage-icon {
+    background: var(--design);
+  }
+
+  .advantage h3 {
+    margin-bottom: 7px;
+    font-size: 1.04rem;
+  }
+
+  .advantage p {
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 1024px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fact:nth-child(3) {
+      border-left: 0;
+    }
+
+    .fact:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+
+    .advantages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+
+    .fact + .fact {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+
+    .advantages {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

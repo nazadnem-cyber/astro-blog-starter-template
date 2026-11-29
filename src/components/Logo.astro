@@ -1,0 +1,57 @@
+---
+interface Props {
+  size?: number;
+  showWordmark?: boolean;
+  class?: string;
+}
+
+const { size = 38, showWordmark = true, class: className } = Astro.props;
+const gradientId = `iva-logo-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span class:list={['logo', className]}>
+  <svg
+    class="logo-mark"
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient id={gradientId} x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#2E5BFF"></stop>
+        <stop offset="0.56" stop-color="#8B3DFF"></stop>
+        <stop offset="1" stop-color="#FF6B3D"></stop>
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="17" fill={`url(#${gradientId})`}></rect>
+    <path d="M18 46 32 18l14 28" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M24.6 37h14.8" stroke="#fff" stroke-width="5.4" stroke-linecap="round"></path>
+  </svg>
+  {showWordmark && <span class="logo-word">IVA</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    line-height: 1;
+  }
+
+  .logo-mark {
+    flex: 0 0 auto;
+    filter: drop-shadow(0 6px 14px rgba(46, 91, 255, 0.18));
+  }
+
+  .logo-word {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--ink);
+  }
+</style>

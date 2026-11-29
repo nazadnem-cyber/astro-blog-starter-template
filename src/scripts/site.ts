@@ -1,0 +1,578 @@
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      theme?: 'light' | 'dark' | 'auto';
+      callback?: (token: string) => void;
+      'expired-callback'?: () => void;
+      'error-callback'?: () => void;
+    },
+  ) => string;
+  reset: (widgetId?: string) => void;
+}
+
+interface IvaWindow extends Window {
+  __ivaBooted?: boolean;
+  __ivaTurnstilePromise?: Promise<void>;
+  turnstile?: TurnstileApi;
+}
+
+const ivaWindow = window as IvaWindow;
+
+let controller: AbortController | null = null;
+let revealObserver: IntersectionObserver | null = null;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function init(): void {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+
+  initHeader(signal);
+  initMobileMenu(signal);
+  initMessengerWidget(signal);
+  initReveal();
+  initAccordions(signal);
+  initForms(signal);
+}
+
+function initHeader(signal: AbortSignal): void {
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (!header) return;
+
+  const update = (): void => {
+    header.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false';
+  };
+
+  update();
+  window.addEventListener('scroll', update, { passive: true, signal });
+}
+
+function initMobileMenu(signal: AbortSignal): void {
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  if (!header || !menu || !toggle) return;
+
+  const setOpen = (open: boolean): void => {
+    menu.dataset.open = String(open);
+    menu.setAttribute('aria-hidden', String(!open));
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    header.dataset.open = String(open);
+    document.documentElement.classList.toggle('menu-open', open);
+
+    if (open) {
+      menu.removeAttribute('inert');
+    } else {
+      menu.setAttribute('inert', '');
+    }
+  };
+
+  setOpen(false);
+
+  toggle.addEventListener(
+    'click',
+    () => {
+      setOpen(menu.dataset.open !== 'true');
+    },
+    { signal },
+  );
+
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false), { signal });
+  });
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && menu.dataset.open === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    },
+    { signal },
+  );
+
+  window.addEventListener(
+    'resize',
+    () => {
+      if (window.innerWidth > 960 && menu.dataset.open === 'true') {
+        setOpen(false);
+      }
+    },
+    { signal },
+  );
+}
+
+function initMessengerWidget(signal: AbortSignal): void {
+  const widget = document.querySelector<HTMLElement>('[data-widget]');
+  const panel = widget?.querySelector<HTMLElement>('[data-widget-panel]');
+  const toggle = widget?.querySelector<HTMLButtonElement>('[data-widget-toggle]');
+  if (!widget || !panel || !toggle) return;
+
+  const setOpen = (open: boolean): void => {
+    panel.dataset.open = String(open);
+    panel.setAttribute('aria-hidden', String(!open));
+    toggle.setAttribute('aria-expanded', String(open));
+
+    if (open) {
+      panel.removeAttribute('inert');
+    } else {
+      panel.setAttribute('inert', '');
+    }
+  };
+
+  setOpen(false);
+
+  toggle.addEventListener('click', () => setOpen(panel.dataset.open !== 'true'), { signal });
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (panel.dataset.open !== 'true') return;
+      const target = event.target;
+      if (target instanceof Node && !widget.contains(target)) {
+        setOpen(false);
+      }
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && panel.dataset.open === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    },
+    { signal },
+  );
+}
+
+function initReveal(): void {
+  revealObserver?.disconnect();
+  revealObserver = null;
+
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  if (items.length === 0) return;
+
+  if (!('IntersectionObserver' in window) || prefersReducedMotion()) {
+    items.forEach((item) => item.classList.add('is-visible'));
+    return;
+  }
+
+  revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+  );
+
+  items.forEach((item) => revealObserver?.observe(item));
+}
+
+function initAccordions(signal: AbortSignal): void {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const trigger = target.closest<HTMLButtonElement>('[data-accordion-trigger]');
+      if (!trigger) return;
+
+      const accordion = trigger.closest('[data-accordion]');
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+
+      if (accordion) {
+        accordion.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]').forEach((other) => {
+          if (other === trigger) return;
+          other.setAttribute('aria-expanded', 'false');
+          const otherPanel = document.getElementById(other.getAttribute('aria-controls') ?? '');
+          if (otherPanel) otherPanel.dataset.open = 'false';
+        });
+      }
+
+      trigger.setAttribute('aria-expanded', String(!isOpen));
+      const panel = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+      if (panel) panel.dataset.open = String(!isOpen);
+    },
+    { signal },
+  );
+}
+
+/* ------------------------------ Lead form ------------------------------ */
+
+function isValidContact(value: string): boolean {
+  const raw = value.trim();
+  if (!raw || raw.length > 120) return false;
+  if (/^@[a-zA-Z0-9_]{3,32}$/.test(raw)) return true;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)) return true;
+
+  const digits = raw.replace(/\D/g, '');
+  return /^[+]?[\d\s().-]{10,25}$/.test(raw) && digits.length >= 10 && digits.length <= 15;
+}
+
+function setFieldError(form: HTMLFormElement, name: string, message: string): void {
+  const field = form.querySelector<HTMLElement>(`[name="${name}"]`);
+  const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+
+  if (message) {
+    field?.setAttribute('aria-invalid', 'true');
+    if (error) error.textContent = message;
+  } else {
+    field?.removeAttribute('aria-invalid');
+    if (error) error.textContent = '';
+  }
+}
+
+function validateForm(form: HTMLFormElement): boolean {
+  const name = form.querySelector<HTMLInputElement>('[name="name"]');
+  const contact = form.querySelector<HTMLInputElement>('[name="contact"]');
+  const message = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+  const consent = form.querySelector<HTMLInputElement>('[name="consent"]');
+
+  let valid = true;
+
+  const nameValue = name?.value.trim() ?? '';
+  if (nameValue.length < 2) {
+    setFieldError(form, 'name', 'Напишите, как к вам обращаться');
+    valid = false;
+  } else if (nameValue.length > 80) {
+    setFieldError(form, 'name', 'Слишком длинное имя — до 80 символов');
+    valid = false;
+  } else {
+    setFieldError(form, 'name', '');
+  }
+
+  if (!isValidContact(contact?.value ?? '')) {
+    setFieldError(form, 'contact', 'Укажите телефон, email или @ник в Telegram');
+    valid = false;
+  } else {
+    setFieldError(form, 'contact', '');
+  }
+
+  if ((message?.value.length ?? 0) > 2000) {
+    setFieldError(form, 'message', 'Сообщение длиннее 2000 символов');
+    valid = false;
+  } else {
+    setFieldError(form, 'message', '');
+  }
+
+  if (!consent?.checked) {
+    setFieldError(form, 'consent', 'Без согласия мы не можем принять заявку');
+    valid = false;
+  } else {
+    setFieldError(form, 'consent', '');
+  }
+
+  if (!valid) {
+    const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+    firstInvalid?.focus({ preventScroll: false });
+  }
+
+  return valid;
+}
+
+function setFormState(form: HTMLFormElement, state: 'idle' | 'loading' | 'success' | 'error'): void {
+  form.dataset.state = state;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+  if (submit) {
+    submit.disabled = state === 'loading';
+    submit.setAttribute('aria-busy', String(state === 'loading'));
+  }
+}
+
+function showFormPanel(
+  form: HTMLFormElement,
+  panelName: 'success' | 'direct',
+  options: { scroll?: boolean } = {},
+): void {
+  const body = form.querySelector<HTMLElement>('[data-form-body]');
+  const success = form.querySelector<HTMLElement>('[data-form-success]');
+  const direct = form.querySelector<HTMLElement>('[data-form-direct]');
+  const error = form.querySelector<HTMLElement>('[data-form-error]');
+
+  if (body) body.hidden = true;
+  if (success) success.hidden = panelName !== 'success';
+  if (direct) direct.hidden = panelName !== 'direct';
+  if (error) error.hidden = true;
+
+  setFormState(form, panelName === 'success' ? 'success' : 'idle');
+
+  if (options.scroll === false) return;
+
+  const activePanel = panelName === 'success' ? success : direct;
+  activePanel?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  activePanel?.focus({ preventScroll: true });
+}
+
+function resetForm(form: HTMLFormElement): void {
+  const body = form.querySelector<HTMLElement>('[data-form-body]');
+  const success = form.querySelector<HTMLElement>('[data-form-success]');
+  const direct = form.querySelector<HTMLElement>('[data-form-direct]');
+  const error = form.querySelector<HTMLElement>('[data-form-error]');
+  const ts = form.querySelector<HTMLInputElement>('[name="ts"]');
+  const page = form.querySelector<HTMLInputElement>('[name="page"]');
+  const turnstile = form.querySelector<HTMLInputElement>('[name="turnstileToken"]');
+
+  form.reset();
+  if (body) body.hidden = false;
+  if (success) success.hidden = true;
+  if (direct) direct.hidden = true;
+  if (error) error.hidden = true;
+  if (ts) ts.value = String(Date.now());
+  if (page) page.value = `${window.location.pathname}${window.location.search}`;
+  if (turnstile) turnstile.value = '';
+
+  setFormState(form, 'idle');
+  form.querySelector<HTMLElement>('[name="name"]')?.focus();
+
+  const widgetId = form.dataset.turnstileWidget;
+  if (widgetId && ivaWindow.turnstile) {
+    ivaWindow.turnstile.reset(widgetId);
+  }
+}
+
+function showFormError(form: HTMLFormElement, text: string): void {
+  const error = form.querySelector<HTMLElement>('[data-form-error]');
+  const errorText = form.querySelector<HTMLElement>('[data-form-error-text]');
+  if (errorText) errorText.textContent = text;
+  if (error) error.hidden = false;
+  setFormState(form, 'error');
+  error?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+function loadTurnstile(): Promise<void> {
+  if (ivaWindow.turnstile) return Promise.resolve();
+  if (ivaWindow.__ivaTurnstilePromise) return ivaWindow.__ivaTurnstilePromise;
+
+  ivaWindow.__ivaTurnstilePromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Turnstile failed to load'));
+    document.head.appendChild(script);
+  });
+
+  return ivaWindow.__ivaTurnstilePromise;
+}
+
+function initTurnstile(form: HTMLFormElement): void {
+  const sitekey = form.dataset.turnstileSitekey?.trim();
+  if (!sitekey) return;
+
+  const container = form.querySelector<HTMLElement>('[data-turnstile]');
+  const token = form.querySelector<HTMLInputElement>('[name="turnstileToken"]');
+  if (!container || !token) return;
+
+  container.hidden = false;
+
+  loadTurnstile()
+    .then(() => {
+      if (!ivaWindow.turnstile || container.dataset.rendered === 'true') return;
+      const widgetId = ivaWindow.turnstile.render(container, {
+        sitekey,
+        theme: 'light',
+        callback: (value: string) => {
+          token.value = value;
+        },
+        'expired-callback': () => {
+          token.value = '';
+        },
+        'error-callback': () => {
+          token.value = '';
+        },
+      });
+      container.dataset.rendered = 'true';
+      form.dataset.turnstileWidget = widgetId;
+    })
+    .catch(() => {
+      container.hidden = true;
+    });
+}
+
+function initForms(signal: AbortSignal): void {
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const ts = form.querySelector<HTMLInputElement>('[name="ts"]');
+    const page = form.querySelector<HTMLInputElement>('[name="page"]');
+    if (ts) ts.value = String(Date.now());
+    if (page) page.value = `${window.location.pathname}${window.location.search}`;
+
+    const requested = new URLSearchParams(window.location.search).get('service');
+    const select = form.querySelector<HTMLSelectElement>('[name="service"]');
+    if (requested && select) {
+      const option = Array.from(select.options).find((item) => item.value === requested);
+      if (option) select.value = option.value;
+    }
+
+    if (!form.dataset.endpoint?.trim()) {
+      showFormPanel(form, 'direct', { scroll: false });
+      return;
+    }
+
+    initTurnstile(form);
+  });
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches('[data-lead-form]')) return;
+      event.preventDefault();
+      void submitForm(form);
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'focusout',
+    (event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) && !(field instanceof HTMLTextAreaElement)) return;
+      const form = field.closest<HTMLFormElement>('[data-lead-form]');
+      if (!form) return;
+
+      if (field.name === 'name') {
+        const value = field.value.trim();
+        setFieldError(form, 'name', value.length > 0 && value.length < 2 ? 'Напишите имя целиком' : '');
+      }
+
+      if (field.name === 'contact' && field.value.trim().length > 0) {
+        setFieldError(form, 'contact', isValidContact(field.value) ? '' : 'Укажите телефон, email или @ник в Telegram');
+      }
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'input',
+    (event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) && !(field instanceof HTMLTextAreaElement)) return;
+      const form = field.closest<HTMLFormElement>('[data-lead-form]');
+      if (!form) return;
+
+      if (field.getAttribute('aria-invalid') === 'true') {
+        setFieldError(form, field.name, '');
+      }
+
+      if (field.name === 'consent') {
+        setFieldError(form, 'consent', '');
+      }
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const reset = target.closest<HTMLButtonElement>('[data-form-reset]');
+      if (!reset) return;
+      const form = reset.closest<HTMLFormElement>('[data-lead-form]');
+      if (form) resetForm(form);
+    },
+    { signal },
+  );
+}
+
+async function submitForm(form: HTMLFormElement): Promise<void> {
+  if (form.dataset.state === 'loading') return;
+
+  const endpoint = form.dataset.endpoint?.trim() ?? '';
+  if (!endpoint) {
+    showFormPanel(form, 'direct');
+    return;
+  }
+
+  const honeypot = form.querySelector<HTMLInputElement>('[name="company"]');
+  if (honeypot && honeypot.value.trim() !== '') {
+    showFormPanel(form, 'success');
+    return;
+  }
+
+  if (!validateForm(form)) return;
+
+  const name = form.querySelector<HTMLInputElement>('[name="name"]');
+  const contact = form.querySelector<HTMLInputElement>('[name="contact"]');
+  const service = form.querySelector<HTMLSelectElement>('[name="service"]');
+  const message = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+  const ts = form.querySelector<HTMLInputElement>('[name="ts"]');
+  const page = form.querySelector<HTMLInputElement>('[name="page"]');
+  const token = form.querySelector<HTMLInputElement>('[name="turnstileToken"]');
+
+  if (form.dataset.turnstileSitekey && token && !token.value) {
+    showFormError(form, 'Подтвердите, что вы не робот, и попробуйте снова.');
+    return;
+  }
+
+  const selected = service?.selectedOptions[0];
+  const payload = {
+    name: name?.value.trim() ?? '',
+    contact: contact?.value.trim() ?? '',
+    service: selected?.dataset.label ?? selected?.textContent?.trim() ?? '',
+    message: message?.value.trim() ?? '',
+    consent: true,
+    company: '',
+    ts: Number(ts?.value ?? 0),
+    page: page?.value ?? window.location.pathname,
+    turnstileToken: token?.value ?? '',
+  };
+
+  setFormState(form, 'loading');
+  const errorPanel = form.querySelector<HTMLElement>('[data-form-error]');
+  if (errorPanel) errorPanel.hidden = true;
+
+  const requestController = new AbortController();
+  const timeout = window.setTimeout(() => requestController.abort(), 15000);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: requestController.signal,
+    });
+
+    const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+
+    if (response.ok && data?.ok) {
+      showFormPanel(form, 'success');
+      return;
+    }
+
+    showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
+  } catch {
+    showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
+  } finally {
+    window.clearTimeout(timeout);
+    if (form.dataset.state !== 'success') {
+      setFormState(form, 'error');
+    }
+  }
+}
+
+/* ------------------------------- Bootstrap ------------------------------ */
+
+if (!ivaWindow.__ivaBooted) {
+  ivaWindow.__ivaBooted = true;
+  document.addEventListener('astro:page-load', init);
+
+  if (document.readyState === 'complete') {
+    init();
+  }
+}

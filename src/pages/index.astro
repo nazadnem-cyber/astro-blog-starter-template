@@ -1,171 +1,420 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaSection from '../components/CtaSection.astro';
+import DirectionCard from '../components/DirectionCard.astro';
+import Faq from '../components/Faq.astro';
+import HeroArt from '../components/HeroArt.astro';
+import Icon from '../components/Icon.astro';
+import NewsCard from '../components/NewsCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Steps from '../components/Steps.astro';
+import WhyUs from '../components/WhyUs.astro';
+import site from '../data/site.json';
+import { directions, services } from '../data/services';
+import { faq } from '../data/faq';
+import { faqSchema, professionalServiceSchema } from '../lib/schema';
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const posts = (await getCollection('news'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
 ---
 
-<!doctype html>
-<html lang="ru">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body class="space-page">
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Привет, космонавт!</h1>
-			<p>
-				Добро пожаловать в официальный стартовый шаблон блога на Astro. Это лёгкая основа с
-				минимальным оформлением для всех, кто хочет создать личный сайт, блог или портфолио на
-				Astro.
-			</p>
-			<p>
-				В этом шаблоне уже настроено несколько интеграций в файле
-				<code>astro.config.mjs</code>. Конфигурацию можно расширить с помощью
-				<a href="https://astro.build/integrations">интеграций Astro</a>, добавив в проект такие
-				инструменты, как Tailwind, React или Vue.
-			</p>
-			<p>Несколько идей, с чего начать работу с шаблоном:</p>
-			<ul>
-				<li>Отредактируйте эту страницу в <code>src/pages/index.astro</code></li>
-				<li>Измените пункты меню сайта в <code>src/components/Header.astro</code></li>
-				<li>Укажите своё имя в подвале сайта в <code>src/components/Footer.astro</code></li>
-				<li>Посмотрите новости в <code>src/content/news/</code></li>
-				<li>Настройте оформление страницы новости в <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Удачи! Если что-то не получится, загляните в <a href="https://docs.astro.build/"
-					>документацию</a
-				> или задайте вопрос в <a href="https://astro.build/chat">нашем Discord</a>.
-			</p>
-			<p>
-				Хотите шаблон блога с более ярким характером? Посмотрите <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template</a
-				> от <a href="https://twitter.com/Charca">Макси Феррейры</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout
+  title="IVA — ИТ, маркетинг и дизайн для малого бизнеса"
+  description="Техническая поддержка, сайты и реклама, соцсети, фирменный стиль и мерч для магазинов, кафе и локальных брендов. Отвечаем за 15 минут, работаем по договору."
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="hero-blob hero-blob--1"></span>
+      <span class="hero-blob hero-blob--2"></span>
+      <span class="hero-blob hero-blob--3"></span>
+    </div>
 
-<style is:global>
-	/* Космический фон только для главной страницы */
-	body.space-page {
-		min-height: 100vh;
-		color: #cdd8f2;
-		background-color: #05060f;
-		background-image:
-			radial-gradient(60% 50% at 82% -5%, rgba(99, 102, 241, 0.35), transparent 70%),
-			radial-gradient(45% 40% at 6% 18%, rgba(217, 70, 239, 0.16), transparent 70%),
-			radial-gradient(60% 45% at 50% 108%, rgba(14, 165, 233, 0.18), transparent 70%),
-			radial-gradient(1.4px 1.4px at 24px 33px, #fff, transparent 60%),
-			radial-gradient(1.7px 1.7px at 150px 71px, #e8f0ff, transparent 60%),
-			radial-gradient(1.2px 1.2px at 61px 200px, #d6e4ff, transparent 60%),
-			radial-gradient(2px 2px at 240px 180px, #fff, transparent 60%),
-			radial-gradient(1px 1px at 120px 150px, #cbd9ff, transparent 60%),
-			radial-gradient(1.3px 1.3px at 200px 40px, #fff, transparent 60%),
-			radial-gradient(1.6px 1.6px at 90px 250px, #e2ecff, transparent 60%),
-			radial-gradient(2.2px 2.2px at 300px 300px, #fff, transparent 60%);
-		background-size:
-			auto,
-			auto,
-			auto,
-			180px 180px,
-			227px 227px,
-			263px 263px,
-			311px 311px,
-			197px 197px,
-			241px 241px,
-			293px 293px,
-			340px 340px;
-		background-repeat:
-			no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat,
-			repeat;
-		background-attachment: fixed;
-	}
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker hero-anim" style="--d: 0ms;">
+          <span class="kicker-dot"></span>
+          ИП · удалённо по всей России
+        </p>
 
-	body.space-page h1,
-	body.space-page h2,
-	body.space-page h3,
-	body.space-page h4,
-	body.space-page h5,
-	body.space-page h6 {
-		color: #f4f7ff;
-	}
+        <h1 class="hero-anim" style="--d: 80ms;">
+          ИТ, маркетинг и дизайн <span class="hero-accent">под ключ</span> для вашего бизнеса
+        </h1>
 
-	body.space-page a {
-		color: #93b6ff;
-	}
+        <p class="hero-sub hero-anim" style="--d: 160ms;">
+          Настроим технику, приведём клиентов из интернета и сделаем так, чтобы бренд выглядел дорого. Отвечаем в течение 15 минут и берём задачу в работу без долгих согласований.
+        </p>
 
-	body.space-page a:hover {
-		color: #c3d6ff;
-	}
+        <div class="hero-actions hero-anim" style="--d: 240ms;">
+          <a class="btn btn--primary" href="#lead">
+            Получить консультацию
+            <Icon name="arrow-right" size={19} />
+          </a>
+          <a class="btn btn--secondary" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={19} />
+            Написать в Telegram
+          </a>
+        </div>
 
-	body.space-page code {
-		background-color: rgba(255, 255, 255, 0.12);
-		color: #e9efff;
-	}
+        <ul class="hero-trust hero-anim" style="--d: 320ms;" role="list">
+          <li><Icon name="clock" size={17} /> Ответ за 15 минут</li>
+          <li><Icon name="shield" size={17} /> Работаем по договору</li>
+          <li><Icon name="map-pin" size={17} /> Удалённо по всей РФ</li>
+        </ul>
+      </div>
 
-	body.space-page pre {
-		background-color: rgba(6, 9, 22, 0.75);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-	}
+      <div class="hero-visual hero-anim" style="--d: 180ms;">
+        <HeroArt />
+      </div>
+    </div>
+  </section>
 
-	body.space-page blockquote {
-		border-left-color: #93b6ff;
-		color: #dee6ff;
-	}
+  <section class="section directions-section">
+    <div class="container">
+      <SectionHead
+        class="section-head--split"
+        eyebrow="Три направления"
+        title="Одна команда вместо трёх подрядчиков"
+        text="Техника, трафик и визуал связаны сильнее, чем кажется. Когда всё делает одна команда, не приходится пересказывать задачу по кругу."
+      />
 
-	body.space-page hr {
-		border-top-color: rgba(255, 255, 255, 0.16);
-	}
+      <div class="grid grid--3 directions-grid">
+        {directions.map((direction, index) => <DirectionCard direction={direction} index={index} />)}
+      </div>
+    </div>
+  </section>
 
-	body.space-page main {
-		margin: 2.5rem auto;
-		padding: 2.5em 2em;
-		background: rgba(9, 13, 30, 0.55);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 20px;
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-		backdrop-filter: blur(3px);
-	}
+  <section class="section section--surface catalog-section">
+    <div class="container">
+      <SectionHead
+        eyebrow="Каталог услуг"
+        title="От починить принтер до собрать бренд"
+        text="18 услуг для магазинов, офисов, кафе и локальных брендов. Начните с одной задачи — остальное подключим, когда будете готовы."
+      />
 
-	body.space-page header {
-		background: rgba(7, 10, 24, 0.72);
-		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07);
-		backdrop-filter: blur(8px);
-	}
+      <div class="catalog-grid">
+        {services.map((service, index) => <ServiceCard service={service} variant="compact" index={index} />)}
+      </div>
 
-	body.space-page nav a {
-		color: #cfd9f2;
-	}
+      <div class="catalog-foot" data-reveal>
+        <p>Не знаете, с чего начать? Опишите задачу — подскажем, что делать в первую очередь.</p>
+        <a class="btn btn--secondary btn--sm" href="/services/">
+          Все услуги подробно
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
 
-	body.space-page nav a:hover {
-		color: #fff;
-	}
+  <Steps />
 
-	body.space-page nav a.active {
-		border-bottom-color: #93b6ff;
-	}
+  <WhyUs />
 
-	body.space-page footer {
-		background: transparent;
-		color: #93a2c4;
-	}
+  <section class="section news-preview">
+    <div class="container">
+      <div class="news-head" data-reveal>
+        <div>
+          <p class="eyebrow eyebrow--design">Новости и заметки</p>
+          <h2>Полезное для тех, кто делает бизнес руками</h2>
+        </div>
+        <a class="btn btn--secondary btn--sm" href="/news/">
+          Все новости
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
 
-	body.space-page footer .social-links a {
-		color: #93a2c4;
-	}
+      <div class="grid grid--3 news-grid">
+        {posts.map((post, index) => <NewsCard entry={post} index={index} />)}
+      </div>
+    </div>
+  </section>
 
-	body.space-page footer .social-links a:hover {
-		color: #fff;
-	}
+  <Faq />
 
-	@media (max-width: 720px) {
-		body.space-page main {
-			padding: 1.5em 1.25em;
-			margin: 1.5rem auto;
-		}
-	}
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(42px, 7vw, 84px));
+    padding-bottom: clamp(46px, 7vw, 84px);
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background:
+      radial-gradient(760px 460px at 8% 6%, rgba(46, 91, 255, 0.1), transparent 62%),
+      radial-gradient(640px 420px at 92% 14%, rgba(255, 107, 61, 0.09), transparent 62%),
+      radial-gradient(700px 460px at 56% 100%, rgba(139, 61, 255, 0.07), transparent 66%);
+  }
+
+  .hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(26px);
+    pointer-events: none;
+  }
+
+  .hero-blob--1 {
+    top: -140px;
+    left: 8%;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(46, 91, 255, 0.16), transparent 68%);
+    animation: hero-drift 18s ease-in-out infinite alternate;
+  }
+
+  .hero-blob--2 {
+    top: 12%;
+    right: -120px;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(255, 107, 61, 0.14), transparent 68%);
+    animation: hero-drift 22s ease-in-out infinite alternate-reverse;
+  }
+
+  .hero-blob--3 {
+    bottom: -180px;
+    left: 34%;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(139, 61, 255, 0.12), transparent 70%);
+    animation: hero-drift 26s ease-in-out infinite alternate;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(28px, 4.4vw, 62px);
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: grid;
+    justify-items: start;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    padding: 7px 13px 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.66);
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 4px rgba(31, 169, 122, 0.12);
+  }
+
+  .hero h1 {
+    max-width: 15ch;
+    margin-bottom: 22px;
+    font-size: clamp(2.25rem, 5.3vw, 4.1rem);
+  }
+
+  .hero-accent {
+    background: linear-gradient(112deg, #2e5bff 0%, #8b3dff 52%, #ff6b3d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    max-width: 52ch;
+    margin-bottom: 28px;
+    color: var(--ink-soft);
+    font-size: clamp(1rem, 1.35vw, 1.12rem);
+    line-height: 1.65;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .hero-trust svg {
+    color: var(--it);
+  }
+
+  .hero-visual {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+  }
+
+  .hero-anim {
+    animation: hero-in 0.75s var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .directions-grid {
+    align-items: stretch;
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .catalog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(231, 224, 210, 0.9);
+  }
+
+  .catalog-foot p {
+    max-width: 56ch;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .news-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  .news-head h2 {
+    max-width: 22ch;
+    margin-top: 4px;
+  }
+
+  .news-grid {
+    align-items: stretch;
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(30px, -22px, 0) scale(1.07);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+
+    .hero h1 {
+      max-width: 14ch;
+    }
+
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    .hero h1 {
+      max-width: 17ch;
+    }
+
+    .news-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .catalog-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .catalog-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-actions {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .hero-trust {
+      display: grid;
+      gap: 7px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-anim,
+    .hero-blob {
+      animation: none;
+    }
+  }
 </style>

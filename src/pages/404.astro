@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+
+const links = [
+  { label: 'Главная', href: '/', text: 'Вернуться на стартовую страницу' },
+  { label: 'Услуги', href: '/services/', text: 'ИТ, маркетинг и дизайн — 18 услуг' },
+  { label: 'Новости', href: '/news/', text: 'Заметки и практические разборы' },
+  { label: 'Контакты', href: '/contacts/', text: 'Написать нам напрямую' },
+];
+---
+
+<BaseLayout
+  title="Страница не найдена — IVA"
+  description="Такой страницы нет или она переехала. Вернитесь на главную, посмотрите услуги или напишите нам напрямую."
+  noindex
+>
+  <section class="not-found">
+    <div class="not-found-bg" aria-hidden="true">
+      <span class="nf-blob nf-blob--1"></span>
+      <span class="nf-blob nf-blob--2"></span>
+    </div>
+
+    <div class="container not-found-inner">
+      <div class="not-found-copy" data-reveal>
+        <p class="nf-code" aria-hidden="true">404</p>
+        <p class="eyebrow eyebrow--design">Страница не найдена</p>
+        <h1>Похоже, этой страницы больше нет</h1>
+        <p class="lead">
+          Ссылка устарела, в адресе опечатка или страница переехала. Ничего страшного — ниже есть куда пойти.
+        </p>
+
+        <div class="nf-actions">
+          <a class="btn btn--primary" href="/">
+            <Icon name="home" size={19} />
+            На главную
+          </a>
+          <a class="btn btn--secondary" href="/contacts/#lead">
+            Написать нам
+            <Icon name="arrow-right" size={19} />
+          </a>
+        </div>
+
+        <div class="nf-contacts">
+          <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={18} />
+            {site.telegram}
+          </a>
+          <a href={`tel:${site.phoneHref}`}>
+            <Icon name="phone" size={18} />
+            {site.phone}
+          </a>
+        </div>
+      </div>
+
+      <nav class="nf-links" aria-label="Куда перейти" data-reveal style="--reveal-delay: 100ms;">
+        <p class="nf-links-title">Популярные разделы</p>
+        {
+          links.map((link) => (
+            <a class="nf-link" href={link.href}>
+              <span>
+                <strong>{link.label}</strong>
+                <small>{link.text}</small>
+              </span>
+              <Icon name="arrow-up-right" size={18} />
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: min(78vh, 760px);
+    padding-top: calc(var(--header-h) + clamp(40px, 7vw, 80px));
+    padding-bottom: clamp(50px, 8vw, 90px);
+    overflow: hidden;
+  }
+
+  .not-found-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(680px 400px at 12% 10%, rgba(46, 91, 255, 0.09), transparent 62%),
+      radial-gradient(600px 380px at 90% 30%, rgba(255, 107, 61, 0.08), transparent 62%),
+      radial-gradient(620px 400px at 50% 100%, rgba(139, 61, 255, 0.07), transparent 66%);
+  }
+
+  .nf-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(24px);
+    pointer-events: none;
+  }
+
+  .nf-blob--1 {
+    top: -120px;
+    right: 6%;
+    width: 380px;
+    height: 380px;
+    background: radial-gradient(circle, rgba(139, 61, 255, 0.14), transparent 68%);
+    animation: nf-drift 20s ease-in-out infinite alternate;
+  }
+
+  .nf-blob--2 {
+    bottom: -140px;
+    left: 2%;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(46, 91, 255, 0.13), transparent 68%);
+    animation: nf-drift 24s ease-in-out infinite alternate-reverse;
+  }
+
+  .not-found-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(30px, 5vw, 70px);
+    align-items: center;
+  }
+
+  .not-found-copy {
+    display: grid;
+    justify-items: start;
+  }
+
+  .nf-code {
+    margin-bottom: 6px;
+    background: linear-gradient(112deg, #2e5bff 0%, #8b3dff 54%, #ff6b3d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-display);
+    font-size: clamp(4.4rem, 12vw, 8rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .not-found-copy h1 {
+    max-width: 18ch;
+    margin-bottom: 16px;
+    font-size: clamp(1.8rem, 3.8vw, 2.9rem);
+  }
+
+  .not-found-copy .lead {
+    max-width: 48ch;
+    margin-bottom: 26px;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .nf-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .nf-contacts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .nf-contacts a:hover {
+    color: var(--it);
+  }
+
+  .nf-links {
+    display: grid;
+    gap: 8px;
+    padding: clamp(18px, 2.4vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .nf-links-title {
+    margin-bottom: 4px;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .nf-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 60px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    transition:
+      background-color 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .nf-link:hover {
+    background: var(--it-soft);
+    transform: translateX(3px);
+  }
+
+  .nf-link strong {
+    display: block;
+    font-size: 0.94rem;
+  }
+
+  .nf-link small {
+    display: block;
+    margin-top: 1px;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+  }
+
+  .nf-link svg {
+    flex: 0 0 auto;
+    color: var(--ink-soft);
+    transition:
+      transform 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  .nf-link:hover svg {
+    color: var(--it);
+    transform: translate(3px, -3px);
+  }
+
+  @keyframes nf-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(-26px, 20px, 0) scale(1.06);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .not-found-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .nf-code {
+      font-size: clamp(4rem, 22vw, 7rem);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .nf-actions {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+
+    .nf-actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-blob {
+      animation: none;
+    }
+  }
+</style>

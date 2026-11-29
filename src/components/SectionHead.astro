@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  align?: 'left' | 'center';
+  accent?: 'it' | 'marketing' | 'design';
+  class?: string;
+}
+
+const { eyebrow, title, text, align = 'left', accent, class: className } = Astro.props;
+---
+
+<div class:list={['section-head', { 'section-head--center': align === 'center' }, className]} data-reveal>
+  {
+    eyebrow && (
+      <p class:list={['eyebrow', accent && `eyebrow--${accent}`]}>
+        {eyebrow}
+      </p>
+    )
+  }
+  <h2>{title}</h2>
+  {text && <p class="lead">{text}</p>}
+</div>

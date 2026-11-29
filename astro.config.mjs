@@ -1,17 +1,21 @@
 // @ts-check
-import { defineConfig } from "astro/config";
-import mdx from "@astrojs/mdx";
-import sitemap from "@astrojs/sitemap";
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
-import cloudflare from "@astrojs/cloudflare";
+export const SITE = 'https://astro-blog-starter-template.pages.dev';
 
-// https://astro.build/config
 export default defineConfig({
-	site: "https://example.com",
-	integrations: [mdx(), sitemap()],
-	adapter: cloudflare({
-		platformProxy: {
-			enabled: true,
-		},
-	}),
+  site: SITE,
+  output: 'static',
+  trailingSlash: 'always',
+  compressHTML: true,
+  prefetch: true,
+  build: {
+    format: 'directory',
+  },
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/admin'),
+    }),
+  ],
 });

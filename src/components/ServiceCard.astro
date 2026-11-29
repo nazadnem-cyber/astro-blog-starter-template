@@ -1,0 +1,241 @@
+---
+import type { Service } from '../data/services';
+import { directionById } from '../data/services';
+import Icon from './Icon.astro';
+
+interface Props {
+  service: Service;
+  variant?: 'full' | 'compact';
+  index?: number;
+}
+
+const { service, variant = 'full', index = 0 } = Astro.props;
+const direction = directionById[service.direction];
+const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.soft}; --reveal-delay: ${(index % 3) * 70}ms;`;
+---
+
+{
+  variant === 'compact' ? (
+    <a class="service-mini" href={`/services/#${service.slug}`} style={accentStyle} data-reveal>
+      <span class="icon-tile icon-tile--sm">
+        <Icon name={service.icon} size={20} />
+      </span>
+      <span class="mini-body">
+        <span class="mini-cat">{direction.label}</span>
+        <span class="mini-title">{service.title}</span>
+        <span class="mini-text">{service.short}</span>
+      </span>
+      <Icon name="arrow-up-right" size={18} class="mini-arrow" />
+    </a>
+  ) : (
+    <article class="service-card" id={service.slug} style={accentStyle} data-reveal>
+      <div class="service-top">
+        <span class="icon-tile">
+          <Icon name={service.icon} size={25} />
+        </span>
+        <span class:list={['chip', `chip--${direction.id}`]}>{direction.label}</span>
+      </div>
+
+      <h3>{service.title}</h3>
+      <p class="service-description">{service.description}</p>
+
+      <div class="service-includes">
+        <p class="includes-title">Что входит</p>
+        <ul role="list">
+          {service.includes.map((item) => (
+            <li>
+              <Icon name="check" size={16} />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <a class="btn btn--secondary btn--sm service-cta" href={`/contacts/?service=${service.slug}`}>
+        Обсудить задачу
+        <Icon name="arrow-right" size={17} />
+      </a>
+    </article>
+  )
+}
+
+<style>
+  /* Compact card */
+
+  .service-mini {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 100%;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .service-mini:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+    box-shadow: 0 18px 40px rgba(84, 62, 28, 0.1);
+  }
+
+  .service-mini:hover .icon-tile {
+    background: var(--accent);
+    color: #fff;
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  .mini-body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .mini-cat {
+    color: var(--accent);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .mini-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .mini-text {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .mini-arrow {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    margin-left: auto;
+    color: var(--ink-soft);
+    transition:
+      transform 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  .service-mini:hover .mini-arrow {
+    color: var(--accent);
+    transform: translate(3px, -3px);
+  }
+
+  /* Full card */
+
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(22px, 2.8vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.4s var(--ease),
+      border-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+
+  .service-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+    box-shadow: 0 24px 52px rgba(84, 62, 28, 0.11);
+  }
+
+  .service-card:hover .icon-tile {
+    background: var(--accent);
+    color: #fff;
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  .service-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .service-card h3 {
+    margin-bottom: 10px;
+    font-size: clamp(1.18rem, 1.6vw, 1.34rem);
+  }
+
+  .service-description {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.62;
+  }
+
+  .service-includes {
+    margin: 20px 0 22px;
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+  }
+
+  .includes-title {
+    margin-bottom: 10px;
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .service-includes ul {
+    display: grid;
+    gap: 7px;
+    list-style: none;
+  }
+
+  .service-includes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ink);
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
+
+  .service-includes svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+
+  .service-cta {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .service-cta:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .service-mini {
+      padding: 16px;
+    }
+
+    .service-card {
+      padding: 22px 18px;
+    }
+
+    .service-cta {
+      width: 100%;
+    }
+  }
+</style>

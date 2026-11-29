@@ -1,0 +1,408 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema } from '../lib/schema';
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const crumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Политика конфиденциальности', href: '/privacy/' },
+];
+
+const jsonLd = [breadcrumbSchema(baseUrl, crumbs)];
+
+const toc = [
+  { id: 'general', label: 'Общие положения' },
+  { id: 'operator', label: 'Оператор' },
+  { id: 'data', label: 'Какие данные мы обрабатываем' },
+  { id: 'purpose', label: 'Зачем нужны данные' },
+  { id: 'consent', label: 'Согласие и правовые основания' },
+  { id: 'transfer', label: 'Как данные передаются' },
+  { id: 'storage', label: 'Хранение и удаление' },
+  { id: 'rights', label: 'Ваши права' },
+  { id: 'withdraw', label: 'Отзыв согласия' },
+  { id: 'cookies', label: 'Cookie и аналитика' },
+  { id: 'changes', label: 'Изменения политики' },
+  { id: 'contacts', label: 'Контакты' },
+];
+---
+
+<BaseLayout
+  title="Политика обработки персональных данных — IVA"
+  description="Политика обработки персональных данных IVA: какие данные собирает форма, зачем они нужны, как передаются в Telegram и на почту и как отозвать согласие."
+  noindex
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Документы"
+    title="Политика обработки персональных данных"
+    text="Коротко и по делу: какие данные мы получаем через форму, зачем они нужны, куда уходят и как их удалить. Без юридического тумана."
+  >
+    <Fragment slot="breadcrumbs">
+      <Breadcrumbs items={crumbs} />
+    </Fragment>
+
+    <p class="hero-date">
+      <Icon name="calendar" size={16} />
+      Редакция от {site.privacyUpdated}
+    </p>
+  </PageHero>
+
+  <section class="section section--tight privacy-section">
+    <div class="container privacy-layout">
+      <aside class="privacy-toc" aria-label="Содержание документа">
+        <p class="toc-title">Содержание</p>
+        <nav>
+          <ol>
+            {
+              toc.map((item, index) => (
+                <li>
+                  <a href={`#${item.id}`}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="privacy-body prose">
+        <section id="general">
+          <h2>1. Общие положения</h2>
+          <p>
+            Настоящая Политика определяет порядок обработки персональных данных посетителей сайта IVA (далее — Сайт) и
+            меры по их защите. Политика составлена в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ
+            «О персональных данных».
+          </p>
+          <p>
+            Используя Сайт и отправляя заявку через форму, вы подтверждаете, что ознакомились с настоящей Политикой
+            и согласны с обработкой указанных вами данных на её условиях.
+          </p>
+          <p>
+            Политика применяется только к Сайту. Мы не отвечаем за обработку данных на сторонних ресурсах, ссылки
+            на которые могут быть на Сайте, включая Telegram и WhatsApp.
+          </p>
+        </section>
+
+        <section id="operator">
+          <h2>2. Оператор персональных данных</h2>
+          <p>
+            Оператор — {site.legalName}, ИНН {site.inn}, ОГРНИП {site.ogrnip}, регион регистрации: {site.address}.
+          </p>
+          <ul>
+            <li>Телефон: <a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>
+            <li>Электронная почта: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li>Telegram: <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">{site.telegram}</a></li>
+          </ul>
+        </section>
+
+        <section id="data">
+          <h2>3. Какие данные мы обрабатываем</h2>
+          <p>Через форму заявки мы получаем только то, что вы указываете сами:</p>
+          <ul>
+            <li>имя, которое вы назвали для обращения;</li>
+            <li>телефон, адрес электронной почты или ник в Telegram;</li>
+            <li>выбранную услугу или направление;</li>
+            <li>текст сообщения, если вы его заполнили;</li>
+            <li>страницу, с которой отправлена заявка, и время отправки;</li>
+            <li>служебный токен проверки, подтверждающий, что форму отправил человек, а не бот.</li>
+          </ul>
+          <p>
+            Мы не запрашиваем паспортные данные, сведения о здоровье, религиозных убеждениях, политических взглядах
+            и другие специальные категории данных. Не отправляйте их через форму.
+          </p>
+          <p>
+            Дополнительно сервер может автоматически получать технические данные: IP-адрес, тип браузера и устройства,
+            дату и время запроса. Эти данные нужны для работы Сайта и защиты от спама и не используются для
+            составления профилей.
+          </p>
+        </section>
+
+        <section id="purpose">
+          <h2>4. Зачем нужны данные</h2>
+          <p>Персональные данные обрабатываются исключительно для того, чтобы:</p>
+          <ul>
+            <li>ответить на вашу заявку и уточнить детали задачи;</li>
+            <li>подготовить предложение, смету или план работ;</li>
+            <li>связаться с вами удобным для вас способом;</li>
+            <li>защитить форму от автоматических рассылок и спама;</li>
+            <li>исполнить договор, если он будет заключён.</li>
+          </ul>
+          <p>
+            Мы не используем данные для массовых рассылок без отдельного согласия, не продаём их и не передаём
+            третьим лицам для их собственного маркетинга.
+          </p>
+        </section>
+
+        <section id="consent">
+          <h2>5. Согласие и правовые основания</h2>
+          <p>
+            Обработка осуществляется на основании вашего согласия, которое вы даёте, отмечая соответствующий чекбокс
+            перед отправкой формы. Согласие является конкретным, предметным, информированным и сознательным: вы
+            понимаете, какие данные передаёте и для какой цели.
+          </p>
+          <p>
+            Согласие добровольно. Если вы не хотите его давать, вы можете не отправлять форму и связаться с нами
+            напрямую по телефону или в мессенджере — но в этом случае мы также получим ваш контакт и будем
+            использовать его только для ответа на обращение.
+          </p>
+          <p>
+            Обработка также может осуществляться для исполнения договора, стороной которого вы являетесь, и для
+            выполнения обязанностей, предусмотренных законодательством.
+          </p>
+        </section>
+
+        <section id="transfer">
+          <h2>6. Как данные передаются</h2>
+          <p>
+            Форма на Сайте не сохраняет данные в базе данных. При отправке информация передаётся на серверный
+            обработчик (Cloudflare Worker), который сразу направляет её:
+          </p>
+          <ul>
+            <li>в Telegram — через официальный Bot API, в чат оператора;</li>
+            <li>на электронную почту оператора — через почтовый сервис Zoho Mail.</li>
+          </ul>
+          <p>
+            Обработчик не ведёт журнал с содержимым заявок и не хранит их. Сообщения остаются в Telegram и почтовом
+            ящике оператора и используются только для связи с вами.
+          </p>
+          <p>
+            Передача данных в Telegram и Zoho Mail осуществляется с использованием защищённых соединений. Обработка
+            на стороне этих сервисов регулируется их собственными политиками конфиденциальности.
+          </p>
+        </section>
+
+        <section id="storage">
+          <h2>7. Хранение и удаление</h2>
+          <p>
+            На Сайте нет базы данных, хранилища файлов или очередей сообщений, поэтому заявки на сервере не
+            накапливаются. Данные существуют в виде сообщений в Telegram и писем на почте оператора.
+          </p>
+          <p>
+            Мы храним переписку и заявки столько, сколько нужно для ответа, выполнения работ и соблюдения требований
+            законодательства. Если данные больше не нужны, мы удаляем их. Вы можете попросить удалить их раньше —
+            см. раздел «Отзыв согласия».
+          </p>
+        </section>
+
+        <section id="rights">
+          <h2>8. Ваши права</h2>
+          <p>Вы вправе:</p>
+          <ul>
+            <li>получить информацию о том, обрабатываются ли ваши данные и какие именно;</li>
+            <li>требовать уточнения, блокирования или уничтожения данных, если они неполные, устаревшие, неточные
+              или незаконно полученные;</li>
+            <li>отозвать согласие на обработку;</li>
+            <li>обжаловать действия оператора в уполномоченном органе по защите прав субъектов персональных данных
+              или в суде.</li>
+          </ul>
+          <p>
+            Для реализации прав напишите на <a href={`mailto:${site.email}`}>{site.email}</a> или в Telegram
+            {' '}<a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">{site.telegram}</a>.
+            Мы ответим в течение срока, установленного законом, и постараемся решить вопрос быстрее.
+          </p>
+        </section>
+
+        <section id="withdraw">
+          <h2>9. Отзыв согласия</h2>
+          <p>
+            Вы можете отозвать согласие в любой момент, направив сообщение на почту или в Telegram с темой или
+            текстом «Отзыв согласия». Укажите контакт, который вы использовали при обращении, чтобы мы могли найти
+            заявку.
+          </p>
+          <p>
+            После отзыва мы прекращаем обработку и удаляем данные, если нет законных оснований продолжать их
+            хранить (например, действующий договор или требование закона). Об удалении сообщим в ответе.
+          </p>
+          <p>
+            Отзыв согласия не влияет на законность обработки, выполненной до его получения.
+          </p>
+        </section>
+
+        <section id="cookies">
+          <h2>10. Cookie и аналитика</h2>
+          <p>
+            Сайт не использует cookie для формы заявки, не сохраняет данные в localStorage и не подключает сторонние
+            системы веб-аналитики и рекламные пиксели. Если в будущем появится аналитика, Политика будет обновлена
+            до её подключения.
+          </p>
+          <p>
+            Хостинг Cloudflare может обрабатывать технические данные запросов для доставки страниц и защиты от атак
+            в соответствии со своей политикой.
+          </p>
+        </section>
+
+        <section id="changes">
+          <h2>11. Изменения политики</h2>
+          <p>
+            Мы можем обновлять Политику, если меняется состав данных, способы обработки или требования
+            законодательства. Актуальная редакция всегда доступна на этой странице. Дата редакции указана в начале
+            документа.
+          </p>
+          <p>
+            Если изменения существенно затрагивают ваши права, мы постараемся сообщить об этом тем, с кем уже
+            ведём переписку.
+          </p>
+        </section>
+
+        <section id="contacts">
+          <h2>12. Контакты</h2>
+          <p>
+            По любым вопросам, связанным с обработкой персональных данных, пишите:
+          </p>
+          <ul>
+            <li>почта: <a href={`mailto:${site.email}`}>{site.email}</a>;</li>
+            <li>телефон: <a href={`tel:${site.phoneHref}`}>{site.phone}</a>;</li>
+            <li>Telegram: <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">{site.telegram}</a>.</li>
+          </ul>
+          <p>
+            {site.legalName}, ИНН {site.inn}, ОГРНИП {site.ogrnip}.
+          </p>
+        </section>
+
+        <div class="privacy-foot">
+          <a class="btn btn--secondary btn--sm" href="/contacts/#lead">
+            Вернуться к заявке
+            <Icon name="arrow-right" size={17} />
+          </a>
+          <a class="btn btn--tg btn--sm" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={17} />
+            Задать вопрос
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .hero-date svg {
+    color: var(--design);
+  }
+
+  .privacy-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+    gap: clamp(30px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .privacy-toc {
+    position: sticky;
+    top: 106px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .toc-title {
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .privacy-toc ol {
+    display: grid;
+    gap: 1px;
+    list-style: none;
+    counter-reset: toc;
+  }
+
+  .privacy-toc a {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-height: 34px;
+    padding: 6px 0;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.35;
+    transition: color 0.25s var(--ease);
+  }
+
+  .privacy-toc a span {
+    color: var(--line);
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .privacy-toc a:hover {
+    color: var(--it);
+  }
+
+  .privacy-toc a:hover span {
+    color: var(--it);
+  }
+
+  .privacy-body {
+    max-width: 72ch;
+  }
+
+  .privacy-body section + section {
+    margin-top: 2.1em;
+  }
+
+  .privacy-body h2 {
+    font-size: clamp(1.24rem, 2vw, 1.5rem);
+  }
+
+  .privacy-body ul {
+    padding-left: 1.25em;
+  }
+
+  .privacy-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 2.4em;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .privacy-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .privacy-toc {
+      position: static;
+      order: -1;
+    }
+
+    .privacy-toc nav {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .privacy-foot {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .privacy-foot .btn {
+      width: 100%;
+    }
+  }
+</style>

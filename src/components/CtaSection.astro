@@ -1,0 +1,247 @@
+---
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+
+const points = [
+  'Ответим в течение 15 минут в рабочее время',
+  'Зададим пару вопросов и назовём вилку стоимости',
+  'Если задача не наша — честно скажем и подскажем, куда идти',
+];
+---
+
+<section class="cta-section" id="lead">
+  <div class="container">
+    <div class="cta-panel">
+      <span class="cta-glow cta-glow--1" aria-hidden="true"></span>
+      <span class="cta-glow cta-glow--2" aria-hidden="true"></span>
+      <span class="cta-glow cta-glow--3" aria-hidden="true"></span>
+
+      <div class="cta-content" data-reveal>
+        <p class="cta-eyebrow">Заявка</p>
+        <h2>Расскажите о задаче — вернёмся с планом</h2>
+        <p class="cta-text">
+          Не нужно готовить техническое задание. Напишите, что происходит и какой результат нужен, — остальное разберём вместе.
+        </p>
+
+        <ul class="cta-points" role="list">
+          {
+            points.map((point) => (
+              <li>
+                <span class="cta-check"><Icon name="check" size={14} /></span>
+                {point}
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="cta-actions">
+          <a class="btn btn--tg" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={19} />
+            Написать в Telegram
+          </a>
+          <a class="btn btn--wa" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={19} />
+            WhatsApp
+          </a>
+        </div>
+
+        <p class="cta-note">Или заполните форму — это займёт меньше минуты.</p>
+      </div>
+
+      <div class="cta-form" data-reveal style="--reveal-delay: 120ms;">
+        <LeadForm heading="Оставить заявку" text="Ответим в течение 15 минут и предложим следующий шаг." />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-section {
+    padding-block: clamp(48px, 7vw, 90px);
+  }
+
+  .cta-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(26px, 4.4vw, 58px);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background:
+      linear-gradient(128deg, #2e5bff 0%, #443fff 48%, #8b3dff 100%);
+    color: #fff;
+    box-shadow:
+      0 30px 80px rgba(46, 91, 255, 0.26),
+      0 10px 30px rgba(139, 61, 255, 0.18);
+  }
+
+  .cta-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .cta-glow {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(10px);
+  }
+
+  .cta-glow--1 {
+    top: -160px;
+    left: -110px;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 68%);
+    animation: cta-drift 16s ease-in-out infinite alternate;
+  }
+
+  .cta-glow--2 {
+    right: -140px;
+    bottom: -190px;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(255, 107, 61, 0.3), transparent 68%);
+    animation: cta-drift 20s ease-in-out infinite alternate-reverse;
+  }
+
+  .cta-glow--3 {
+    top: 30%;
+    left: 44%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.13), transparent 70%);
+    animation: cta-drift 24s ease-in-out infinite alternate;
+  }
+
+  .cta-content,
+  .cta-form {
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 18px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .cta-eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .cta-content h2 {
+    max-width: 15ch;
+    color: #fff;
+  }
+
+  .cta-text {
+    max-width: 46ch;
+    margin-top: 18px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  .cta-points {
+    display: grid;
+    gap: 10px;
+    margin: 24px 0 26px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cta-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .cta-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cta-note {
+    margin-top: 16px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.8rem;
+  }
+
+  .cta-form :global(.lead-form) {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 24px 60px rgba(16, 20, 70, 0.25);
+  }
+
+  @keyframes cta-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(26px, -18px, 0) scale(1.08);
+    }
+  }
+
+  @media (max-width: 980px) {
+    .cta-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-content h2 {
+      max-width: 18ch;
+    }
+
+    .cta-text {
+      max-width: 56ch;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cta-panel {
+      padding: 24px 17px;
+      border-radius: var(--radius-lg);
+    }
+
+    .cta-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .cta-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

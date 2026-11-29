@@ -1,0 +1,185 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingMinutes, tagClass } from '../lib/utils';
+import Icon from './Icon.astro';
+import NewsCover from './NewsCover.astro';
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+  featured?: boolean;
+  index?: number;
+}
+
+const { entry, featured = false, index = 0 } = Astro.props;
+const { title, description, date, tag, cover } = entry.data;
+const href = `/news/${entry.id}/`;
+const minutes = readingMinutes(entry.body);
+---
+
+<article
+  class:list={['news-card', { 'news-card--featured': featured }]}
+  style={`--reveal-delay: ${index * 80}ms;`}
+  data-reveal
+>
+  <a class="news-media" href={href} tabindex="-1" aria-hidden="true">
+    {
+      cover ? (
+        <img src={cover} alt="" width="640" height="360" loading="lazy" decoding="async" />
+      ) : (
+        <NewsCover tag={tag} title={title} />
+      )
+    }
+  </a>
+
+  <div class="news-body">
+    <div class="news-meta">
+      <span class:list={['chip', `chip--${tagClass(tag)}`]}>{tag}</span>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <span class="meta-dot" aria-hidden="true"></span>
+      <span>{minutes} мин</span>
+    </div>
+
+    <h3><a href={href}>{title}</a></h3>
+    <p>{description}</p>
+
+    <a class="link-arrow news-link" href={href} aria-label={`Читать: ${title}`}>
+      Читать
+      <Icon name="arrow-up-right" size={17} />
+    </a>
+  </div>
+</article>
+
+<style>
+  .news-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.4s var(--ease),
+      border-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+
+  .news-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(46, 91, 255, 0.28);
+    box-shadow: 0 24px 52px rgba(84, 62, 28, 0.11);
+  }
+
+  .news-media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+
+  .news-media img,
+  .news-media :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s var(--ease);
+  }
+
+  .news-card:hover .news-media img,
+  .news-card:hover .news-media :global(svg) {
+    transform: scale(1.035);
+  }
+
+  .news-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(18px, 2.2vw, 24px);
+  }
+
+  .news-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .news-card h3 {
+    margin-bottom: 9px;
+    font-size: clamp(1.08rem, 1.55vw, 1.26rem);
+    line-height: 1.32;
+  }
+
+  .news-card h3 a {
+    transition: color 0.25s var(--ease);
+  }
+
+  .news-card h3 a:hover {
+    color: var(--it);
+  }
+
+  .news-body > p {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .news-link {
+    margin-top: auto;
+    padding-top: 16px;
+    color: var(--it);
+  }
+
+  .news-card--featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-column: span 2;
+  }
+
+  .news-card--featured .news-media {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
+
+  .news-card--featured .news-body {
+    padding: clamp(24px, 3.4vw, 40px);
+    justify-content: center;
+  }
+
+  .news-card--featured h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.16;
+  }
+
+  .news-card--featured .news-body > p {
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .news-card--featured {
+      grid-template-columns: 1fr;
+      grid-column: auto;
+    }
+
+    .news-card--featured .news-media {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+    }
+  }
+</style>

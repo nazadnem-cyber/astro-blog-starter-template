@@ -1,0 +1,154 @@
+---
+const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
+const gradId = `hero-grad-${Math.random().toString(36).slice(2, 8)}`;
+const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class="hero-art"
+  viewBox="0 0 560 520"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <pattern id={dotId} width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#1D2433" opacity="0.11"></circle>
+    </pattern>
+    <linearGradient id={gradId} x1="205" y1="185" x2="355" y2="335" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2E5BFF"></stop>
+      <stop offset="0.56" stop-color="#8B3DFF"></stop>
+      <stop offset="1" stop-color="#FF6B3D"></stop>
+    </linearGradient>
+    <filter id={shadowId} x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#4A371C" flood-opacity="0.16"></feDropShadow>
+    </filter>
+  </defs>
+
+  <rect x="28" y="24" width="504" height="472" rx="40" fill="#FFFDF9" stroke="#E7E0D2"></rect>
+  <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`} opacity="0.55"></rect>
+
+  <circle cx="138" cy="126" r="118" fill="#2E5BFF" opacity="0.08"></circle>
+  <circle cx="448" cy="158" r="104" fill="#FF6B3D" opacity="0.08"></circle>
+  <circle cx="304" cy="444" r="132" fill="#8B3DFF" opacity="0.08"></circle>
+
+  <g class="orbit-slow">
+    <circle cx="280" cy="262" r="158" stroke="#E7E0D2" stroke-width="1.4" stroke-dasharray="5 9"></circle>
+    <circle cx="280" cy="262" r="204" stroke="#E7E0D2" stroke-width="1.2" opacity="0.65"></circle>
+    <circle cx="280" cy="104" r="5" fill="#2E5BFF"></circle>
+    <circle cx="438" cy="262" r="4" fill="#FF6B3D"></circle>
+    <circle cx="280" cy="420" r="4" fill="#8B3DFF"></circle>
+  </g>
+
+  <path d="M150 113 222 207" stroke="#2E5BFF" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="4 7"></path>
+  <path d="M378 126 342 198" stroke="#FF6B3D" stroke-opacity="0.34" stroke-width="1.4" stroke-dasharray="4 7"></path>
+  <path d="M258 398 271 330" stroke="#8B3DFF" stroke-opacity="0.34" stroke-width="1.4" stroke-dasharray="4 7"></path>
+
+  <g class="center-card" filter={`url(#${shadowId})`}>
+    <rect x="205" y="185" width="150" height="150" rx="34" fill={`url(#${gradId})`}></rect>
+    <path d="M239 302 280 214l41 88" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M258 272h44" stroke="#fff" stroke-width="8" stroke-linecap="round"></path>
+  </g>
+
+  <g class="label label--it">
+    <rect x="54" y="92" width="98" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <circle cx="76" cy="114" r="5" fill="#2E5BFF"></circle>
+    <text x="91" y="119" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">ИТ</text>
+  </g>
+
+  <g class="label label--marketing">
+    <rect x="366" y="104" width="150" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <circle cx="388" cy="126" r="5" fill="#FF6B3D"></circle>
+    <text x="403" y="131" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Маркетинг</text>
+  </g>
+
+  <g class="label label--design">
+    <rect x="196" y="398" width="126" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <circle cx="218" cy="420" r="5" fill="#8B3DFF"></circle>
+    <text x="233" y="425" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Дизайн</text>
+  </g>
+
+  <g class="spark spark--1" stroke="#FF6B3D" stroke-width="1.8" stroke-linecap="round">
+    <path d="M112 342v18M103 351h18"></path>
+  </g>
+
+  <g class="spark spark--2" stroke="#8B3DFF" stroke-width="1.8" stroke-linecap="round">
+    <path d="M430 338v14M423 345h14"></path>
+  </g>
+
+  <g class="spark spark--3" stroke="#2E5BFF" stroke-width="1.8" stroke-linecap="round">
+    <path d="M92 224v12M86 230h12"></path>
+  </g>
+
+  <circle cx="430" cy="392" r="17" stroke="#E7E0D2" stroke-width="1.5"></circle>
+  <circle cx="430" cy="392" r="5" fill="#8B3DFF" fill-opacity="0.5"></circle>
+</svg>
+
+<style>
+  .hero-art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .orbit-slow {
+    transform-origin: 280px 262px;
+    animation: hero-orbit 48s linear infinite;
+  }
+
+  .center-card {
+    transform-origin: 280px 260px;
+    animation: hero-float 8s ease-in-out infinite;
+  }
+
+  .label--it {
+    animation: hero-float 9s ease-in-out infinite;
+  }
+
+  .label--marketing {
+    animation: hero-float 10s ease-in-out 0.8s infinite reverse;
+  }
+
+  .label--design {
+    animation: hero-float 11s ease-in-out 0.4s infinite;
+  }
+
+  .spark {
+    animation: hero-pulse 4.5s ease-in-out infinite;
+  }
+
+  .spark--2 {
+    animation-delay: 1.2s;
+  }
+
+  .spark--3 {
+    animation-delay: 2.1s;
+  }
+
+  @keyframes hero-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hero-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  @keyframes hero-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+</style>

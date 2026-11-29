@@ -1,0 +1,425 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaSection from '../components/CtaSection.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import { directions, services, servicesByDirection } from '../data/services';
+import { breadcrumbSchema, servicesSchema } from '../lib/schema';
+
+const baseUrl = Astro.site ?? Astro.url.origin;
+const crumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Услуги', href: '/services/' },
+];
+
+const jsonLd = [
+  servicesSchema(baseUrl, services),
+  breadcrumbSchema(baseUrl, crumbs),
+];
+---
+
+<BaseLayout
+  title="Услуги — ИТ, маркетинг и дизайн для малого бизнеса | IVA"
+  description="18 услуг для магазинов, офисов и локальных брендов: поддержка техники, сайты и реклама, SMM, SEO, Авито, фирменный стиль, мерч и кастомизация."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Услуги"
+    title="ИТ, маркетинг и дизайн — от задачи до результата"
+    text="Каждую услугу можно взять отдельно, а можно собрать комплекс: например, сайт, рекламу и фирменный стиль в одном проекте. Ниже — что входит и как начать."
+  >
+    <Fragment slot="breadcrumbs">
+      <Breadcrumbs items={crumbs} />
+    </Fragment>
+
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="#pricing">
+        Рассчитать стоимость
+        <Icon name="arrow-right" size={19} />
+      </a>
+      <a class="btn btn--secondary" href="/contacts/#lead">
+        Обсудить задачу
+        <Icon name="message" size={19} />
+      </a>
+    </div>
+
+    <div slot="aside" class="hero-stats">
+      <div class="hero-stat">
+        <span>18</span>
+        <p>услуг в трёх направлениях</p>
+      </div>
+      <div class="hero-stat">
+        <span>15</span>
+        <p>минут — время ответа</p>
+      </div>
+      <div class="hero-stat">
+        <span>1</span>
+        <p>ответственный за результат</p>
+      </div>
+    </div>
+  </PageHero>
+
+  <div class="container">
+    <nav class="service-nav" aria-label="Направления услуг" data-reveal>
+      {
+        directions.map((direction) => (
+          <a href={`#${direction.id}`} style={`--accent: ${direction.color}; --accent-soft: ${direction.soft};`}>
+            <span class="nav-icon"><Icon name={direction.icon} size={19} /></span>
+            <span>
+              <strong>{direction.label}</strong>
+              <small>{servicesByDirection(direction.id).length} услуг</small>
+            </span>
+            <Icon name="arrow-right" size={17} />
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  {
+    directions.map((direction) => {
+      const items = servicesByDirection(direction.id);
+      return (
+        <section
+          class="section direction-section"
+          id={direction.id}
+          style={`--accent: ${direction.color}; --accent-soft: ${direction.soft};`}
+        >
+          <div class="container">
+            <div class="direction-head" data-reveal>
+              <span class="direction-icon icon-tile">
+                <Icon name={direction.icon} size={26} />
+              </span>
+              <div class="direction-head-text">
+                <p class="eyebrow">{direction.label}</p>
+                <h2>{direction.title}</h2>
+                <p class="lead">{direction.description}</p>
+              </div>
+              <span class="direction-count">{String(items.length).padStart(2, '0')} услуг</span>
+            </div>
+
+            <div class="services-grid">
+              {items.map((service, index) => (
+                <ServiceCard service={service} index={index} />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <section class="section section--tight pricing-section" id="pricing">
+    <div class="container">
+      <div class="pricing-panel" data-reveal>
+        <div class="pricing-copy">
+          <p class="eyebrow eyebrow--marketing">Стоимость</p>
+          <h2>Стоимость рассчитаем за 15 минут после короткого брифа</h2>
+          <p>
+            Не называем цену наугад: она зависит от объёма, срочности и состояния задачи. За 15 минут разберёмся в вводных и пришлём понятную вилку. Если поймём, что задача не наша — скажем сразу.
+          </p>
+          <ul class="pricing-points" role="list">
+            <li><Icon name="check" size={16} /> Фиксируем объём и сроки в смете</li>
+            <li><Icon name="check" size={16} /> Работаем по договору, выдаём чек</li>
+            <li><Icon name="check" size={16} /> Без предоплаты за «разговор»</li>
+          </ul>
+        </div>
+        <div class="pricing-actions">
+          <a class="btn btn--primary" href="/contacts/#lead">
+            Получить расчёт
+            <Icon name="arrow-right" size={19} />
+          </a>
+          <a class="btn btn--tg" href="https://t.me/bodromore" target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={19} />
+            Написать в Telegram
+          </a>
+          <p>Ответим в течение 15 минут в рабочее время.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .hero-stats {
+    display: grid;
+    gap: 1px;
+    width: min(100%, 320px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  .hero-stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--surface);
+  }
+
+  .hero-stat span {
+    min-width: 58px;
+    color: var(--it);
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .hero-stat:nth-child(2) span {
+    color: var(--marketing);
+  }
+
+  .hero-stat:nth-child(3) span {
+    color: var(--design);
+  }
+
+  .hero-stat p {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .service-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: clamp(16px, 3vw, 26px);
+  }
+
+  .service-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 74px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .service-nav a:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .service-nav strong {
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  .service-nav small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+  }
+
+  .service-nav a > svg {
+    margin-left: auto;
+    color: var(--ink-soft);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .service-nav a:hover > svg {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .direction-section {
+    position: relative;
+    padding-top: clamp(34px, 5vw, 54px);
+    padding-bottom: clamp(34px, 5vw, 54px);
+  }
+
+  .direction-section + .direction-section {
+    border-top: 1px solid rgba(231, 224, 210, 0.75);
+  }
+
+  .direction-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: clamp(24px, 3.4vw, 36px);
+  }
+
+  .direction-icon {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    border-radius: 17px;
+  }
+
+  .direction-head .eyebrow {
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .direction-head h2 {
+    max-width: 22ch;
+    margin-bottom: 10px;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+
+  .direction-head .lead {
+    max-width: 66ch;
+    font-size: 0.98rem;
+  }
+
+  .direction-count {
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pricing-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(24px, 4vw, 46px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(640px 340px at 0% 0%, rgba(255, 107, 61, 0.09), transparent 62%),
+      radial-gradient(520px 300px at 100% 100%, rgba(139, 61, 255, 0.08), transparent 62%),
+      var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .pricing-copy h2 {
+    max-width: 24ch;
+    margin-bottom: 14px;
+    font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  }
+
+  .pricing-copy > p {
+    max-width: 62ch;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .pricing-points {
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pricing-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ink);
+    font-size: 0.88rem;
+  }
+
+  .pricing-points svg {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    color: var(--ok);
+  }
+
+  .pricing-actions {
+    display: grid;
+    gap: 9px;
+  }
+
+  .pricing-actions p {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  @media (max-width: 980px) {
+    .service-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .services-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pricing-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .direction-head {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .direction-count {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .direction-head {
+      grid-template-columns: 1fr;
+    }
+
+    .direction-count {
+      grid-column: 1;
+    }
+
+    .hero-actions {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .hero-stats {
+      width: 100%;
+    }
+  }
+</style>
