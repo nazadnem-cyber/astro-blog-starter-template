@@ -18,34 +18,14 @@ const rand = makeRandom(2026);
 const palette = ['#9d6fff', '#ffc53d', '#2dd4bf', '#f472b6', '#3b82f6', '#ff7a45', '#ffffff'];
 
 interface Point { x: number; y: number }
-interface Triangle {
-  points: string;
-  color: string;
-  opacity: number;
-  width: number;
-  filled: boolean;
-}
-interface SmoothLine {
-  d: string;
-  color: string;
-  width: number;
-  opacity: number;
-  flow?: boolean;
-}
+interface Dot { x: number; y: number; r: number; color: string; opacity: number }
+interface SmoothLine { d: string; color: string; width: number; opacity: number; flow?: boolean }
 
-function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
-    pts.push(`${(cx + Math.cos(a) * size).toFixed(1)},${(cy + Math.sin(a) * size).toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-
-// Catmull–Rom → cubic Bézier: smooth, continuous contours without jagged polygon edges.
+// Catmull–Rom → cubic Bézier: smooth, continuous contours without jagged edges.
 function smoothPath(points: Point[], closed = false): string {
   if (points.length < 2) return '';
-  const at = (i: number): Point => points[closed ? (i + points.length) % points.length : Math.max(0, Math.min(i, points.length - 1))];
+  const at = (i: number): Point =>
+    points[closed ? (i + points.length) % points.length : Math.max(0, Math.min(i, points.length - 1))];
   let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
   const segments = closed ? points.length : points.length - 1;
   for (let i = 0; i < segments; i++) {
@@ -62,18 +42,17 @@ function smoothPath(points: Point[], closed = false): string {
   return closed ? `${d} Z` : d;
 }
 
-const triangles: Triangle[] = [];
+const dots: Dot[] = [];
 const lines: SmoothLine[] = [];
 
-function addTriangle(x: number, y: number, size: number): void {
+function addDot(x: number, y: number, r: number): void {
   if (x < 15 || x > 545 || y < 15 || y > 505) return;
-  const color = palette[Math.floor(rand() * palette.length)];
-  triangles.push({
-    points: trianglePoints(x, y, size, rand() * Math.PI * 2),
-    color,
+  dots.push({
+    x,
+    y,
+    r,
+    color: palette[Math.floor(rand() * palette.length)],
     opacity: 0.45 + rand() * 0.5,
-    width: 0.8 + rand() * 0.7,
-    filled: rand() < 0.4,
   });
 }
 
@@ -99,10 +78,7 @@ for (const [idx, h] of hemispheres.entries()) {
   for (let k = 0; k < 7; k++) {
     const ribbon: Point[] = [];
     for (let x = h.cx - 100; x <= h.cx + 100; x += 10) {
-      ribbon.push({
-        x,
-        y: h.cy - 108 + k * 34 + 13 * Math.sin((x - h.cx) / 18 + k * 0.75),
-      });
+      ribbon.push({ x, y: h.cy - 108 + k * 34 + 13 * Math.sin((x - h.cx) / 18 + k * 0.75) });
     }
     lines.push({
       d: smoothPath(ribbon),
@@ -113,7 +89,7 @@ for (const [idx, h] of hemispheres.entries()) {
     });
   }
 
-  // Static triangle texture — no per-element animation.
+  // Dots along the contour — only inside the brain silhouette.
   for (let i = 0; i < 130; i++) {
     const theta = (i / 130) * Math.PI * 2;
     const bump = 1 + 0.05 * Math.sin(theta * 7) + 0.025 * Math.cos(theta * 12);
@@ -121,9 +97,10 @@ for (const [idx, h] of hemispheres.entries()) {
     const y = h.cy + Math.sin(theta) * h.ry * bump;
     if (idx === 0 && x > 292) continue;
     if (idx === 1 && x < 298) continue;
-    addTriangle(x, y, 3 + rand() * 3);
+    addDot(x, y, 1.5 + rand() * 1.6);
   }
 
+  // Dots filling the hemispheres, following the fold pattern.
   for (let i = 0; i < 360; i++) {
     const theta = rand() * Math.PI * 2;
     const r = Math.pow(rand(), 0.7);
@@ -133,7 +110,7 @@ for (const [idx, h] of hemispheres.entries()) {
     if (idx === 1 && x < 300) continue;
     const fold = Math.sin((x - h.cx) / 12 + Math.cos((y - h.cy) / 15) * 2);
     if (Math.abs(fold) > 0.72) continue;
-    addTriangle(x, y, 2.4 + rand() * 3.2);
+    addDot(x, y, 1.2 + rand() * 1.6);
   }
 }
 
@@ -168,31 +145,34 @@ for (const offset of [-9, 9]) {
   lines.push({ d: smoothPath(stem), color: '#9d6fff', width: 1.6, opacity: 0.42 });
 }
 
-// Cerebellum triangle texture.
+// Cerebellum dot texture.
 for (let ring = 1; ring <= 4; ring++) {
   const scale = ring / 4;
   for (let i = 0; i < 55; i++) {
     const theta = (i / 55) * Math.PI * 2;
-    addTriangle(
-      330 + Math.cos(theta) * 72 * scale,
-      385 + Math.sin(theta) * 34 * scale,
-      2.3 + rand() * 2.8,
-    );
+    addDot(330 + Math.cos(theta) * 72 * scale, 385 + Math.sin(theta) * 34 * scale, 1.2 + rand() * 1.5);
   }
 }
 
-// Sparse ambient field.
-for (let i = 0; i < 90; i++) {
-  const x = 35 + rand() * 490;
-  const y = 35 + rand() * 450;
-  if (Math.hypot(x - 280, y - 260) > 240) continue;
-  if (hemispheres.some((h) => Math.hypot(x - h.cx, y - h.cy) < 130)) continue;
-  addTriangle(x, y, 1.6 + rand() * 2.4);
+// Very fine multicolored "cosmic dust" rotating slowly behind the brain.
+const dustNear: Dot[] = [];
+const dustFar: Dot[] = [];
+for (let i = 0; i < 240; i++) {
+  const theta = rand() * Math.PI * 2;
+  const radius = Math.sqrt(rand()) * 243;
+  const dot: Dot = {
+    x: 280 + Math.cos(theta) * radius,
+    y: 260 + Math.sin(theta) * radius,
+    r: 0.5 + rand() * 0.9,
+    color: palette[Math.floor(rand() * palette.length)],
+    opacity: 0.22 + rand() * 0.38,
+  };
+  (i % 2 === 0 ? dustNear : dustFar).push(dot);
 }
 
-// Only a small subset animates: transform + opacity only, no filters.
-const sparks = triangles.filter((_, i) => i % 29 === 0).slice(0, 48);
-const staticTriangles = triangles.filter((t) => !sparks.includes(t));
+// Only a small subset of brain dots animates: transform + opacity only, no filters.
+const sparks = dots.filter((_, i) => i % 29 === 0).slice(0, 48);
+const staticDots = dots.filter((dot) => !sparks.includes(dot));
 ---
 
 <svg
@@ -217,17 +197,25 @@ const staticTriangles = triangles.filter((t) => !sparks.includes(t));
   <circle cx="280" cy="260" r="248" fill="#050508" stroke="#2a2a38" stroke-width="2"></circle>
   <circle cx="280" cy="260" r="248" fill={`url(#${glowId})`}></circle>
 
+  <!-- Slowly rotating cosmic dust behind the brain -->
+  <g clip-path={`url(#${clipId})`}>
+    <g class="dust dust--near">
+      {dustNear.map((d) => (
+        <circle cx={d.x} cy={d.y} r={d.r} fill={d.color} opacity={d.opacity}></circle>
+      ))}
+    </g>
+    <g class="dust dust--far">
+      {dustFar.map((d) => (
+        <circle cx={d.x} cy={d.y} r={d.r} fill={d.color} opacity={d.opacity * 0.7}></circle>
+      ))}
+    </g>
+  </g>
+
   <g class="brain-core">
     <g clip-path={`url(#${clipId})`}>
       <g class="brain-texture">
-        {staticTriangles.map((t) => (
-          <polygon
-            points={t.points}
-            fill={t.filled ? t.color : 'none'}
-            stroke={t.filled ? 'none' : t.color}
-            stroke-width={t.width}
-            opacity={t.opacity}
-          ></polygon>
+        {staticDots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.r} fill={d.color} opacity={d.opacity}></circle>
         ))}
       </g>
 
@@ -244,18 +232,18 @@ const staticTriangles = triangles.filter((t) => !sparks.includes(t));
         ))}
       </g>
 
-      <!-- A few animated sparks for the living effect -->
+      <!-- A few animated dots for the living effect -->
       <g class="brain-sparks">
-        {sparks.map((t, i) => (
-          <polygon
+        {sparks.map((d, i) => (
+          <circle
             class:list={['spark', `spark--${i % 3}`]}
-            points={t.points}
-            fill={t.filled ? t.color : 'none'}
-            stroke={t.filled ? 'none' : t.color}
-            stroke-width={t.width}
-            opacity={t.opacity}
+            cx={d.x}
+            cy={d.y}
+            r={d.r}
+            fill={d.color}
+            opacity={d.opacity}
             style={`--sd:${(i * 0.17).toFixed(2)}s`}
-          ></polygon>
+          ></circle>
         ))}
       </g>
     </g>
@@ -267,6 +255,20 @@ const staticTriangles = triangles.filter((t) => !sparks.includes(t));
     width: 100%;
     height: auto;
     overflow: visible;
+  }
+
+  .dust {
+    transform-box: view-box;
+    transform-origin: 280px 260px;
+    will-change: transform;
+  }
+
+  .dust--near {
+    animation: dust-spin 120s linear infinite;
+  }
+
+  .dust--far {
+    animation: dust-spin 190s linear infinite reverse;
   }
 
   .brain-core {
@@ -299,6 +301,12 @@ const staticTriangles = triangles.filter((t) => !sparks.includes(t));
 
   .spark--2 {
     animation-duration: 6.5s;
+  }
+
+  @keyframes dust-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @keyframes brain-breathe {
@@ -340,6 +348,7 @@ const staticTriangles = triangles.filter((t) => !sparks.includes(t));
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .dust,
     .brain-core,
     .brain-lines,
     .line-flow,
