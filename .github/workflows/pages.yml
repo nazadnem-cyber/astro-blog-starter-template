@@ -28,6 +28,7 @@ jobs:
         env:
           SITE_URL: https://nazadnem-cyber.github.io
           SITE_BASE: /astro-blog-starter-template/
+          PUBLIC_LEAD_ENDPOINT: https://iva-lead.nazadnem.workers.dev
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
