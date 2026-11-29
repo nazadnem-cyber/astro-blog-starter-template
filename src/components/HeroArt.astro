@@ -1,7 +1,97 @@
 ---
-const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
 const gradId = `hero-grad-${Math.random().toString(36).slice(2, 8)}`;
 const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
+const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
+const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
+
+// Deterministic PRNG so the particle field is identical on every build.
+function makeRandom(seed: number): () => number {
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = t;
+    r = Math.imul(r ^ (r >>> 15), r | 1);
+    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const rand = makeRandom(20261130);
+
+const palette = ['#8052ff', '#ffb829', '#15846e', '#d94f9a', '#3b6bff', '#ff6b3d'];
+
+const brainEllipses = [
+  { cx: 216, cy: 232, rx: 116, ry: 136 },
+  { cx: 344, cy: 232, rx: 116, ry: 136 },
+  { cx: 280, cy: 314, rx: 150, ry: 96 },
+  { cx: 280, cy: 398, rx: 54, ry: 42 },
+];
+
+function inBrain(x: number, y: number): boolean {
+  return brainEllipses.some((e) => ((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2 <= 1);
+}
+
+function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
+  const points: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const angle = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
+    points.push(`${(cx + Math.cos(angle) * size).toFixed(1)},${(cy + Math.sin(angle) * size).toFixed(1)}`);
+  }
+  return points.join(' ');
+}
+
+interface Particle {
+  points: string;
+  color: string;
+  opacity: number;
+  width: number;
+  filled: boolean;
+  delay: string;
+  duration: string;
+}
+
+function makeParticle(x: number, y: number, size: number, ambient = false): Particle {
+  const color = palette[Math.floor(rand() * palette.length)];
+  const filled = rand() < 0.28;
+  return {
+    points: trianglePoints(x, y, size, rand() * 360),
+    color,
+    opacity: ambient ? 0.18 + rand() * 0.25 : 0.5 + rand() * 0.5,
+    width: 1 + rand() * 0.7,
+    filled,
+    delay: `${(rand() * 9).toFixed(2)}s`,
+    duration: `${(5 + rand() * 6).toFixed(2)}s`,
+  };
+}
+
+// Brain particles: rejection sampling inside the silhouette, leaving a
+// central opening for the logo and a wavy fissure between hemispheres.
+const brain: Particle[] = [];
+let attempts = 0;
+while (brain.length < 300 && attempts++ < 24000) {
+  const x = 92 + rand() * 376;
+  const y = 92 + rand() * 340;
+  if (!inBrain(x, y)) continue;
+  if (y > 105 && y < 365 && Math.abs(x - 280) < 6 + 4 * Math.sin(y / 19)) continue;
+  const dx = (x - 280) / 96;
+  const dy = (y - 260) / 96;
+  if (dx * dx + dy * dy < 1) continue;
+  if (rand() < 0.14 + 0.12 * Math.sin(x / 14 + Math.sin(y / 16) * 2)) continue;
+  brain.push(makeParticle(x, y, 3.2 + rand() * 4.6));
+}
+
+// Ambient particles drifting around the constellation.
+const ambient: Particle[] = [];
+attempts = 0;
+while (ambient.length < 48 && attempts++ < 6000) {
+  const x = 46 + rand() * 468;
+  const y = 38 + rand() * 448;
+  if (inBrain(x, y)) continue;
+  const dx = (x - 280) / 100;
+  const dy = (y - 260) / 100;
+  if (dx * dx + dy * dy < 1) continue;
+  ambient.push(makeParticle(x, y, 2 + rand() * 2.6, true));
+}
 ---
 
 <svg
@@ -13,43 +103,59 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
   focusable="false"
 >
   <defs>
-    <pattern id={dotId} width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#1D2433" opacity="0.11"></circle>
+    <pattern id={dotId} width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
     </pattern>
+    <radialGradient id={glowId} cx="0%" cy="0%" r="100%">
+      <stop stop-color="#8052ff" stop-opacity="0.22"></stop>
+      <stop offset="0.55" stop-color="#15846e" stop-opacity="0.1"></stop>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
+    </radialGradient>
     <linearGradient id={gradId} x1="205" y1="185" x2="355" y2="335" gradientUnits="userSpaceOnUse">
       <stop stop-color="#2E5BFF"></stop>
       <stop offset="0.56" stop-color="#8B3DFF"></stop>
       <stop offset="1" stop-color="#FF6B3D"></stop>
     </linearGradient>
-    <filter id={shadowId} x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#4A371C" flood-opacity="0.16"></feDropShadow>
+    <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
     </filter>
+    <clipPath id={`card-${gradId}`}>
+      <rect x="205" y="185" width="150" height="150" rx="34"></rect>
+    </clipPath>
   </defs>
 
-  <rect x="28" y="24" width="504" height="472" rx="40" fill="#FFFDF9" stroke="#E7E0D2"></rect>
-  <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`} opacity="0.55"></rect>
+  <rect x="28" y="24" width="504" height="472" rx="40" fill="#08080e" stroke="#2a2a38"></rect>
+  <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
+  <circle cx="250" cy="190" r="300" fill={`url(#${glowId})`}></circle>
 
-  <circle cx="138" cy="126" r="118" fill="#2E5BFF" opacity="0.08"></circle>
-  <circle cx="448" cy="158" r="104" fill="#FF6B3D" opacity="0.08"></circle>
-  <circle cx="304" cy="444" r="132" fill="#8B3DFF" opacity="0.08"></circle>
+  {ambient.map((p, index) => (
+    <polygon
+      class="brain-particle brain-particle--ambient"
+      points={p.points}
+      fill={p.filled ? p.color : 'none'}
+      stroke={p.filled ? 'none' : p.color}
+      stroke-width={p.width}
+      opacity={p.opacity}
+      style={`--pd:${p.delay};--pt:${p.duration}`}
+      data-i={index}
+    ></polygon>
+  ))}
 
-  <g class="orbit-slow">
-    <circle cx="280" cy="262" r="158" stroke="#E7E0D2" stroke-width="1.4" stroke-dasharray="5 9"></circle>
-    <circle cx="280" cy="262" r="204" stroke="#E7E0D2" stroke-width="1.2" opacity="0.65"></circle>
-    <circle cx="280" cy="104" r="5" fill="#2E5BFF"></circle>
-    <circle cx="438" cy="262" r="4" fill="#FF6B3D"></circle>
-    <circle cx="280" cy="420" r="4" fill="#8B3DFF"></circle>
-  </g>
+  {brain.map((p, index) => (
+    <polygon
+      class="brain-particle"
+      points={p.points}
+      fill={p.filled ? p.color : 'none'}
+      stroke={p.filled ? 'none' : p.color}
+      stroke-width={p.width}
+      opacity={p.opacity}
+      style={`--pd:${p.delay};--pt:${p.duration}`}
+      data-i={index}
+    ></polygon>
+  ))}
 
-  <path d="M150 113 222 207" stroke="#2E5BFF" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="4 7"></path>
-  <path d="M378 126 342 198" stroke="#FF6B3D" stroke-opacity="0.34" stroke-width="1.4" stroke-dasharray="4 7"></path>
-  <path d="M258 398 271 330" stroke="#8B3DFF" stroke-opacity="0.34" stroke-width="1.4" stroke-dasharray="4 7"></path>
-
-  <clipPath id={`card-${gradId}`}>
-    <rect x="205" y="185" width="150" height="150" rx="34"></rect>
-  </clipPath>
   <g class="center-card" filter={`url(#${shadowId})`}>
-    <rect x="205" y="185" width="150" height="150" rx="34" fill="#fff" stroke="#E7E0D2"></rect>
+    <rect x="205" y="185" width="150" height="150" rx="34" fill="#ffffff"></rect>
     <image
       href={`${import.meta.env.BASE_URL}logo.png`}
       x="205"
@@ -62,37 +168,22 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
   </g>
 
   <g class="label label--it">
-    <rect x="54" y="92" width="98" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <rect x="54" y="92" width="98" height="44" rx="14" fill="#ffffff"></rect>
     <circle cx="76" cy="114" r="5" fill="#2E5BFF"></circle>
     <text x="91" y="119" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">ИТ</text>
   </g>
 
   <g class="label label--marketing">
-    <rect x="366" y="104" width="150" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <rect x="366" y="104" width="150" height="44" rx="14" fill="#ffffff"></rect>
     <circle cx="388" cy="126" r="5" fill="#FF6B3D"></circle>
     <text x="403" y="131" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Маркетинг</text>
   </g>
 
   <g class="label label--design">
-    <rect x="196" y="398" width="126" height="44" rx="14" fill="#fff" stroke="#E7E0D2"></rect>
+    <rect x="196" y="398" width="126" height="44" rx="14" fill="#ffffff"></rect>
     <circle cx="218" cy="420" r="5" fill="#8B3DFF"></circle>
     <text x="233" y="425" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Дизайн</text>
   </g>
-
-  <g class="spark spark--1" stroke="#FF6B3D" stroke-width="1.8" stroke-linecap="round">
-    <path d="M112 342v18M103 351h18"></path>
-  </g>
-
-  <g class="spark spark--2" stroke="#8B3DFF" stroke-width="1.8" stroke-linecap="round">
-    <path d="M430 338v14M423 345h14"></path>
-  </g>
-
-  <g class="spark spark--3" stroke="#2E5BFF" stroke-width="1.8" stroke-linecap="round">
-    <path d="M92 224v12M86 230h12"></path>
-  </g>
-
-  <circle cx="430" cy="392" r="17" stroke="#E7E0D2" stroke-width="1.5"></circle>
-  <circle cx="430" cy="392" r="5" fill="#8B3DFF" fill-opacity="0.5"></circle>
 </svg>
 
 <style>
@@ -102,9 +193,14 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
     overflow: visible;
   }
 
-  .orbit-slow {
-    transform-origin: 280px 262px;
-    animation: hero-orbit 48s linear infinite;
+  .brain-particle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: brain-float var(--pt) ease-in-out var(--pd) infinite alternate;
+  }
+
+  .brain-particle--ambient {
+    animation-name: brain-drift;
   }
 
   .center-card {
@@ -124,21 +220,23 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
     animation: hero-float 11s ease-in-out 0.4s infinite;
   }
 
-  .spark {
-    animation: hero-pulse 4.5s ease-in-out infinite;
+  @keyframes brain-float {
+    0% {
+      transform: translateY(3px) scale(0.94);
+      opacity: 0.45;
+    }
+    100% {
+      transform: translateY(-6px) scale(1.12);
+      opacity: 1;
+    }
   }
 
-  .spark--2 {
-    animation-delay: 1.2s;
-  }
-
-  .spark--3 {
-    animation-delay: 2.1s;
-  }
-
-  @keyframes hero-orbit {
-    to {
-      transform: rotate(360deg);
+  @keyframes brain-drift {
+    0% {
+      transform: translate(0, 0);
+    }
+    100% {
+      transform: translate(5px, -7px);
     }
   }
 
@@ -149,16 +247,6 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
     }
     50% {
       transform: translateY(-9px);
-    }
-  }
-
-  @keyframes hero-pulse {
-    0%,
-    100% {
-      opacity: 0.45;
-    }
-    50% {
-      opacity: 1;
     }
   }
 </style>
