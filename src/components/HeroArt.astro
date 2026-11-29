@@ -4,7 +4,7 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
 const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
 const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
 
-// Deterministic PRNG — identical particle field on every build.
+// Deterministic PRNG
 function makeRandom(seed: number): () => number {
   let t = seed >>> 0;
   return () => {
@@ -16,7 +16,7 @@ function makeRandom(seed: number): () => number {
   };
 }
 
-const rand = makeRandom(77341);
+const rand = makeRandom(88412);
 const palette = ['#8052ff', '#ffb829', '#15846e', '#d94f9a', '#3b6bff', '#ff6b3d'];
 
 interface Particle {
@@ -42,87 +42,107 @@ function trianglePoints(cx: number, cy: number, size: number, rotation: number):
 const particles: Particle[] = [];
 
 function addParticle(x: number, y: number, size: number, ambient = false): void {
-  if (x < 40 || x > 520 || y < 34 || y > 486) return;
-  // leave room for the centered logo card
-  const lx = (x - 280) / 66;
-  const ly = (y - 260) / 66;
-  if (lx * lx + ly * ly < 1) return;
-  // longitudinal fissure between hemispheres
-  if (Math.abs(x - 280) < 9 && y > 80 && y < 312) return;
+  if (x < 30 || x > 530 || y < 20 || y > 500) return;
+  
+  // Exclude center card area
+  const lx = (x - 280) / 70;
+  const ly = (y - 250) / 70;
+  if (lx * lx + ly * ly < 1.05) return;
+
+  // Clear longitudinal fissure between left and right hemispheres (sharp split)
+  const dxFromCenter = x - 280;
+  if (Math.abs(dxFromCenter) < 11 && y > 85 && y < 330) return;
 
   const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.3;
+  const filled = rand() < 0.35;
   particles.push({
     points: trianglePoints(x, y, size, rand() * 360),
     color,
-    opacity: ambient ? 0.16 + rand() * 0.22 : 0.55 + rand() * 0.45,
-    width: 1 + rand() * 0.8,
+    opacity: ambient ? 0.15 + rand() * 0.2 : 0.6 + rand() * 0.4,
+    width: 1 + rand() * 0.9,
     filled,
-    delay: `${(rand() * 9).toFixed(2)}s`,
-    duration: `${(5 + rand() * 6).toFixed(2)}s`,
+    delay: `${(rand() * 8).toFixed(2)}s`,
+    duration: `${(4 + rand() * 5).toFixed(2)}s`,
     ambient,
   });
 }
 
-// Two hemispheres with a bumpy (gyri-like) outline.
+// True anatomical brain shape: 
+// Left and right hemispheres shaped naturally (broader frontal lobe at top/front, curved parietal/occipital at back, cerebellum and stem at bottom).
 const hemispheres = [
-  { cx: 200, cy: 198, rx: 116, ry: 116 },
-  { cx: 360, cy: 198, rx: 116, ry: 116 },
+  // Left hemisphere
+  { cx: 215, cy: 200, rx: 95, ry: 125, angle: -0.15 },
+  // Right hemisphere
+  { cx: 345, cy: 200, rx: 95, ry: 125, angle: 0.15 },
 ];
 
 for (const h of hemispheres) {
-  // dense outline
-  for (let i = 0; i < 190; i++) {
-    const theta = (i / 190) * Math.PI * 2;
-    const bump = 1 + 0.055 * Math.sin(theta * 7 + h.cx) + 0.03 * Math.sin(theta * 13);
-    const scale = 0.97 + rand() * 0.06;
-    addParticle(h.cx + Math.cos(theta) * h.rx * bump * scale, h.cy + Math.sin(theta) * h.ry * bump * scale, 3 + rand() * 3.4);
+  // Outline contour with gyri variations
+  for (let i = 0; i < 220; i++) {
+    const theta = (i / 220) * Math.PI * 2;
+    // Organic anatomical contour modulation
+    const contour = 1 + 0.08 * Math.sin(theta * 5) + 0.04 * Math.cos(theta * 11);
+    const scale = 0.96 + rand() * 0.08;
+    
+    // Tweak shape: narrower at bottom (stem/temporal), wider at top/frontal
+    let rx = h.rx * contour * scale;
+    let ry = h.ry * contour * scale;
+    if (theta > Math.PI) { // bottom part
+      rx *= 0.88;
+      ry *= 0.85;
+    }
+
+    const x = h.cx + Math.cos(theta) * rx;
+    const y = h.cy + Math.sin(theta) * ry;
+    addParticle(x, y, 3 + rand() * 3.2);
   }
 
-  // interior fill with wavy fold density
-  for (let i = 0; i < 420; i++) {
+  // Interior neural mesh / sulci folds
+  for (let i = 0; i < 480; i++) {
     const theta = rand() * Math.PI * 2;
     const r = Math.sqrt(rand());
-    const x = h.cx + Math.cos(theta) * h.rx * r * 0.94;
-    const y = h.cy + Math.sin(theta) * h.ry * r * 0.94;
-    const fold = Math.sin((x - h.cx) / 13 + Math.sin((y - h.cy) / 19) * 1.6);
-    if (rand() > 0.28 + 0.42 * Math.abs(fold)) continue;
-    addParticle(x, y, 2.6 + rand() * 4);
+    const x = h.cx + Math.cos(theta) * h.rx * r * 0.92;
+    const y = h.cy + Math.sin(theta) * h.ry * r * 0.92;
+    
+    // Gyri & sulci wave pattern
+    const fold = Math.sin((x - h.cx) / 12 + Math.cos((y - h.cy) / 15) * 2);
+    if (Math.abs(fold) > 0.75) continue; // create hollow sulci lines
+    
+    addParticle(x, y, 2.4 + rand() * 3.8);
   }
 
-  // curved sulci (folds) inside each hemisphere
-  for (let k = 0; k < 6; k++) {
-    for (let x = h.cx - 92; x <= h.cx + 92; x += 5) {
-      const y = h.cy - 78 + k * 27 + 9 * Math.sin((x - h.cx) / 16 + k * 0.85);
-      addParticle(x + (rand() - 0.5) * 4, y + (rand() - 0.5) * 4, 2.4 + rand() * 3.2);
+  // Sulci lines (gyri folds)
+  for (let k = 0; k < 7; k++) {
+    for (let x = h.cx - 75; x <= h.cx + 75; x += 6) {
+      const y = h.cy - 90 + k * 28 + 10 * Math.sin((x - h.cx) / 14 + k);
+      addParticle(x + (rand() - 0.5) * 5, y + (rand() - 0.5) * 5, 2.2 + rand() * 3);
     }
   }
 }
 
-// Cerebellum — ridged mass at the bottom center.
-for (let ring = 1; ring <= 5; ring++) {
-  const scale = ring / 5;
-  for (let i = 0; i < 76; i++) {
-    const theta = (i / 76) * Math.PI * 2;
-    const ridge = 1 + 0.07 * Math.sin(theta * 9);
-    addParticle(280 + Math.cos(theta) * 78 * scale * ridge, 320 + Math.sin(theta) * 40 * scale * ridge, 2.6 + rand() * 3.2);
+// Cerebellum at the bottom back (cerebellum structure)
+for (let r = 0; r < 4; r++) {
+  const cScale = 0.3 + r * 0.2;
+  for (let i = 0; i < 60; i++) {
+    const theta = (i / 60) * Math.PI * 2;
+    const x = 280 + Math.cos(theta) * 65 * cScale * (1 + 0.1 * Math.sin(theta * 8));
+    const y = 340 + Math.sin(theta) * 32 * cScale * (1 + 0.1 * Math.cos(theta * 6));
+    addParticle(x, y, 2.5 + rand() * 2.8);
   }
 }
 
-// Short brain stem — keeps the silhouette from tapering into a heart shape.
-for (let i = 0; i < 34; i++) {
-  const x = 264 + rand() * 32;
-  const y = 346 + rand() * 18;
-  addParticle(x, y, 2.4 + rand() * 2.8);
+// Brain stem (medulla / pons)
+for (let i = 0; i < 45; i++) {
+  const x = 262 + rand() * 36;
+  const y = 360 + rand() * 42;
+  addParticle(x, y, 2.4 + rand() * 3);
 }
 
-// Ambient field around the brain.
-for (let i = 0; i < 70; i++) {
-  const x = 46 + rand() * 468;
-  const y = 38 + rand() * 448;
-  const inHemisphere = hemispheres.some((h) => ((x - h.cx) / h.rx) ** 2 + ((y - h.cy) / h.ry) ** 2 <= 1);
-  if (inHemisphere) continue;
-  addParticle(x, y, 1.8 + rand() * 2.4, true);
+// Ambient floating particles around the brain
+for (let i = 0; i < 75; i++) {
+  const x = 50 + rand() * 460;
+  const y = 40 + rand() * 440;
+  addParticle(x, y, 1.8 + rand() * 2.5, true);
 }
 ---
 
@@ -139,8 +159,8 @@ for (let i = 0; i < 70; i++) {
       <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
     </pattern>
     <radialGradient id={glowId} cx="0%" cy="0%" r="100%">
-      <stop stop-color="#8052ff" stop-opacity="0.25"></stop>
-      <stop offset="0.55" stop-color="#15846e" stop-opacity="0.12"></stop>
+      <stop stop-color="#8052ff" stop-opacity="0.3"></stop>
+      <stop offset="0.5" stop-color="#15846e" stop-opacity="0.15"></stop>
       <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
     <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
@@ -153,7 +173,7 @@ for (let i = 0; i < 70; i++) {
 
   <rect x="28" y="24" width="504" height="472" rx="40" fill="#08080e" stroke="#2a2a38"></rect>
   <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
-  <circle cx="250" cy="190" r="300" fill={`url(#${glowId})`}></circle>
+  <circle cx="280" cy="220" r="280" fill={`url(#${glowId})`}></circle>
 
   {particles.map((p, index) => (
     <polygon
@@ -163,7 +183,7 @@ for (let i = 0; i < 70; i++) {
       stroke={p.filled ? 'none' : p.color}
       stroke-width={p.width}
       opacity={p.opacity}
-      style={`--pd:${p.delay};--pt:${p.duration};--hx:${(index % 25 - 12) * 1.5}px;--hy:${((index * 7) % 25 - 12) * 1.5}px`}
+      style={`--pd:${p.delay};--pt:${p.duration};--hx:${((index % 7) - 3) * 2}px;--hy:${(((index * 3) % 7) - 3) * 2}px`}
       data-i={index}
     ></polygon>
   ))}
@@ -192,7 +212,7 @@ for (let i = 0; i < 70; i++) {
   .brain-particle {
     transform-box: fill-box;
     transform-origin: center;
-    animation: brain-wave var(--pt) cubic-bezier(0.4, 0, 0.6, 1) var(--pd) infinite;
+    animation: brain-pulse var(--pt) ease-in-out var(--pd) infinite;
   }
 
   .brain-particle--ambient {
@@ -204,31 +224,26 @@ for (let i = 0; i < 70; i++) {
     animation: hero-float 8s ease-in-out infinite;
   }
 
-  @keyframes brain-wave {
+  @keyframes brain-pulse {
     0%, 100% {
-      transform: translate(0, 0) scale(0.9);
-      opacity: 0.3;
-      filter: brightness(0.8);
+      transform: translate(0, 0) scale(0.92);
+      opacity: 0.4;
     }
     50% {
-      transform: translate(var(--hx), var(--hy)) scale(1.25);
+      transform: translate(var(--hx), var(--hy)) scale(1.18);
       opacity: 1;
-      filter: brightness(1.4) drop-shadow(0 0 4px currentColor);
+      filter: drop-shadow(0 0 5px currentColor);
     }
   }
 
   @keyframes brain-drift {
-    0% {
+    0%, 100% {
       transform: translate(0, 0);
       opacity: 0.15;
     }
     50% {
-      transform: translate(6px, -8px);
-      opacity: 0.35;
-    }
-    100% {
-      transform: translate(0, 0);
-      opacity: 0.15;
+      transform: translate(7px, -9px);
+      opacity: 0.4;
     }
   }
 
