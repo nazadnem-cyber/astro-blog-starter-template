@@ -99,18 +99,14 @@ function isActive(href: string): boolean {
             <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
           </g>
 
-          <!-- Garland passes behind the letter -->
-          <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-          <g stroke="#ffffff" stroke-width="2.5">
-            {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
-              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
-            ))}
-          </g>
-
-          <!-- Explicit outlined stroke of the V so weaving is visible -->
-          <g class="v-arm" fill="none">
-            <path d="M628 190 L478 470" stroke="#12162c" stroke-width="54" stroke-linecap="round"></path>
-            <path d="M628 190 L478 470" stroke="#f8fafc" stroke-width="42" stroke-linecap="round"></path>
+          <!-- Garland turns behind the letter: dimmed, without drawing over the logo -->
+          <g opacity="0.45">
+            <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <g stroke="#ffffff" stroke-width="2.5">
+              {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
+                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+              ))}
+            </g>
           </g>
 
           <!-- Garland passes in front of the letter -->
@@ -260,10 +256,6 @@ function isActive(href: string): boolean {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.18s ease-out;
-  }
-
-  .v-arm {
-    filter: drop-shadow(0 4px 5px rgba(8, 12, 40, 0.45));
   }
 
   .garland-bulb {
