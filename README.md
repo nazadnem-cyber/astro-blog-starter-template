@@ -90,6 +90,8 @@ scripts/             # генерация og.png и robots.txt
 | --- | --- | --- |
 | `PUBLIC_LEAD_ENDPOINT` | да, для работы формы | URL воркера заявок, например `https://iva-lead.<account>.workers.dev` |
 | `PUBLIC_TURNSTILE_SITEKEY` | нет | Site key Turnstile |
+| `TELEGRAM_BOT_TOKEN` | да, для `functions/api/lead.js` | Секрет BotFather — задаётся **только** в панели Cloudflare как Secret, не в репозитории |
+| `TELEGRAM_CHAT_ID` | да, для `functions/api/lead.js` | ID чата, куда приходят заявки |
 
 После добавления переменных пересоберите деплой (Cloudflare Pages → Retry deployment), потому что `PUBLIC_*` вшиваются на этапе сборки.
 
