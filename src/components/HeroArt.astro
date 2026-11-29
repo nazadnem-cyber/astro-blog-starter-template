@@ -4,7 +4,7 @@ const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
 const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
 const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
 
-// Deterministic PRNG so the particle field is identical on every build.
+// Deterministic PRNG — identical particle field on every build.
 function makeRandom(seed: number): () => number {
   let t = seed >>> 0;
   return () => {
@@ -16,29 +16,8 @@ function makeRandom(seed: number): () => number {
   };
 }
 
-const rand = makeRandom(20261130);
-
+const rand = makeRandom(77341);
 const palette = ['#8052ff', '#ffb829', '#15846e', '#d94f9a', '#3b6bff', '#ff6b3d'];
-
-const brainEllipses = [
-  { cx: 216, cy: 232, rx: 116, ry: 136 },
-  { cx: 344, cy: 232, rx: 116, ry: 136 },
-  { cx: 280, cy: 314, rx: 150, ry: 96 },
-  { cx: 280, cy: 398, rx: 54, ry: 42 },
-];
-
-function inBrain(x: number, y: number): boolean {
-  return brainEllipses.some((e) => ((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2 <= 1);
-}
-
-function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
-  const points: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const angle = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
-    points.push(`${(cx + Math.cos(angle) * size).toFixed(1)},${(cy + Math.sin(angle) * size).toFixed(1)}`);
-  }
-  return points.join(' ');
-}
 
 interface Particle {
   points: string;
@@ -48,49 +27,102 @@ interface Particle {
   filled: boolean;
   delay: string;
   duration: string;
+  ambient?: boolean;
 }
 
-function makeParticle(x: number, y: number, size: number, ambient = false): Particle {
+function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const a = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
+    pts.push(`${(cx + Math.cos(a) * size).toFixed(1)},${(cy + Math.sin(a) * size).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+const particles: Particle[] = [];
+
+function addParticle(x: number, y: number, size: number, ambient = false): void {
+  if (x < 40 || x > 520 || y < 34 || y > 486) return;
+  // leave room for the centered logo card
+  const lx = (x - 280) / 66;
+  const ly = (y - 260) / 66;
+  if (lx * lx + ly * ly < 1) return;
+  // longitudinal fissure between hemispheres
+  if (Math.abs(x - 280) < 9 && y > 80 && y < 312) return;
+
   const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.28;
-  return {
+  const filled = rand() < 0.3;
+  particles.push({
     points: trianglePoints(x, y, size, rand() * 360),
     color,
-    opacity: ambient ? 0.18 + rand() * 0.25 : 0.5 + rand() * 0.5,
-    width: 1 + rand() * 0.7,
+    opacity: ambient ? 0.16 + rand() * 0.22 : 0.55 + rand() * 0.45,
+    width: 1 + rand() * 0.8,
     filled,
     delay: `${(rand() * 9).toFixed(2)}s`,
     duration: `${(5 + rand() * 6).toFixed(2)}s`,
-  };
+    ambient,
+  });
 }
 
-// Brain particles: rejection sampling inside the silhouette, leaving a
-// central opening for the logo and a wavy fissure between hemispheres.
-const brain: Particle[] = [];
-let attempts = 0;
-while (brain.length < 300 && attempts++ < 24000) {
-  const x = 92 + rand() * 376;
-  const y = 92 + rand() * 340;
-  if (!inBrain(x, y)) continue;
-  if (y > 105 && y < 365 && Math.abs(x - 280) < 6 + 4 * Math.sin(y / 19)) continue;
-  const dx = (x - 280) / 96;
-  const dy = (y - 260) / 96;
-  if (dx * dx + dy * dy < 1) continue;
-  if (rand() < 0.14 + 0.12 * Math.sin(x / 14 + Math.sin(y / 16) * 2)) continue;
-  brain.push(makeParticle(x, y, 3.2 + rand() * 4.6));
+// Two hemispheres with a bumpy (gyri-like) outline.
+const hemispheres = [
+  { cx: 200, cy: 198, rx: 116, ry: 116 },
+  { cx: 360, cy: 198, rx: 116, ry: 116 },
+];
+
+for (const h of hemispheres) {
+  // dense outline
+  for (let i = 0; i < 190; i++) {
+    const theta = (i / 190) * Math.PI * 2;
+    const bump = 1 + 0.055 * Math.sin(theta * 7 + h.cx) + 0.03 * Math.sin(theta * 13);
+    const scale = 0.97 + rand() * 0.06;
+    addParticle(h.cx + Math.cos(theta) * h.rx * bump * scale, h.cy + Math.sin(theta) * h.ry * bump * scale, 3 + rand() * 3.4);
+  }
+
+  // interior fill with wavy fold density
+  for (let i = 0; i < 420; i++) {
+    const theta = rand() * Math.PI * 2;
+    const r = Math.sqrt(rand());
+    const x = h.cx + Math.cos(theta) * h.rx * r * 0.94;
+    const y = h.cy + Math.sin(theta) * h.ry * r * 0.94;
+    const fold = Math.sin((x - h.cx) / 13 + Math.sin((y - h.cy) / 19) * 1.6);
+    if (rand() > 0.28 + 0.42 * Math.abs(fold)) continue;
+    addParticle(x, y, 2.6 + rand() * 4);
+  }
+
+  // curved sulci (folds) inside each hemisphere
+  for (let k = 0; k < 6; k++) {
+    for (let x = h.cx - 92; x <= h.cx + 92; x += 5) {
+      const y = h.cy - 78 + k * 27 + 9 * Math.sin((x - h.cx) / 16 + k * 0.85);
+      addParticle(x + (rand() - 0.5) * 4, y + (rand() - 0.5) * 4, 2.4 + rand() * 3.2);
+    }
+  }
 }
 
-// Ambient particles drifting around the constellation.
-const ambient: Particle[] = [];
-attempts = 0;
-while (ambient.length < 48 && attempts++ < 6000) {
+// Cerebellum — ridged mass at the bottom center.
+for (let ring = 1; ring <= 5; ring++) {
+  const scale = ring / 5;
+  for (let i = 0; i < 76; i++) {
+    const theta = (i / 76) * Math.PI * 2;
+    const ridge = 1 + 0.07 * Math.sin(theta * 9);
+    addParticle(280 + Math.cos(theta) * 78 * scale * ridge, 320 + Math.sin(theta) * 40 * scale * ridge, 2.6 + rand() * 3.2);
+  }
+}
+
+// Short brain stem — keeps the silhouette from tapering into a heart shape.
+for (let i = 0; i < 34; i++) {
+  const x = 264 + rand() * 32;
+  const y = 346 + rand() * 18;
+  addParticle(x, y, 2.4 + rand() * 2.8);
+}
+
+// Ambient field around the brain.
+for (let i = 0; i < 70; i++) {
   const x = 46 + rand() * 468;
   const y = 38 + rand() * 448;
-  if (inBrain(x, y)) continue;
-  const dx = (x - 280) / 100;
-  const dy = (y - 260) / 100;
-  if (dx * dx + dy * dy < 1) continue;
-  ambient.push(makeParticle(x, y, 2 + rand() * 2.6, true));
+  const inHemisphere = hemispheres.some((h) => ((x - h.cx) / h.rx) ** 2 + ((y - h.cy) / h.ry) ** 2 <= 1);
+  if (inHemisphere) continue;
+  addParticle(x, y, 1.8 + rand() * 2.4, true);
 }
 ---
 
@@ -107,20 +139,15 @@ while (ambient.length < 48 && attempts++ < 6000) {
       <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
     </pattern>
     <radialGradient id={glowId} cx="0%" cy="0%" r="100%">
-      <stop stop-color="#8052ff" stop-opacity="0.22"></stop>
-      <stop offset="0.55" stop-color="#15846e" stop-opacity="0.1"></stop>
+      <stop stop-color="#8052ff" stop-opacity="0.2"></stop>
+      <stop offset="0.55" stop-color="#15846e" stop-opacity="0.09"></stop>
       <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
-    <linearGradient id={gradId} x1="205" y1="185" x2="355" y2="335" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2E5BFF"></stop>
-      <stop offset="0.56" stop-color="#8B3DFF"></stop>
-      <stop offset="1" stop-color="#FF6B3D"></stop>
-    </linearGradient>
     <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
     </filter>
     <clipPath id={`card-${gradId}`}>
-      <rect x="205" y="185" width="150" height="150" rx="34"></rect>
+      <rect x="226" y="206" width="108" height="108" rx="28"></rect>
     </clipPath>
   </defs>
 
@@ -128,22 +155,9 @@ while (ambient.length < 48 && attempts++ < 6000) {
   <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
   <circle cx="250" cy="190" r="300" fill={`url(#${glowId})`}></circle>
 
-  {ambient.map((p, index) => (
+  {particles.map((p, index) => (
     <polygon
-      class="brain-particle brain-particle--ambient"
-      points={p.points}
-      fill={p.filled ? p.color : 'none'}
-      stroke={p.filled ? 'none' : p.color}
-      stroke-width={p.width}
-      opacity={p.opacity}
-      style={`--pd:${p.delay};--pt:${p.duration}`}
-      data-i={index}
-    ></polygon>
-  ))}
-
-  {brain.map((p, index) => (
-    <polygon
-      class="brain-particle"
+      class:list={['brain-particle', { 'brain-particle--ambient': p.ambient }]}
       points={p.points}
       fill={p.filled ? p.color : 'none'}
       stroke={p.filled ? 'none' : p.color}
@@ -155,13 +169,13 @@ while (ambient.length < 48 && attempts++ < 6000) {
   ))}
 
   <g class="center-card" filter={`url(#${shadowId})`}>
-    <rect x="205" y="185" width="150" height="150" rx="34" fill="#ffffff"></rect>
+    <rect x="226" y="206" width="108" height="108" rx="28" fill="#ffffff"></rect>
     <image
       href={`${import.meta.env.BASE_URL}logo.png`}
-      x="205"
-      y="185"
-      width="150"
-      height="150"
+      x="226"
+      y="206"
+      width="108"
+      height="108"
       preserveAspectRatio="xMidYMid slice"
       clip-path={`url(#card-${gradId})`}
     ></image>
@@ -180,9 +194,9 @@ while (ambient.length < 48 && attempts++ < 6000) {
   </g>
 
   <g class="label label--design">
-    <rect x="196" y="398" width="126" height="44" rx="14" fill="#ffffff"></rect>
-    <circle cx="218" cy="420" r="5" fill="#8B3DFF"></circle>
-    <text x="233" y="425" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Дизайн</text>
+    <rect x="94" y="398" width="126" height="44" rx="14" fill="#ffffff"></rect>
+    <circle cx="116" cy="420" r="5" fill="#8B3DFF"></circle>
+    <text x="131" y="425" fill="#1D2433" font-family="Golos Text, Arial, sans-serif" font-size="14" font-weight="600">Дизайн</text>
   </g>
 </svg>
 
