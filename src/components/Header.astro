@@ -1,10 +1,10 @@
 ---
 import site from '../data/site.json';
 import Icon from './Icon.astro';
-import Logo from './Logo.astro';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const base = import.meta.env.BASE_URL;
+const pupilId = `pupil-${Math.random().toString(36).slice(2, 8)}`;
 
 const nav = [
   { label: 'Главная', href: `${base}`, accent: 'var(--it)' },
@@ -28,7 +28,25 @@ function isActive(href: string): boolean {
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a class="brand-link" href={base} aria-label={`${site.brand} — на главную`}>
-      <Logo src={`${base}logo.png`} size={114} />
+      <span class="brand-logo">
+        <svg viewBox="0 0 960 959" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="pupil-mask">
+              <rect width="960" height="959" fill="#fff"></rect>
+              <circle cx="449" cy="514" r="30" fill="#000"></circle>
+            </mask>
+            <radialGradient id={pupilId} cx="45%" cy="35%" r="70%">
+              <stop stop-color="#2dd4bf"></stop>
+              <stop offset="0.55" stop-color="#2563eb"></stop>
+              <stop offset="1" stop-color="#141b3a"></stop>
+            </radialGradient>
+          </defs>
+          <image href={`${base}logo.png`} width="960" height="959" mask="url(#pupil-mask)"></image>
+          <circle cx="449" cy="514" r="30" fill="#101a38"></circle>
+          <circle class="brand-pupil" cx="449" cy="514" r="19" fill={`url(#${pupilId})`}></circle>
+          <circle class="brand-pupil brand-pupil--glint" cx="443" cy="507" r="4" fill="#ffffff" opacity="0.7"></circle>
+        </svg>
+      </span>
     </a>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -145,16 +163,28 @@ function isActive(href: string): boolean {
     border-radius: 12px;
   }
 
-  .brand-link img {
+  .brand-logo {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: left center;
+    overflow: visible;
     transition: transform 0.3s var(--ease);
   }
 
-  .brand-link:hover img {
+  .brand-logo svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .brand-link:hover .brand-logo {
     transform: scale(1.04);
+  }
+
+  .brand-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.18s ease-out;
   }
 
   .desktop-nav {

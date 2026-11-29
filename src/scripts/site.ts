@@ -33,6 +33,7 @@ function init(): void {
   const { signal } = controller;
 
   initHeader(signal);
+  initPupil(signal);
   initMobileMenu(signal);
   initMessengerWidget(signal);
   initScrollTop(signal);
@@ -52,6 +53,23 @@ function initHeader(signal: AbortSignal): void {
 
   update();
   window.addEventListener('scroll', update, { passive: true, signal });
+}
+
+function initPupil(signal: AbortSignal): void {
+  const pupils = document.querySelectorAll<SVGCircleElement>('.brand-pupil');
+  if (pupils.length === 0) return;
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (prefersReducedMotion()) return;
+      const x = ((event.clientX / window.innerWidth) * 2 - 1) * 20;
+      const y = ((event.clientY / window.innerHeight) * 2 - 1) * 16;
+      pupils.forEach((pupil) => {
+        pupil.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      });
+    },
+    { passive: true, signal },
+  );
 }
 
 function initMobileMenu(signal: AbortSignal): void {
