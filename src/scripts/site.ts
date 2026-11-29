@@ -546,18 +546,22 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   try {
     let sent = false;
 
-    // Primary: our Cloudflare worker (short timeout so the Telegram fallback can run)
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify(payload),
-        signal: requestController.signal,
-      });
-      const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
-      sent = response.ok && data?.ok === true;
-    } catch {
-      sent = false;
+    // Primary: Cloudflare Pages Function on the site domain (same-origin on iva-21y.pages.dev)
+    const endpoints = [endpoint, form.dataset.endpointFallback?.trim()].filter(Boolean);
+    for (const url of endpoints) {
+      if (sent) break;
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(payload),
+          signal: requestController.signal,
+        });
+        const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+        sent = response.ok && data?.ok === true;
+      } catch {
+        sent = false;
+      }
     }
     window.clearTimeout(timeout);
 
