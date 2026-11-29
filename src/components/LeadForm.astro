@@ -161,11 +161,11 @@ const groups = directions.map((direction) => ({
 
   <div class="form-panel form-success" data-form-success hidden tabindex="-1">
     <span class="panel-icon panel-icon--ok"><Icon name="check" size={26} /></span>
-    <h3>Заявка ушла!</h3>
-    <p>Ответим в течение {site.responseTime}. Если удобнее — напишите нам сразу в мессенджер, так быстрее.</p>
+    <h3>Заявка почти ушла!</h3>
+    <p data-form-success-text>Ответим в течение {site.responseTime}. Если удобнее — напишите нам сразу в мессенджер, так быстрее.</p>
     <div class="form-panel-actions">
-      <a class="btn btn--tg btn--sm" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
-        <Icon name="telegram" size={17} /> Telegram
+      <a class="btn btn--tg btn--sm" data-telegram-fallback href={`https://t.me/iva96_bot`} target="_blank" rel="noopener noreferrer">
+        <Icon name="telegram" size={17} /> Отправить в Telegram
       </a>
       <a class="btn btn--wa btn--sm" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
         <Icon name="whatsapp" size={17} /> WhatsApp

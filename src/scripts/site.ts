@@ -541,12 +541,12 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   if (errorPanel) errorPanel.hidden = true;
 
   const requestController = new AbortController();
-  const timeout = window.setTimeout(() => requestController.abort(), 15000);
+  const timeout = window.setTimeout(() => requestController.abort(), 8000);
 
   try {
     let sent = false;
 
-    // Primary: our Cloudflare worker
+    // Primary: our Cloudflare worker (short timeout so the Telegram fallback can run)
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -559,6 +559,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
     } catch {
       sent = false;
     }
+    window.clearTimeout(timeout);
 
     // Fallback: send straight to Telegram Bot API if the worker is unreachable
     if (!sent) {
@@ -577,7 +578,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
         try {
           const tgRes = await fetch(
             `https://api.telegram.org/bot${tgToken}/sendMessage?chat_id=${encodeURIComponent(tgChat)}&text=${encodeURIComponent(text.slice(0, 4000))}&disable_web_page_preview=true`,
-            { method: 'POST', signal: requestController.signal },
+            { method: 'POST' },
           );
           const tgData = (await tgRes.json().catch(() => null)) as { ok?: boolean } | null;
           sent = tgRes.ok && tgData?.ok === true;
@@ -592,9 +593,15 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    // Last resort: remember the lead text on the success panel so the Telegram button carries it
+    // Last resort: set a one-tap Telegram link with the lead text prefilled
     const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
     form.dataset.pendingLead = leadText;
+    const tgLink = form.querySelector<HTMLAnchorElement>('[data-telegram-fallback]');
+    if (tgLink) tgLink.href = `https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`;
+    const successText = form.querySelector<HTMLElement>('[data-form-success-text]');
+    if (successText) {
+      successText.textContent = 'Автоотправка недоступна с этого устройства. Нажмите «Отправить в Telegram» — сообщение откроется с готовым текстом заявки.';
+    }
     showFormPanel(form, 'success');
   } catch {
     showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
