@@ -190,18 +190,54 @@ function initScrollTop(signal: AbortSignal): void {
 
 /* --------------------------- Hummingbird Easter egg --------------------------- */
 
+const HUMMINGBIRD_PROMO = 'КАЛИБРИ';
+const HUMMINGBIRD_PROMO_FLAG = 'iva-hummingbird-promo';
+const HUMMINGBIRD_TOAST_FLAG = 'iva-hummingbird-toast';
+
+function applyHummingbirdPromo(): void {
+  document.querySelectorAll<HTMLTextAreaElement>('[data-lead-form] textarea[name="message"]').forEach((field) => {
+    if (field.value.includes(HUMMINGBIRD_PROMO)) return;
+    const current = field.value.trim();
+    field.value = current ? `${current}\nПромокод: ${HUMMINGBIRD_PROMO}` : `Промокод: ${HUMMINGBIRD_PROMO}`;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+async function copyHummingbirdPromo(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(HUMMINGBIRD_PROMO);
+    return;
+  } catch {
+    const helper = document.createElement('textarea');
+    helper.value = HUMMINGBIRD_PROMO;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.opacity = '0';
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand('copy');
+    helper.remove();
+  }
+}
+
 function initHummingbird(signal: AbortSignal): void {
   const bird = document.querySelector<HTMLButtonElement>('[data-hummingbird]');
   const modal = document.querySelector<HTMLElement>('[data-hummingbird-modal]');
+  const toast = document.querySelector<HTMLElement>('[data-hummingbird-toast]');
+  const claim = modal?.querySelector<HTMLAnchorElement>('[data-hummingbird-claim]') ?? null;
   if (!bird || !modal) return;
 
   let frame = 0;
+  let toastTimer = 0;
   let width = window.innerWidth;
   let height = window.innerHeight;
   const pad = 18;
   const size = 44;
-  const speed = 0.11; // px per millisecond
-  const start = performance.now();
+
+  const randomPoint = (): { x: number; y: number } => ({
+    x: pad + Math.random() * Math.max(1, width - pad * 2 - size),
+    y: pad + Math.random() * Math.max(1, height - pad * 2 - size),
+  });
 
   const measure = (): void => {
     width = window.innerWidth;
@@ -209,42 +245,56 @@ function initHummingbird(signal: AbortSignal): void {
   };
   window.addEventListener('resize', measure, { passive: true, signal });
 
-  const render = (now: number): void => {
-    const edgeW = Math.max(1, width - pad * 2 - size);
-    const edgeH = Math.max(1, height - pad * 2 - size);
-    const perimeter = 2 * (edgeW + edgeH);
-    const distance = ((now - start) * speed) % perimeter;
-    const bob = Math.sin(now / 280) * 3;
-    let x = pad;
-    let y = pad;
-    let angle = 0;
+  if (window.sessionStorage.getItem(HUMMINGBIRD_PROMO_FLAG)) applyHummingbirdPromo();
 
-    if (distance < edgeW) {
-      x = pad + distance;
-      y = pad + bob;
-    } else if (distance < edgeW + edgeH) {
-      x = pad + edgeW + bob;
-      y = pad + (distance - edgeW);
-      angle = 90;
-    } else if (distance < 2 * edgeW + edgeH) {
-      x = pad + edgeW - (distance - edgeW - edgeH);
-      y = pad + edgeH - bob;
-      angle = 180;
+  let x = randomPoint().x;
+  let y = randomPoint().y;
+  let target = randomPoint();
+  let angle = 0;
+  let last = performance.now();
+
+  const render = (now: number): void => {
+    const delta = Math.min(60, now - last);
+    last = now;
+    const dx = target.x - x;
+    const dy = target.y - y;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance < 14) {
+      target = randomPoint();
     } else {
-      x = pad - bob;
-      y = pad + edgeH - (distance - 2 * edgeW - edgeH);
-      angle = 270;
+      const step = Math.min(distance, 0.075 * delta);
+      x += (dx / distance) * step;
+      y += (dy / distance) * step;
+      const desired = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const diff = ((desired - angle + 540) % 360) - 180;
+      angle += diff * Math.min(1, delta / 260);
     }
 
-    const tilt = Math.sin(now / 240) * 6;
-    bird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(angle + tilt).toFixed(1)}deg)`;
+    const bob = Math.sin(now / 240) * 2;
+    bird.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg)`;
     frame = window.requestAnimationFrame(render);
   };
 
   if (prefersReducedMotion()) {
-    bird.style.transform = `translate3d(${width - size - pad}px, ${pad}px, 0)`;
+    const spot = randomPoint();
+    bird.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0)`;
   } else {
     frame = window.requestAnimationFrame(render);
+  }
+
+  const showToast = (): void => {
+    if (!toast) return;
+    toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 3600);
+  };
+
+  if (window.sessionStorage.getItem(HUMMINGBIRD_TOAST_FLAG)) {
+    window.sessionStorage.removeItem(HUMMINGBIRD_TOAST_FLAG);
+    window.setTimeout(showToast, 350);
   }
 
   const close = (): void => {
@@ -255,6 +305,8 @@ function initHummingbird(signal: AbortSignal): void {
   };
 
   const open = (): void => {
+    window.sessionStorage.setItem(HUMMINGBIRD_PROMO_FLAG, '1');
+    applyHummingbirdPromo();
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     modal.querySelector<HTMLButtonElement>('.hummingbird-close')?.focus();
@@ -264,6 +316,21 @@ function initHummingbird(signal: AbortSignal): void {
   modal.querySelectorAll<HTMLElement>('[data-hummingbird-close]').forEach((el) => {
     el.addEventListener('click', close, { signal });
   });
+  claim?.addEventListener(
+    'click',
+    (event) => {
+      event.preventDefault();
+      void copyHummingbirdPromo().then(() => {
+        applyHummingbirdPromo();
+        window.sessionStorage.setItem(HUMMINGBIRD_TOAST_FLAG, '1');
+        showToast();
+      });
+      close();
+      const href = claim.getAttribute('href');
+      if (href) window.setTimeout(() => window.location.assign(href), 900);
+    },
+    { signal },
+  );
   document.addEventListener(
     'keydown',
     (event) => {
@@ -276,6 +343,7 @@ function initHummingbird(signal: AbortSignal): void {
     'abort',
     () => {
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(toastTimer);
       document.body.style.overflow = '';
     },
     { once: true },
