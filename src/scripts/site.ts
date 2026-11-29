@@ -592,9 +592,9 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    // Last resort: open Telegram with the lead text prefilled
+    // Last resort: remember the lead text on the success panel so the Telegram button carries it
     const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
-    window.open(`https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`, '_blank', 'noopener');
+    form.dataset.pendingLead = leadText;
     showFormPanel(form, 'success');
   } catch {
     showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
