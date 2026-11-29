@@ -6,6 +6,37 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const base = import.meta.env.BASE_URL;
 const pupilId = `pupil-${Math.random().toString(36).slice(2, 8)}`;
 
+// Spiral garland wrapped around the right stroke of the V.
+const garland = (() => {
+  const x0 = 628;
+  const y0 = 190;
+  const x1 = 478;
+  const y1 = 494;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  const nx = -dy / len;
+  const ny = dx / len;
+  const loops = 5;
+  const amp = 24;
+  const at = (t: number) => {
+    const offset = Math.sin(t * loops * Math.PI * 2) * amp;
+    return { x: x0 + dx * t + nx * offset, y: y0 + dy * t + ny * offset };
+  };
+  let d = '';
+  for (let i = 0; i <= 120; i++) {
+    const p = at(i / 120);
+    d += `${i ? ' L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  }
+  const colors = ['#ef4444', '#ffc53d', '#22c55e'];
+  const bulbs = Array.from({ length: 10 }, (_, k) => ({
+    ...at((2 * k + 1) / (4 * loops)),
+    color: colors[k % 3],
+    delay: `${(k * 0.18).toFixed(2)}s`,
+  }));
+  return { d, bulbs };
+})();
+
 const nav = [
   { label: 'Главная', href: `${base}`, accent: 'var(--it)' },
   { label: 'Услуги', href: `${base}services/`, accent: 'var(--it)' },
@@ -51,21 +82,23 @@ function isActive(href: string): boolean {
           <circle class="brand-pupil brand-pupil--glint" cx="437" cy="500" r="8" fill="#ffffff" opacity="0.7"></circle>
 
           <!-- New Year hat and garland on the upper right arm of the V -->
-          <g transform="rotate(-14 620 200)">
+          <g transform="translate(620 200) rotate(22) scale(1.22) translate(-620 -200)">
             <path d="M580 190C578 145 600 108 630 96C662 115 674 155 665 190Z" fill="url(#santa-red)"></path>
             <circle cx="630" cy="96" r="16" fill="#ffffff"></circle>
             <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
           </g>
-          <path d="M642 206C620 250 590 300 560 350C530 400 505 440 486 474" stroke="#15846e" stroke-width="5" stroke-linecap="round" fill="none"></path>
+          <path d={garland.d} stroke="#15846e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2">
-            <circle class="garland-bulb" cx="638" cy="214" r="9" fill="currentColor" style="color:#ef4444;--gd:0s"></circle>
-            <circle class="garland-bulb" cx="620" cy="248" r="9" fill="currentColor" style="color:#ffc53d;--gd:0.25s"></circle>
-            <circle class="garland-bulb" cx="600" cy="282" r="9" fill="currentColor" style="color:#22c55e;--gd:0.5s"></circle>
-            <circle class="garland-bulb" cx="578" cy="316" r="9" fill="currentColor" style="color:#ef4444;--gd:0.75s"></circle>
-            <circle class="garland-bulb" cx="556" cy="350" r="9" fill="currentColor" style="color:#ffc53d;--gd:1s"></circle>
-            <circle class="garland-bulb" cx="532" cy="384" r="9" fill="currentColor" style="color:#22c55e;--gd:1.25s"></circle>
-            <circle class="garland-bulb" cx="508" cy="418" r="9" fill="currentColor" style="color:#ef4444;--gd:1.5s"></circle>
-            <circle class="garland-bulb" cx="486" cy="470" r="9" fill="currentColor" style="color:#ffc53d;--gd:1.75s"></circle>
+            {garland.bulbs.map((bulb) => (
+              <circle
+                class="garland-bulb"
+                cx={bulb.x}
+                cy={bulb.y}
+                r="9"
+                fill="currentColor"
+                style={`color:${bulb.color};--gd:${bulb.delay}`}
+              ></circle>
+            ))}
           </g>
         </svg>
       </span>
