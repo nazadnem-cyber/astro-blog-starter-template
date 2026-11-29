@@ -1,6 +1,7 @@
 name = "iva-lead"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+account_id = "56acd1a72b31b3fbcac3b925a5f7f970"
 
 # Секреты (wrangler secret put):
 # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
@@ -15,4 +16,4 @@ compatibility_date = "2026-11-01"
 # ZOHO_ACCOUNTS_DOMAIN / ZOHO_MAIL_DOMAIN — необязательно, по умолчанию .com
 
 [vars]
-ALLOWED_ORIGINS = ""
+ALLOWED_ORIGINS = "https://iva-21y.pages.dev,https://nazadnem-cyber.github.io,http://localhost:4321"

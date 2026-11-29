@@ -11,9 +11,7 @@ interface Props {
 
 const { compact = false, heading, text } = Astro.props;
 
-const endpoint = (
-  import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.nazadnem-cyber.workers.dev'
-).trim();
+const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.nazadnem.workers.dev').trim();
 const turnstileSitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 const uid = `lead-${Math.random().toString(36).slice(2, 8)}`;
 const id = (name: string): string => `${uid}-${name}`;
