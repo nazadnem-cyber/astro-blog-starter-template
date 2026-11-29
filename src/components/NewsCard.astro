@@ -12,7 +12,7 @@ interface Props {
 
 const { entry, featured = false, index = 0 } = Astro.props;
 const { title, description, date, tag, cover } = entry.data;
-const href = `/news/${entry.id}/`;
+const href = `${import.meta.env.BASE_URL}news/${entry.id}/`;
 const minutes = readingMinutes(entry.body);
 ---
 

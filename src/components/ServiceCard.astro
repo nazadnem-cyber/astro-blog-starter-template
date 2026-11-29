@@ -16,7 +16,7 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
 
 {
   variant === 'compact' ? (
-    <a class="service-mini" href={`/services/#${service.slug}`} style={accentStyle} data-reveal>
+    <a class="service-mini" href={`${import.meta.env.BASE_URL}services/#${service.slug}`} style={accentStyle} data-reveal>
       <span class="icon-tile icon-tile--sm">
         <Icon name={service.icon} size={20} />
       </span>
@@ -51,7 +51,7 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
         </ul>
       </div>
 
-      <a class="btn btn--secondary btn--sm service-cta" href={`/contacts/?service=${service.slug}`}>
+      <a class="btn btn--secondary btn--sm service-cta" href={`${import.meta.env.BASE_URL}contacts/?service=${service.slug}`}>
         Обсудить задачу
         <Icon name="arrow-right" size={17} />
       </a>

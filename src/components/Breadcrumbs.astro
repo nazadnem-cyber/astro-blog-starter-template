@@ -6,6 +6,10 @@ interface Props {
 }
 
 const { items } = Astro.props;
+
+// Respect the deployment base path (e.g. GitHub Pages subfolder).
+const withBase = (href: string): string =>
+  href.startsWith('/') ? `${import.meta.env.BASE_URL}${href.slice(1)}` : href;
 ---
 
 <nav class="breadcrumbs" aria-label="Хлебные крошки">
@@ -16,7 +20,7 @@ const { items } = Astro.props;
         return (
           <li>
             {item.href && !isLast ? (
-              <a href={item.href}>{item.label}</a>
+              <a href={withBase(item.href)}>{item.label}</a>
             ) : (
               <span aria-current={isLast ? 'page' : undefined}>{item.label}</span>
             )}
