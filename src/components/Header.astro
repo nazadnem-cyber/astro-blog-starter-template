@@ -17,8 +17,8 @@ const garland = (() => {
   const len = Math.hypot(dx, dy);
   const nx = -dy / len;
   const ny = dx / len;
-  const loops = 5;
-  const amp = 30;
+  const loops = 4;
+  const amp = 58;
   const offsetAt = (t: number) => Math.sin(t * loops * Math.PI * 2) * amp;
   const at = (t: number) => {
     const offset = offsetAt(t);
@@ -36,7 +36,7 @@ const garland = (() => {
   }
 
   const colors = ['#ef4444', '#ffc53d', '#22c55e'];
-  const bulbs = Array.from({ length: 10 }, (_, k) => {
+  const bulbs = Array.from({ length: 8 }, (_, k) => {
     const t = (2 * k + 1) / (4 * loops);
     return {
       ...at(t),
@@ -101,19 +101,19 @@ function isActive(href: string): boolean {
 
           <!-- Garland turns behind the letter: dimmed, without drawing over the logo -->
           <g opacity="0.45">
-            <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
             <g stroke="#ffffff" stroke-width="2.5">
               {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
-                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
               ))}
             </g>
           </g>
 
           <!-- Garland passes in front of the letter -->
-          <path d={garland.paths.front} stroke="#22a06b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <path d={garland.paths.front} stroke="#22a06b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2.5">
             {garland.bulbs.filter((bulb) => bulb.front).map((bulb) => (
-              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
             ))}
           </g>
         </svg>
