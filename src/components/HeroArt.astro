@@ -109,13 +109,6 @@ for (const [idx, h] of hemispheres.entries()) {
   }
 }
 
-// Longitudinal fissure — smooth central divide.
-const fissure: Point[] = [];
-for (let y = 96; y <= 350; y += 16) {
-  fissure.push({ x: 280 + 3 * Math.sin(y / 42), y });
-}
-lines.push({ d: smoothPath(fissure), color: '#ffc53d', width: 2.5, opacity: 0.7 });
-
 // Cerebellum — a soft rounded mass of dots with gentle horizontal folia, not circles or cones.
 for (let i = 0; i < 420; i++) {
   const theta = rand() * Math.PI * 2;
