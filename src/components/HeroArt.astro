@@ -3,147 +3,6 @@ const gradId = `hero-grad-${Math.random().toString(36).slice(2, 8)}`;
 const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
 const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
 const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
-
-// Deterministic PRNG
-function makeRandom(seed: number): () => number {
-  let t = seed >>> 0;
-  return () => {
-    t += 0x6d2b79f5;
-    let r = t;
-    r = Math.imul(r ^ (r >>> 15), r | 1);
-    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const rand = makeRandom(88412);
-const palette = ['#8052ff', '#ffb829', '#15846e', '#d94f9a', '#3b6bff', '#ff6b3d'];
-
-interface Particle {
-  points: string;
-  color: string;
-  opacity: number;
-  width: number;
-  filled: boolean;
-  delay: string;
-  duration: string;
-  ambient?: boolean;
-}
-
-function trianglePoints(cx: number, cy: number, size: number, rotation: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = rotation + (i * 2 * Math.PI) / 3 - Math.PI / 2;
-    pts.push(`${(cx + Math.cos(a) * size).toFixed(1)},${(cy + Math.sin(a) * size).toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-
-const particles: Particle[] = [];
-
-function addParticle(x: number, y: number, size: number, ambient = false): void {
-  if (x < 30 || x > 530 || y < 20 || y > 500) return;
-  
-  // Exclude center card area
-  const lx = (x - 280) / 70;
-  const ly = (y - 250) / 70;
-  if (lx * lx + ly * ly < 1.05) return;
-
-  // Clear longitudinal fissure between left and right hemispheres (sharp split)
-  const dxFromCenter = x - 280;
-  if (Math.abs(dxFromCenter) < 11 && y > 85 && y < 330) return;
-
-  const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.35;
-  particles.push({
-    points: trianglePoints(x, y, size, rand() * 360),
-    color,
-    opacity: ambient ? 0.15 + rand() * 0.2 : 0.6 + rand() * 0.4,
-    width: 1 + rand() * 0.9,
-    filled,
-    delay: `${(rand() * 8).toFixed(2)}s`,
-    duration: `${(4 + rand() * 5).toFixed(2)}s`,
-    ambient,
-  });
-}
-
-// True anatomical brain shape: 
-// Left and right hemispheres shaped naturally (broader frontal lobe at top/front, curved parietal/occipital at back, cerebellum and stem at bottom).
-const hemispheres = [
-  // Left hemisphere
-  { cx: 215, cy: 200, rx: 95, ry: 125, angle: -0.15 },
-  // Right hemisphere
-  { cx: 345, cy: 200, rx: 95, ry: 125, angle: 0.15 },
-];
-
-for (const h of hemispheres) {
-  // Outline contour with gyri variations
-  for (let i = 0; i < 220; i++) {
-    const theta = (i / 220) * Math.PI * 2;
-    // Organic anatomical contour modulation
-    const contour = 1 + 0.08 * Math.sin(theta * 5) + 0.04 * Math.cos(theta * 11);
-    const scale = 0.96 + rand() * 0.08;
-    
-    // Tweak shape: narrower at bottom (stem/temporal), wider at top/frontal
-    let rx = h.rx * contour * scale;
-    let ry = h.ry * contour * scale;
-    if (theta > Math.PI) { // bottom part
-      rx *= 0.88;
-      ry *= 0.85;
-    }
-
-    const x = h.cx + Math.cos(theta) * rx;
-    const y = h.cy + Math.sin(theta) * ry;
-    addParticle(x, y, 3 + rand() * 3.2);
-  }
-
-  // Interior neural mesh / sulci folds
-  for (let i = 0; i < 480; i++) {
-    const theta = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand());
-    const x = h.cx + Math.cos(theta) * h.rx * r * 0.92;
-    const y = h.cy + Math.sin(theta) * h.ry * r * 0.92;
-    
-    // Gyri & sulci wave pattern
-    const fold = Math.sin((x - h.cx) / 12 + Math.cos((y - h.cy) / 15) * 2);
-    if (Math.abs(fold) > 0.75) continue; // create hollow sulci lines
-    
-    addParticle(x, y, 2.4 + rand() * 3.8);
-  }
-
-  // Sulci lines (gyri folds)
-  for (let k = 0; k < 7; k++) {
-    for (let x = h.cx - 75; x <= h.cx + 75; x += 6) {
-      const y = h.cy - 90 + k * 28 + 10 * Math.sin((x - h.cx) / 14 + k);
-      addParticle(x + (rand() - 0.5) * 5, y + (rand() - 0.5) * 5, 2.2 + rand() * 3);
-    }
-  }
-}
-
-// Cerebellum at the bottom back (cerebellum structure)
-for (let r = 0; r < 4; r++) {
-  const cScale = 0.3 + r * 0.2;
-  for (let i = 0; i < 60; i++) {
-    const theta = (i / 60) * Math.PI * 2;
-    const x = 280 + Math.cos(theta) * 65 * cScale * (1 + 0.1 * Math.sin(theta * 8));
-    const y = 340 + Math.sin(theta) * 32 * cScale * (1 + 0.1 * Math.cos(theta * 6));
-    addParticle(x, y, 2.5 + rand() * 2.8);
-  }
-}
-
-// Brain stem (medulla / pons)
-for (let i = 0; i < 45; i++) {
-  const x = 262 + rand() * 36;
-  const y = 360 + rand() * 42;
-  addParticle(x, y, 2.4 + rand() * 3);
-}
-
-// Ambient floating particles around the brain
-for (let i = 0; i < 75; i++) {
-  const x = 50 + rand() * 460;
-  const y = 40 + rand() * 440;
-  addParticle(x, y, 1.8 + rand() * 2.5, true);
-}
 ---
 
 <svg
@@ -158,10 +17,10 @@ for (let i = 0; i < 75; i++) {
     <pattern id={dotId} width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
     </pattern>
-    <radialGradient id={glowId} cx="0%" cy="0%" r="100%">
-      <stop stop-color="#8052ff" stop-opacity="0.3"></stop>
-      <stop offset="0.5" stop-color="#15846e" stop-opacity="0.15"></stop>
-      <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
+    <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8052ff" stop-opacity="0.35"></stop>
+      <stop offset="60%" stop-color="#15846e" stop-opacity="0.15"></stop>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
     <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
       <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
@@ -171,23 +30,58 @@ for (let i = 0; i < 75; i++) {
     </clipPath>
   </defs>
 
+  <!-- Background container -->
   <rect x="28" y="24" width="504" height="472" rx="40" fill="#08080e" stroke="#2a2a38"></rect>
   <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
-  <circle cx="280" cy="220" r="280" fill={`url(#${glowId})`}></circle>
+  <circle cx="280" cy="260" r="220" fill={`url(#${glowId})`}></circle>
 
-  {particles.map((p, index) => (
-    <polygon
-      class:list={['brain-particle', { 'brain-particle--ambient': p.ambient }]}
-      points={p.points}
-      fill={p.filled ? p.color : 'none'}
-      stroke={p.filled ? 'none' : p.color}
-      stroke-width={p.width}
-      opacity={p.opacity}
-      style={`--pd:${p.delay};--pt:${p.duration};--hx:${((index % 7) - 3) * 2}px;--hy:${(((index * 3) % 7) - 3) * 2}px`}
-      data-i={index}
-    ></polygon>
-  ))}
+  <!-- Anatomically correct Brain SVG Paths and Neural Connection Lines -->
+  <g class="brain-svg-container">
+    <!-- Outer brain outline & hemispheres -->
+    <path class="brain-path brain-path-main" d="M280 80 C 220 70, 140 100, 120 170 C 100 240, 130 310, 180 340 C 220 360, 260 340, 280 320 C 300 340, 340 360, 380 340 C 430 310, 460 240, 440 170 C 420 100, 340 70, 280 80 Z" stroke="#8052ff" stroke-width="2.5" fill="rgba(128, 82, 255, 0.08)" stroke-dasharray="8 4"></path>
 
+    <!-- Longitudinal fissure (center split) -->
+    <path class="brain-path brain-fissure" d="M280 85 C 280 160, 278 260, 280 318" stroke="#ffb829" stroke-width="3" stroke-linecap="round"></path>
+
+    <!-- Left Hemisphere Gyri / Folds -->
+    <path class="brain-fold" d="M260 110 C 220 105, 150 130, 140 180 C 130 220, 160 250, 200 260 C 230 265, 250 240, 260 210" stroke="#3b6bff" stroke-width="2" fill="none"></path>
+    <path class="brain-fold" d="M250 150 C 210 150, 170 180, 180 210 C 190 230, 220 230, 240 210" stroke="#15846e" stroke-width="1.8" fill="none"></path>
+    <path class="brain-fold" d="M150 230 C 130 260, 160 310, 210 320 C 240 325, 260 300, 270 280" stroke="#d94f9a" stroke-width="2" fill="none"></path>
+
+    <!-- Right Hemisphere Gyri / Folds -->
+    <path class="brain-fold" d="M300 110 C 340 105, 410 130, 420 180 C 430 220, 400 250, 360 260 C 330 265, 310 240, 300 210" stroke="#ff6b3d" stroke-width="2" fill="none"></path>
+    <path class="brain-fold" d="M310 150 C 350 150, 390 180, 380 210 C 370 230, 340 230, 320 210" stroke="#8052ff" stroke-width="1.8" fill="none"></path>
+    <path class="brain-fold" d="M410 230 C 430 260, 400 310, 350 320 C 320 325, 300 300, 290 280" stroke="#15846e" stroke-width="2" fill="none"></path>
+
+    <!-- Cerebellum at bottom -->
+    <path class="brain-cerebellum" d="M230 335 C 230 365, 250 380, 280 385 C 310 380, 330 365, 330 335 C 310 350, 250 350, 230 335 Z" stroke="#ffb829" stroke-width="2" fill="rgba(255, 184, 41, 0.12)"></path>
+
+    <!-- Neural connection nodes (pulsing glowing dots) -->
+    <g class="neural-nodes">
+      <circle cx="180" cy="150" r="5" class="node-glow" fill="#8052ff"></circle>
+      <circle cx="220" cy="120" r="4" class="node-glow" fill="#3b6bff" style="animation-delay: 0.5s;"></circle>
+      <circle cx="340" cy="120" r="4" class="node-glow" fill="#ff6b3d" style="animation-delay: 1s;"></circle>
+      <circle cx="380" cy="150" r="5" class="node-glow" fill="#15846e" style="animation-delay: 1.5s;"></circle>
+      <circle cx="150" cy="220" r="4.5" class="node-glow" fill="#d94f9a" style="animation-delay: 0.8s;"></circle>
+      <circle cx="410" cy="220" r="4.5" class="node-glow" fill="#ffb829" style="animation-delay: 0.3s;"></circle>
+      <circle cx="210" cy="280" r="4" class="node-glow" fill="#8052ff" style="animation-delay: 1.2s;"></circle>
+      <circle cx="350" cy="280" r="4" class="node-glow" fill="#3b6bff" style="animation-delay: 0.7s;"></circle>
+      <circle cx="280" cy="360" r="5" class="node-glow" fill="#ffb829" style="animation-delay: 0.2s;"></circle>
+    </g>
+
+    <!-- Connecting synaptic lines -->
+    <g class="synapse-lines" opacity="0.6">
+      <line x1="180" y1="150" x2="220" y2="120" stroke="#8052ff" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="220" y1="120" x2="280" y2="130" stroke="#3b6bff" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="340" y1="120" x2="380" y2="150" stroke="#ff6b3d" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="150" y1="220" x2="210" y2="280" stroke="#d94f9a" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="410" y1="220" x2="350" y2="280" stroke="#ffb829" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="210" y1="280" x2="280" y2="360" stroke="#15846e" stroke-width="1.5" stroke-dasharray="4 2"></line>
+      <line x1="350" y1="280" x2="280" y2="360" stroke="#8052ff" stroke-width="1.5" stroke-dasharray="4 2"></line>
+    </g>
+  </g>
+
+  <!-- Central Logo Card -->
   <g class="center-card" filter={`url(#${shadowId})`}>
     <rect x="226" y="206" width="108" height="108" rx="28" fill="#ffffff"></rect>
     <image
@@ -209,14 +103,25 @@ for (let i = 0; i < 75; i++) {
     overflow: visible;
   }
 
-  .brain-particle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: brain-pulse var(--pt) ease-in-out var(--pd) infinite;
+  .brain-svg-container {
+    transform-origin: 280px 220px;
+    animation: brain-breathe 6s ease-in-out infinite;
   }
 
-  .brain-particle--ambient {
-    animation-name: brain-drift;
+  .brain-path, .brain-fold, .brain-cerebellum {
+    animation: brain-glow 4s ease-in-out infinite alternate;
+  }
+
+  .brain-fissure {
+    animation: fissure-pulse 3s ease-in-out infinite alternate;
+  }
+
+  .node-glow {
+    animation: node-pulse 2s ease-in-out infinite;
+  }
+
+  .synapse-lines line {
+    animation: line-dash 5s linear infinite;
   }
 
   .center-card {
@@ -224,26 +129,50 @@ for (let i = 0; i < 75; i++) {
     animation: hero-float 8s ease-in-out infinite;
   }
 
-  @keyframes brain-pulse {
+  @keyframes brain-breathe {
     0%, 100% {
-      transform: translate(0, 0) scale(0.92);
-      opacity: 0.4;
+      transform: scale(0.97);
     }
     50% {
-      transform: translate(var(--hx), var(--hy)) scale(1.18);
-      opacity: 1;
-      filter: drop-shadow(0 0 5px currentColor);
+      transform: scale(1.03);
     }
   }
 
-  @keyframes brain-drift {
+  @keyframes brain-glow {
+    0% {
+      filter: drop-shadow(0 0 2px rgba(128, 82, 255, 0.3));
+    }
+    100% {
+      filter: drop-shadow(0 0 10px rgba(128, 82, 255, 0.8));
+    }
+  }
+
+  @keyframes fissure-pulse {
+    0% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px #ffb829);
+    }
+  }
+
+  @keyframes node-pulse {
     0%, 100% {
-      transform: translate(0, 0);
-      opacity: 0.15;
+      transform: scale(0.8);
+      opacity: 0.6;
+      filter: drop-shadow(0 0 2px currentColor);
     }
     50% {
-      transform: translate(7px, -9px);
-      opacity: 0.4;
+      transform: scale(1.4);
+      opacity: 1;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+  }
+
+  @keyframes line-dash {
+    to {
+      stroke-dashoffset: -20;
     }
   }
 
