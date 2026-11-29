@@ -6,35 +6,46 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const base = import.meta.env.BASE_URL;
 const pupilId = `pupil-${Math.random().toString(36).slice(2, 8)}`;
 
-// Spiral garland wrapped around the right stroke of the V.
+// Spiral garland woven over and under the right stroke of the V.
 const garland = (() => {
   const x0 = 628;
   const y0 = 190;
   const x1 = 478;
-  const y1 = 494;
+  const y1 = 470;
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len = Math.hypot(dx, dy);
   const nx = -dy / len;
   const ny = dx / len;
   const loops = 5;
-  const amp = 24;
+  const amp = 30;
+  const offsetAt = (t: number) => Math.sin(t * loops * Math.PI * 2) * amp;
   const at = (t: number) => {
-    const offset = Math.sin(t * loops * Math.PI * 2) * amp;
+    const offset = offsetAt(t);
     return { x: x0 + dx * t + nx * offset, y: y0 + dy * t + ny * offset };
   };
-  let d = '';
+
+  const paths = { front: '', back: '' };
+  let previous = '';
   for (let i = 0; i <= 120; i++) {
-    const p = at(i / 120);
-    d += `${i ? ' L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    const t = i / 120;
+    const side = offsetAt(t) >= 0 ? 'front' : 'back';
+    const p = at(t);
+    paths[side] += ` ${side === previous ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    previous = side;
   }
+
   const colors = ['#ef4444', '#ffc53d', '#22c55e'];
-  const bulbs = Array.from({ length: 10 }, (_, k) => ({
-    ...at((2 * k + 1) / (4 * loops)),
-    color: colors[k % 3],
-    delay: `${(k * 0.18).toFixed(2)}s`,
-  }));
-  return { d, bulbs };
+  const bulbs = Array.from({ length: 10 }, (_, k) => {
+    const t = (2 * k + 1) / (4 * loops);
+    return {
+      ...at(t),
+      front: offsetAt(t) >= 0,
+      color: colors[k % 3],
+      delay: `${(k * 0.18).toFixed(2)}s`,
+    };
+  });
+  return { paths, bulbs };
 })();
 
 const nav = [
@@ -82,22 +93,31 @@ function isActive(href: string): boolean {
           <circle class="brand-pupil brand-pupil--glint" cx="437" cy="500" r="8" fill="#ffffff" opacity="0.7"></circle>
 
           <!-- New Year hat and garland on the upper right arm of the V -->
-          <g transform="translate(620 200) rotate(22) scale(1.22) translate(-620 -200)">
+          <g transform="translate(620 200) rotate(22) scale(1.36) translate(-620 -200)">
             <path d="M580 190C578 145 600 108 630 96C662 115 674 155 665 190Z" fill="url(#santa-red)"></path>
             <circle cx="630" cy="96" r="16" fill="#ffffff"></circle>
             <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
           </g>
-          <path d={garland.d} stroke="#15846e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-          <g stroke="#ffffff" stroke-width="2">
-            {garland.bulbs.map((bulb) => (
-              <circle
-                class="garland-bulb"
-                cx={bulb.x}
-                cy={bulb.y}
-                r="9"
-                fill="currentColor"
-                style={`color:${bulb.color};--gd:${bulb.delay}`}
-              ></circle>
+
+          <!-- Garland passes behind the letter -->
+          <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <g stroke="#ffffff" stroke-width="2.5">
+            {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+            ))}
+          </g>
+
+          <!-- Explicit outlined stroke of the V so weaving is visible -->
+          <g class="v-arm" fill="none">
+            <path d="M628 190 L478 470" stroke="#12162c" stroke-width="54" stroke-linecap="round"></path>
+            <path d="M628 190 L478 470" stroke="#f8fafc" stroke-width="42" stroke-linecap="round"></path>
+          </g>
+
+          <!-- Garland passes in front of the letter -->
+          <path d={garland.paths.front} stroke="#22a06b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <g stroke="#ffffff" stroke-width="2.5">
+            {garland.bulbs.filter((bulb) => bulb.front).map((bulb) => (
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="12" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
             ))}
           </g>
         </svg>
@@ -240,6 +260,10 @@ function isActive(href: string): boolean {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.18s ease-out;
+  }
+
+  .v-arm {
+    filter: drop-shadow(0 4px 5px rgba(8, 12, 40, 0.45));
   }
 
   .garland-bulb {
