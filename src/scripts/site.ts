@@ -270,6 +270,8 @@ function initHummingbird(signal: AbortSignal): void {
   let target = randomPoint();
   let angle = 0;
   let last = performance.now();
+  // Keep the bird flying on touch devices too; reduced-motion just slows it down.
+  const motionScale = prefersReducedMotion() ? 0.45 : 1;
 
   const render = (now: number): void => {
     const delta = Math.min(60, now - last);
@@ -281,7 +283,7 @@ function initHummingbird(signal: AbortSignal): void {
     if (distance < 14) {
       target = randomPoint();
     } else {
-      const step = Math.min(distance, 0.075 * delta);
+      const step = Math.min(distance, 0.075 * motionScale * delta);
       x += (dx / distance) * step;
       y += (dy / distance) * step;
       const desired = (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -289,17 +291,12 @@ function initHummingbird(signal: AbortSignal): void {
       angle += diff * Math.min(1, delta / 260);
     }
 
-    const bob = Math.sin(now / 240) * 2;
+    const bob = Math.sin(now / 240) * 2 * motionScale;
     bird.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg)`;
     frame = window.requestAnimationFrame(render);
   };
 
-  if (prefersReducedMotion()) {
-    const spot = randomPoint();
-    bird.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0)`;
-  } else {
-    frame = window.requestAnimationFrame(render);
-  }
+  frame = window.requestAnimationFrame(render);
 
   const showToast = (): void => {
     if (!toast) return;
