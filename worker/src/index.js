@@ -84,23 +84,28 @@ async function sendTelegram(env, lead) {
     `Время: ${new Date(lead.ts).toISOString()}`,
   ];
 
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text: lines.join('\n').slice(0, 4000),
-        disable_web_page_preview: true,
-      }),
-    });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: env.TELEGRAM_CHAT_ID,
+          text: lines.join('\n').slice(0, 4000),
+          disable_web_page_preview: true,
+        }),
+      });
 
-    if (!response.ok) return false;
-    const data = await response.json();
-    return data.ok === true;
-  } catch {
-    return false;
+      if (response.ok) {
+        const data = await response.json();
+        if (data.ok === true) return true;
+      }
+    } catch {
+      // retry
+    }
   }
+
+  return false;
 }
 
 async function getZohoAccessToken(env) {
@@ -197,7 +202,7 @@ export default {
     }
 
     const contentType = request.headers.get('Content-Type') || '';
-    if (!contentType.includes('application/json')) {
+    if (!contentType.includes('application/json') && !contentType.includes('text/plain')) {
       return json({ ok: false }, 415, cors);
     }
 
@@ -246,7 +251,7 @@ export default {
     }
 
     const age = Date.now() - ts;
-    if (age < MIN_FORM_AGE_MS || age > MAX_FORM_AGE_MS) {
+    if (age > MAX_FORM_AGE_MS) {
       return json({ ok: false }, 400, cors);
     }
 

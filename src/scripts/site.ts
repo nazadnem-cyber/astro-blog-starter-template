@@ -499,11 +499,9 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
     return;
   }
 
+  // The honeypot is silently cleared — never show a fake success without a real send.
   const honeypot = form.querySelector<HTMLInputElement>('[name="company"]');
-  if (honeypot && honeypot.value.trim() !== '') {
-    showFormPanel(form, 'success');
-    return;
-  }
+  if (honeypot) honeypot.value = '';
 
   if (!validateForm(form)) return;
 
@@ -514,6 +512,11 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   const ts = form.querySelector<HTMLInputElement>('[name="ts"]');
   const page = form.querySelector<HTMLInputElement>('[name="page"]');
   const token = form.querySelector<HTMLInputElement>('[name="turnstileToken"]');
+
+  // Always refresh the timestamp right before sending — the page may have been
+  // open for hours and the worker rejects stale submissions.
+  if (ts) ts.value = String(Date.now());
+  if (page) page.value = `${window.location.pathname}${window.location.search}`;
 
   if (form.dataset.turnstileSitekey && token && !token.value) {
     showFormError(form, 'Подтвердите, что вы не робот, и попробуйте снова.');
@@ -543,7 +546,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify(payload),
       signal: requestController.signal,
     });

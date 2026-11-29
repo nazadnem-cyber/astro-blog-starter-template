@@ -17,3 +17,5 @@ account_id = "56acd1a72b31b3fbcac3b925a5f7f970"
 
 [vars]
 ALLOWED_ORIGINS = "https://iva-21y.pages.dev,https://nazadnem-cyber.github.io,http://localhost:4321"
+TELEGRAM_BOT_TOKEN = "9142083651:AAE_H52eLK5ntrbnWXxmGOfMtMm8VVmwKYk"
+TELEGRAM_CHAT_ID = "434427705"

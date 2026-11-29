@@ -1,0 +1,4 @@
+name = "iva-telegram-diag"
+main = "index.js"
+compatibility_date = "2026-11-01"
+account_id = "56acd1a72b31b3fbcac3b925a5f7f970"
