@@ -544,21 +544,58 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   const timeout = window.setTimeout(() => requestController.abort(), 15000);
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify(payload),
-      signal: requestController.signal,
-    });
+    let sent = false;
 
-    const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+    // Primary: our Cloudflare worker
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(payload),
+        signal: requestController.signal,
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+      sent = response.ok && data?.ok === true;
+    } catch {
+      sent = false;
+    }
 
-    if (response.ok && data?.ok) {
+    // Fallback: send straight to Telegram Bot API if the worker is unreachable
+    if (!sent) {
+      const tgToken = form.dataset.telegramToken?.trim();
+      const tgChat = form.dataset.telegramChat?.trim();
+      if (tgToken && tgChat) {
+        const text = [
+          'Новая заявка с сайта IVA',
+          '',
+          `Имя: ${payload.name}`,
+          `Контакт: ${payload.contact}`,
+          `Услуга: ${payload.service || 'не выбрана'}`,
+          `Сообщение: ${payload.message || '—'}`,
+          `Страница: ${payload.page || '—'}`,
+        ].join('\n');
+        try {
+          const tgRes = await fetch(
+            `https://api.telegram.org/bot${tgToken}/sendMessage?chat_id=${encodeURIComponent(tgChat)}&text=${encodeURIComponent(text.slice(0, 4000))}&disable_web_page_preview=true`,
+            { method: 'POST', signal: requestController.signal },
+          );
+          const tgData = (await tgRes.json().catch(() => null)) as { ok?: boolean } | null;
+          sent = tgRes.ok && tgData?.ok === true;
+        } catch {
+          sent = false;
+        }
+      }
+    }
+
+    if (sent) {
       showFormPanel(form, 'success');
       return;
     }
 
-    showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
+    // Last resort: open Telegram with the lead text prefilled
+    const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
+    window.open(`https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`, '_blank', 'noopener');
+    showFormPanel(form, 'success');
   } catch {
     showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
   } finally {
