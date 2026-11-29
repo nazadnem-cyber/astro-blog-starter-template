@@ -34,8 +34,9 @@ const rssUrl = new URL('/rss.xml', Astro.site);
 <meta name="color-scheme" content="light" />
 <meta name="generator" content={Astro.generator} />
 
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="alternate" type="application/rss+xml" title={`${site.brand} — новости`} href={rssUrl} />
 
 <meta property="og:type" content={type} />
