@@ -3,6 +3,9 @@ import type { Service } from '../data/services';
 
 type Schema = Record<string, unknown>;
 
+// Deployment base path (GitHub Pages serves the site from a subfolder).
+const base = import.meta.env.BASE_URL;
+
 export function professionalServiceSchema(baseUrl: URL | string): Schema {
   const url = String(baseUrl);
 
@@ -13,7 +16,7 @@ export function professionalServiceSchema(baseUrl: URL | string): Schema {
     alternateName: site.legalName,
     description: site.description,
     url,
-    image: new URL('/og.png', url).href,
+    image: new URL(`${base}og.png`, url).href,
     telephone: site.phoneHref,
     email: site.email,
     priceRange: '₽₽',
@@ -66,7 +69,7 @@ export function breadcrumbSchema(
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      item: new URL(item.href, baseUrl).href,
+      item: new URL(`${base}${item.href.replace(/^\//, '')}`, baseUrl).href,
     })),
   };
 }
@@ -86,7 +89,7 @@ export function servicesSchema(baseUrl: URL | string, services: Service[]): Sche
         name: service.title,
         description: service.description,
         serviceType: service.title,
-        url: new URL(`/services/#${service.slug}`, url).href,
+        url: new URL(`${base}services/#${service.slug}`, url).href,
         areaServed: {
           '@type': 'Country',
           name: site.region,
@@ -111,8 +114,8 @@ export function articleSchema(options: {
   tag: string;
   slug: string;
 }): Schema {
-  const url = new URL(`/news/${options.slug}/`, String(options.baseUrl)).href;
-  const image = new URL('/og.png', String(options.baseUrl)).href;
+  const url = new URL(`${base}news/${options.slug}/`, String(options.baseUrl)).href;
+  const image = new URL(`${base}og.png`, String(options.baseUrl)).href;
 
   return {
     '@context': 'https://schema.org',
@@ -138,7 +141,7 @@ export function articleSchema(options: {
       name: site.brand,
       logo: {
         '@type': 'ImageObject',
-        url: new URL('/favicon.svg', String(options.baseUrl)).href,
+        url: new URL(`${base}favicon.svg`, String(options.baseUrl)).href,
       },
     },
   };
