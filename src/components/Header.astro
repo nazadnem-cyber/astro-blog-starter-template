@@ -104,7 +104,7 @@ function isActive(href: string): boolean {
             <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
             <g stroke="#ffffff" stroke-width="2.5">
               {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
-                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="16" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
               ))}
             </g>
           </g>
@@ -113,7 +113,7 @@ function isActive(href: string): boolean {
           <path d={garland.paths.front} stroke="#22a06b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2.5">
             {garland.bulbs.filter((bulb) => bulb.front).map((bulb) => (
-              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="16" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
             ))}
           </g>
         </svg>
@@ -261,20 +261,28 @@ function isActive(href: string): boolean {
   .garland-bulb {
     transform-box: fill-box;
     transform-origin: center;
-    animation: garland-blink 1.8s ease-in-out infinite;
+    /* Static glow: animating `filter` breaks on some mobile browsers. */
+    filter: drop-shadow(0 0 5px currentColor);
+    animation: garland-blink 1.5s ease-in-out infinite;
     animation-delay: var(--gd, 0s);
   }
 
   @keyframes garland-blink {
     0%,
     100% {
-      opacity: 0.35;
-      transform: scale(0.85);
+      opacity: 0.18;
+      transform: scale(0.7);
     }
     50% {
       opacity: 1;
-      transform: scale(1.15);
-      filter: drop-shadow(0 0 4px currentColor);
+      transform: scale(1.45);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .garland-bulb {
+      r: 20px;
+      animation-duration: 1.3s;
     }
   }
 
