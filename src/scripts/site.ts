@@ -211,6 +211,7 @@ function initScrollTop(signal: AbortSignal): void {
 const HUMMINGBIRD_PROMO = 'КАЛИБРИ';
 const HUMMINGBIRD_PROMO_FLAG = 'iva-hummingbird-promo';
 const HUMMINGBIRD_TOAST_FLAG = 'iva-hummingbird-toast';
+const HUMMINGBIRD_CAUGHT_FLAG = 'iva-hummingbird-caught';
 
 function applyHummingbirdPromo(): void {
   document.querySelectorAll<HTMLTextAreaElement>('[data-lead-form] textarea[name="message"]').forEach((field) => {
@@ -244,6 +245,18 @@ function initHummingbird(signal: AbortSignal): void {
   const toast = document.querySelector<HTMLElement>('[data-hummingbird-toast]');
   const claim = modal?.querySelector<HTMLAnchorElement>('[data-hummingbird-claim]') ?? null;
   if (!bird || !modal) return;
+
+  // Once caught, the bird is gone for good on this device.
+  let caught = false;
+  try {
+    caught = window.localStorage.getItem(HUMMINGBIRD_CAUGHT_FLAG) === '1';
+  } catch {
+    caught = false;
+  }
+  if (caught) {
+    bird.hidden = true;
+    return;
+  }
 
   let frame = 0;
   let toastTimer = 0;
@@ -316,10 +329,16 @@ function initHummingbird(signal: AbortSignal): void {
     if (modal.hidden) return;
     modal.hidden = true;
     document.body.style.overflow = '';
-    bird.focus();
+    if (!bird.hidden) bird.focus();
   };
 
   const open = (): void => {
+    try {
+      window.localStorage.setItem(HUMMINGBIRD_CAUGHT_FLAG, '1');
+    } catch {
+      // Storage can be unavailable in private mode — the bird still hides for this page view.
+    }
+    bird.hidden = true;
     window.sessionStorage.setItem(HUMMINGBIRD_PROMO_FLAG, '1');
     applyHummingbirdPromo();
     modal.hidden = false;
