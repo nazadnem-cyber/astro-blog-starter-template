@@ -24,7 +24,7 @@ function isActive(href: string): boolean {
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a class="brand-link" href={base} aria-label={`${site.brand} — на главную`}>
-      <Logo src={`${base}logo.png`} size={72} />
+      <Logo src={`${base}logo.png`} size={114} />
     </a>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -134,8 +134,9 @@ function isActive(href: string): boolean {
   .brand-link {
     display: inline-flex;
     align-items: center;
-    width: clamp(130px, 16vw, 230px);
-    height: var(--header-h);
+    align-self: flex-start;
+    width: clamp(150px, 18vw, 260px);
+    height: 114px;
     flex: 0 0 auto;
     border-radius: 12px;
   }
@@ -372,6 +373,11 @@ function isActive(href: string): boolean {
   }
 
   @media (max-width: 960px) {
+    .brand-link {
+      width: 150px;
+      height: 92px;
+    }
+
     .desktop-nav,
     .header-cta {
       display: none;
