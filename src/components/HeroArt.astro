@@ -1,6 +1,4 @@
 ---
-const gradId = `hero-grad-${Math.random().toString(36).slice(2, 8)}`;
-const shadowId = `hero-shadow-${Math.random().toString(36).slice(2, 8)}`;
 const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
 const dotId = `hero-dots-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -16,7 +14,7 @@ function makeRandom(seed: number): () => number {
   };
 }
 
-const rand = makeRandom(10485);
+const rand = makeRandom(2026);
 const palette = ['#9d6fff', '#ffc53d', '#2dd4bf', '#f472b6', '#3b82f6', '#ff7a45', '#ffffff'];
 
 interface TriangleParticle {
@@ -46,15 +44,10 @@ function getTrianglePoints(cx: number, cy: number, size: number, rot: number): s
 const particles: TriangleParticle[] = [];
 
 function addTri(x: number, y: number, size: number, ambient = false) {
-  if (x < 10 || x > 550 || y < 10 || y > 510) return;
-
-  // Exclude center card area for logo
-  const lx = (x - 280) / 62;
-  const ly = (y - 250) / 62;
-  if (lx * lx + ly * ly < 1.0) return;
+  if (x < 15 || x > 545 || y < 15 || y > 505) return;
 
   const color = palette[Math.floor(rand() * palette.length)];
-  const filled = rand() < 0.35;
+  const filled = rand() < 0.4;
   const rot = rand() * Math.PI * 2;
   
   particles.push({
@@ -64,8 +57,8 @@ function addTri(x: number, y: number, size: number, ambient = false) {
     rotation: rot,
     points: getTrianglePoints(x, y, size, rot),
     color,
-    opacity: ambient ? 0.15 + rand() * 0.25 : 0.45 + rand() * 0.55,
-    strokeWidth: 0.8 + rand() * 0.8,
+    opacity: ambient ? 0.2 + rand() * 0.3 : 0.5 + rand() * 0.5,
+    strokeWidth: 0.8 + rand() * 0.7,
     filled,
     delay: `${(rand() * 5).toFixed(2)}s`,
     duration: `${(3 + rand() * 4).toFixed(2)}s`,
@@ -73,21 +66,17 @@ function addTri(x: number, y: number, size: number, ambient = false) {
   });
 }
 
-// Exact reference contour construction:
-// A rich, dense, smoothly rounded organic brain shape (large frontal lobe top-left, occipital lobe bottom-right, deep longitudinal cleft down the middle).
+// Organic brain shape using reference proportions inside the 560x520 circular canvas container
 const hemispheres = [
-  // Left hemisphere
-  { cx: 200, cy: 215, rx: 128, ry: 136 },
-  // Right hemisphere
-  { cx: 360, cy: 215, rx: 128, ry: 136 },
+  { cx: 215, cy: 235, rx: 135, ry: 142 },
+  { cx: 375, cy: 235, rx: 135, ry: 142 },
 ];
 
 for (const [idx, h] of hemispheres.entries()) {
-  // 1. Dense outer perimeter contour (smooth dense layer of triangles outlining the brain)
-  for (let i = 0; i < 380; i++) {
-    const theta = (i / 380) * Math.PI * 2;
-    // Smooth natural gyri wave modulation
-    const gyri = 1 + 0.05 * Math.sin(theta * 8) + 0.025 * Math.cos(theta * 14);
+  // Outer perimeter contour
+  for (let i = 0; i < 420; i++) {
+    const theta = (i / 420) * Math.PI * 2;
+    const gyri = 1 + 0.055 * Math.sin(theta * 8) + 0.03 * Math.cos(theta * 13);
     const scale = 0.96 + rand() * 0.06;
 
     let rx = h.rx * gyri * scale;
@@ -96,68 +85,68 @@ for (const [idx, h] of hemispheres.entries()) {
     const x = h.cx + Math.cos(theta) * rx;
     const y = h.cy + Math.sin(theta) * ry;
 
-    // Strict boundary for center fissure
-    if (idx === 0 && x > 275) continue;
-    if (idx === 1 && x < 285) continue;
+    if (idx === 0 && x > 292) continue;
+    if (idx === 1 && x < 298) continue;
 
     addTri(x, y, 3.2 + rand() * 3.2);
   }
 
-  // 2. Volumetric internal packing with dense overlapping triangle mesh (smooth gradient fill like reference)
-  for (let i = 0; i < 900; i++) {
+  // Internal volume
+  for (let i = 0; i < 1100; i++) {
     const theta = rand() * Math.PI * 2;
-    const r = Math.pow(rand(), 0.7); // smooth radial distribution
-    const x = h.cx + Math.cos(theta) * h.rx * r * 0.95;
-    const y = h.cy + Math.sin(theta) * h.ry * r * 0.95;
+    const r = Math.pow(rand(), 0.65);
+    const x = h.cx + Math.cos(theta) * h.rx * r * 0.96;
+    const y = h.cy + Math.sin(theta) * h.ry * r * 0.96;
 
-    if (idx === 0 && x > 274) continue;
-    if (idx === 1 && x < 286) continue;
+    if (idx === 0 && x > 290) continue;
+    if (idx === 1 && x < 300) continue;
 
-    // Sulci folding filter for organic curves
     const fold = Math.sin((x - h.cx) / 10 + Math.cos((y - h.cy) / 13) * 2);
-    if (Math.abs(fold) > 0.72) continue;
+    if (Math.abs(fold) > 0.7) continue;
 
     addTri(x, y, 2.5 + rand() * 3.5);
   }
 
-  // 3. Flowing gyri sulcus ribbons for smooth organic internal texture
-  for (let k = 0; k < 11; k++) {
-    for (let x = h.cx - 95; x <= h.cx + 95; x += 4.5) {
-      if (idx === 0 && x > 273) continue;
-      if (idx === 1 && x < 287) continue;
+  // Gyri ribbons
+  for (let k = 0; k < 12; k++) {
+    for (let x = h.cx - 105; x <= h.cx + 105; x += 4) {
+      if (idx === 0 && x > 291) continue;
+      if (idx === 1 && x < 299) continue;
 
-      const y = h.cy - 105 + k * 23 + 10 * Math.sin((x - h.cx) / 15 + k * 0.8);
+      const y = h.cy - 115 + k * 22 + 11 * Math.sin((x - h.cx) / 15 + k * 0.8);
       addTri(x + (rand() - 0.5) * 3, y + (rand() - 0.5) * 3, 2.4 + rand() * 3.0);
     }
   }
 }
 
-// Cerebellum cluster at the bottom center/right
+// Cerebellum
 for (let ring = 1; ring <= 5; ring++) {
   const sc = ring / 5;
-  for (let i = 0; i < 90; i++) {
-    const theta = (i / 90) * Math.PI * 2;
-    const x = 315 + Math.cos(theta) * 70 * sc * (1 + 0.08 * Math.sin(theta * 10));
-    const y = 360 + Math.sin(theta) * 35 * sc * (1 + 0.08 * Math.cos(theta * 6));
+  for (let i = 0; i < 95; i++) {
+    const theta = (i / 95) * Math.PI * 2;
+    const x = 330 + Math.cos(theta) * 75 * sc * (1 + 0.08 * Math.sin(theta * 10));
+    const y = 385 + Math.sin(theta) * 38 * sc * (1 + 0.08 * Math.cos(theta * 6));
     addTri(x, y, 2.4 + rand() * 3.0);
   }
 }
 
-// Brain stem tapering downward smoothly
-for (let i = 0; i < 60; i++) {
-  const x = 272 + rand() * 36;
-  const y = 390 + rand() * 65;
+// Brain stem
+for (let i = 0; i < 65; i++) {
+  const x = 285 + rand() * 38;
+  const y = 415 + rand() * 55;
   addTri(x, y, 2.2 + rand() * 3.0);
 }
 
-// Background floating ambient triangles (matching reference starfield / particle field)
-for (let i = 0; i < 200; i++) {
-  const x = 15 + rand() * 530;
-  const y = 15 + rand() * 490;
+// Background floating triangles across circular container
+for (let i = 0; i < 180; i++) {
+  const x = 30 + rand() * 500;
+  const y = 30 + rand() * 460;
+  const dCenter = Math.hypot(x - 280, y - 260);
+  if (dCenter > 240) continue;
 
-  const dLeft = Math.hypot(x - 200, y - 215);
-  const dRight = Math.hypot(x - 360, y - 215);
-  if (dLeft < 125 || dRight < 125) continue;
+  const dLeft = Math.hypot(x - 215, y - 235);
+  const dRight = Math.hypot(x - 375, y - 235);
+  if (dLeft < 135 || dRight < 135) continue;
 
   addTri(x, y, 1.6 + rand() * 2.8, true);
 }
@@ -172,50 +161,34 @@ for (let i = 0; i < 200; i++) {
   focusable="false"
 >
   <defs>
-    <pattern id={dotId} width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"></circle>
-    </pattern>
-    <radialGradient id={glowId} cx="45%" cy="35%" r="75%">
-      <stop offset="0%" stop-color="#9d6fff" stop-opacity="0.38"></stop>
-      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.15"></stop>
+    <radialGradient id={glowId} cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#9d6fff" stop-opacity="0.4"></stop>
+      <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.18"></stop>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
     </radialGradient>
-    <filter id={shadowId} x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
-    </filter>
-    <clipPath id={`card-${gradId}`}>
-      <rect x="226" y="206" width="108" height="108" rx="28"></rect>
+    <clipPath id="circle-clip">
+      <circle cx="280" cy="260" r="248"></circle>
     </clipPath>
   </defs>
 
-  <rect x="28" y="24" width="504" height="472" rx="40" fill="#050508" stroke="#2a2a38"></rect>
-  <rect x="28" y="24" width="504" height="472" rx="40" fill={`url(#${dotId})`}></rect>
-  <circle cx="270" cy="210" r="270" fill={`url(#${glowId})`}></circle>
+  <!-- Circular container with transparent/dark glowing background, no black square -->
+  <circle cx="280" cy="260" r="248" fill="#050508" stroke="#2a2a38" stroke-width="2"></circle>
+  <circle cx="280" cy="260" r="248" fill={`url(#${glowId})`}></circle>
 
-  {particles.map((p, index) => (
-    <polygon
-      class:list={['brain-triangle', { 'brain-triangle--ambient': p.ambient }]}
-      points={p.points}
-      fill={p.filled ? p.color : 'none'}
-      stroke={p.filled ? 'none' : p.color}
-      stroke-width={p.strokeWidth}
-      opacity={p.opacity}
-      style={`--pd:${p.delay};--pt:${p.duration};--tx:${((index % 7) - 3) * 1.5}px;--ty:${(((index * 3) % 7) - 3) * 1.5}px`}
-      data-i={index}
-    ></polygon>
-  ))}
-
-  <g class="center-card" filter={`url(#${shadowId})`}>
-    <rect x="226" y="206" width="108" height="108" rx="28" fill="#ffffff"></rect>
-    <image
-      href={`${import.meta.env.BASE_URL}logo.png`}
-      x="226"
-      y="206"
-      width="108"
-      height="108"
-      preserveAspectRatio="xMidYMid slice"
-      clip-path={`url(#card-${gradId})`}
-    ></image>
+  <!-- Clipped brain artwork inside the circle -->
+  <g clip-path="url(#circle-clip)">
+    {particles.map((p, index) => (
+      <polygon
+        class:list={['brain-triangle', { 'brain-triangle--ambient': p.ambient }]}
+        points={p.points}
+        fill={p.filled ? p.color : 'none'}
+        stroke={p.filled ? 'none' : p.color}
+        stroke-width={p.strokeWidth}
+        opacity={p.opacity}
+        style={`--pd:${p.delay};--pt:${p.duration};--tx:${((index % 7) - 3) * 1.5}px;--ty:${(((index * 3) % 7) - 3) * 1.5}px`}
+        data-i={index}
+      ></polygon>
+    ))}
   </g>
 </svg>
 
@@ -234,11 +207,6 @@ for (let i = 0; i < 200; i++) {
 
   .brain-triangle--ambient {
     animation-name: triangle-drift;
-  }
-
-  .center-card {
-    transform-origin: 280px 260px;
-    animation: hero-float 8s ease-in-out infinite;
   }
 
   @keyframes triangle-shimmer {
@@ -271,16 +239,6 @@ for (let i = 0; i < 200; i++) {
     100% {
       transform: translate(0, 0);
       opacity: 0.2;
-    }
-  }
-
-  @keyframes hero-float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-9px);
     }
   }
 </style>
