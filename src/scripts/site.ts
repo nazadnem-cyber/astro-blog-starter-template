@@ -434,7 +434,7 @@ function initForms(signal: AbortSignal): void {
       event.preventDefault();
       void submitForm(form);
     },
-    { signal },
+    { signal, capture: true },
   );
 
   document.addEventListener(
