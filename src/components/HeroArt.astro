@@ -332,6 +332,26 @@ const rings = [
     100% { transform: perspective(700px) translateY(18px) scale(0.88) rotateX(360deg); opacity: 0; }
   }
 
+  /* On small screens the visual follows the copy instead of being pulled up
+     over the CTA buttons. */
+  @media (max-width: 1024px) {
+    .brain-stage {
+      margin: 16px auto 0;
+      max-width: min(360px, 84vw);
+    }
+
+    .brain-stage::before {
+      top: -4%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .brain-stage {
+      margin: 8px auto 0;
+      max-width: min(300px, 78vw);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .brain-float,
     .brain-rotor,
