@@ -15,13 +15,11 @@ function makeRandom(seed: number): () => number {
 }
 const rand = makeRandom(2026);
 
-// Randomised 360° rotation: different speed, direction and starting angle
-// on each build, so the brain never spins in a predictable way.
+// Clockwise 180° swing, then back — never a full turn. The speed varies
+// between builds, but the direction and amplitude stay fixed.
 const spin = {
-  duration: `${(22 + rand() * 20).toFixed(1)}s`,
-  delay: `${(-rand() * 18).toFixed(1)}s`,
-  direction: rand() > 0.5 ? 'normal' : 'reverse',
-  start: `${Math.floor(rand() * 360)}deg`,
+  duration: `${(16 + rand() * 8).toFixed(1)}s`,
+  delay: `${(-rand() * 12).toFixed(1)}s`,
 };
 
 const center = { x: 540, y: 612 };
@@ -75,15 +73,15 @@ const rings = [
 ---
 
 <div class="brain-stage">
-  <img class="brain-bg" src={`${base}brain-bg.jpg`} alt="" aria-hidden="true" />
+  <img class="brain-bg" src={`${base}brain-bg.png`} alt="" aria-hidden="true" />
 
-  <div class="brain-float">
+  <div class="brain-float" style={`--spin-dur:${spin.duration};--spin-delay:${spin.delay}`}>
+    <div class="brain-shadow"></div>
     <img
       class="brain-rotor"
       src={`${base}brain-fg.png`}
       alt=""
       aria-hidden="true"
-      style={`--spin-dur:${spin.duration};--spin-delay:${spin.delay};--spin-dir:${spin.direction};--spin-start:${spin.start}`}
     />
   </div>
 
@@ -164,6 +162,21 @@ const rings = [
     max-width: 620px;
     margin-inline: auto;
     aspect-ratio: 1082 / 722;
+    isolation: isolate;
+  }
+
+  /* Soft light circle, slightly deeper than the page — no black plate. */
+  .brain-stage::before {
+    content: '';
+    position: absolute;
+    inset: 5% 3%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 40%, #eef1fc 0%, #e3e9fa 55%, #d7def6 100%);
+    box-shadow:
+      inset 0 0 80px rgba(79, 70, 229, 0.08),
+      0 24px 70px -34px rgba(46, 91, 255, 0.28);
+    z-index: -1;
   }
 
   .brain-bg,
@@ -175,33 +188,50 @@ const rings = [
   }
 
   .brain-bg {
-    object-fit: cover;
+    object-fit: contain;
+    mix-blend-mode: multiply;
   }
 
   .brain-overlay {
     overflow: visible;
     pointer-events: none;
+    mix-blend-mode: multiply;
   }
 
-  /* Crop (250,120,760,560) of the 1082×722 source image. */
+  /* Crop (258,128,752,548) of the 1082×722 source image. */
   .brain-float {
     position: absolute;
-    left: 23.1%;
-    top: 16.6%;
-    width: 47.1%;
-    height: 60.9%;
-    animation: brain-float 8s ease-in-out infinite;
+    left: 23.8%;
+    top: 17.7%;
+    width: 45.7%;
+    height: 58.2%;
+    animation: brain-float var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite;
   }
 
   .brain-rotor {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+    mix-blend-mode: multiply;
     transform-box: fill-box;
     transform-origin: center;
-    animation: brain-spin var(--spin-dur, 30s) linear var(--spin-delay, 0s) var(--spin-dir, normal) infinite;
+    animation: brain-swing var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite alternate;
     will-change: transform;
+  }
+
+  .brain-shadow {
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: 2%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(3, 7, 24, 0.65) 0%, rgba(3, 7, 24, 0) 72%);
+    filter: blur(6px);
+    animation: shadow-swing var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite alternate;
+    will-change: transform, opacity;
   }
 
   .beam {
@@ -229,9 +259,14 @@ const rings = [
   .orbit--2 .ring { color: #22d3ee; }
   .orbit--3 .ring { color: #f472b6; }
 
-  @keyframes brain-spin {
-    from { transform: rotate(var(--spin-start, 0deg)); }
-    to { transform: rotate(calc(var(--spin-start, 0deg) + 360deg)); }
+  @keyframes brain-swing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(180deg); }
+  }
+
+  @keyframes shadow-swing {
+    from { transform: translateX(-5%) scaleX(0.92); opacity: 0.55; }
+    to { transform: translateX(5%) scaleX(1.08); opacity: 0.9; }
   }
 
   @keyframes brain-float {
@@ -258,6 +293,7 @@ const rings = [
   @media (prefers-reduced-motion: reduce) {
     .brain-float,
     .brain-rotor,
+    .brain-shadow,
     .beam,
     .orbit {
       animation: none;
