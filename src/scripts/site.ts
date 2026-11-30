@@ -38,6 +38,7 @@ function init(): void {
   initMessengerWidget(signal);
   initScrollTop(signal);
   initHummingbird(signal);
+  initSnow(signal);
   initReveal();
   initAccordions(signal);
   initForms(signal);
@@ -383,6 +384,125 @@ function initHummingbird(signal: AbortSignal): void {
     },
     { once: true },
   );
+}
+
+/* ------------------------------- Snowfall ------------------------------- */
+
+interface Snowflake {
+  x: number;
+  y: number;
+  radius: number;
+  speed: number;
+  drift: number;
+  sway: number;
+  phase: number;
+  phaseSpeed: number;
+  alpha: number;
+}
+
+function initSnow(signal: AbortSignal): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-snow]');
+  if (!canvas || prefersReducedMotion()) return;
+
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let width = 0;
+  let height = 0;
+  let flakes: Snowflake[] = [];
+  let frame = 0;
+  let last = performance.now();
+
+  const makeFlake = (anywhere: boolean): Snowflake => {
+    const depth = Math.random();
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -6 - Math.random() * 24,
+      radius: 0.55 + depth * 1.75,
+      speed: 12 + depth * 34,
+      drift: (Math.random() - 0.5) * 6,
+      sway: 7 + Math.random() * 15,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.25 + Math.random() * 0.5,
+      alpha: 0.16 + depth * 0.26,
+    };
+  };
+
+  const build = (): void => {
+    const count = Math.round(Math.min(72, Math.max(18, (width * height) / 22000)));
+    flakes = Array.from({ length: count }, () => makeFlake(true));
+  };
+
+  const resize = (): void => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  };
+
+  const render = (now: number): void => {
+    const delta = Math.min(64, now - last) / 1000;
+    last = now;
+    context.clearRect(0, 0, width, height);
+
+    for (const flake of flakes) {
+      flake.y += flake.speed * delta;
+      flake.phase += flake.phaseSpeed * delta;
+      flake.x += (Math.sin(flake.phase) * flake.sway + flake.drift) * delta;
+
+      if (flake.y - flake.radius > height) {
+        Object.assign(flake, makeFlake(false));
+      }
+
+      if (flake.x < -20) flake.x = width + 12;
+      if (flake.x > width + 20) flake.x = -12;
+
+      context.beginPath();
+      context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(128, 153, 194, ${flake.alpha.toFixed(3)})`;
+      context.fill();
+
+      if (flake.radius > 1.5) {
+        context.beginPath();
+        context.arc(flake.x, flake.y - flake.radius * 0.2, flake.radius * 0.42, 0, Math.PI * 2);
+        context.fillStyle = `rgba(255, 255, 255, ${(flake.alpha * 0.75).toFixed(3)})`;
+        context.fill();
+      }
+    }
+
+    frame = window.requestAnimationFrame(render);
+  };
+
+  const start = (): void => {
+    if (frame) return;
+    last = performance.now();
+    frame = window.requestAnimationFrame(render);
+  };
+
+  const stop = (): void => {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true, signal });
+
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) stop();
+      else start();
+    },
+    { signal },
+  );
+
+  signal.addEventListener('abort', stop, { once: true });
+  start();
 }
 
 function initReveal(): void {

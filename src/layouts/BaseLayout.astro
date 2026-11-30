@@ -19,6 +19,7 @@ import Hummingbird from '../components/Hummingbird.astro';
 import MessengerWidget from '../components/MessengerWidget.astro';
 import MobileBar from '../components/MobileBar.astro';
 import ScrollTop from '../components/ScrollTop.astro';
+import Snow from '../components/Snow.astro';
 
 interface Props {
   title: string;
@@ -59,6 +60,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <MobileBar />
     <ScrollTop />
     <Hummingbird />
+    <Snow />
 
     {
       schemas.map((schema) => (
