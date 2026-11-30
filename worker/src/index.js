@@ -39,6 +39,16 @@ function clean(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
+async function fetchWithTimeout(url, init = {}, ms = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function isValidContact(value) {
   const raw = value.trim();
   if (!raw || raw.length > 120) return false;
@@ -86,15 +96,19 @@ async function sendTelegram(env, lead) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: env.TELEGRAM_CHAT_ID,
-          text: lines.join('\n').slice(0, 4000),
-          disable_web_page_preview: true,
-        }),
-      });
+      const response = await fetchWithTimeout(
+        `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: env.TELEGRAM_CHAT_ID,
+            text: lines.join('\n').slice(0, 4000),
+            disable_web_page_preview: true,
+          }),
+        },
+        8000,
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -117,10 +131,9 @@ async function getZohoAccessToken(env) {
     grant_type: 'refresh_token',
   });
 
-  const response = await fetch(`https://${accountsDomain}/oauth/v2/token?${params.toString()}`, {
+  const response = await fetchWithTimeout(`https://${accountsDomain}/oauth/v2/token?${params.toString()}`, {
     method: 'POST',
   });
-
   if (!response.ok) return null;
   const data = await response.json();
   return typeof data.access_token === 'string' ? data.access_token : null;
@@ -157,7 +170,7 @@ async function sendEmail(env, lead) {
       `Время: ${new Date(lead.ts).toISOString()}`,
     ].join('\n');
 
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `https://${mailDomain}/api/accounts/${encodeURIComponent(env.ZOHO_ACCOUNT_ID)}/messages`,
       {
         method: 'POST',
@@ -184,7 +197,7 @@ async function sendEmail(env, lead) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const allowed = parseAllowed(env.ALLOWED_ORIGINS);
     const origin = request.headers.get('Origin');
     const cors = corsHeaders(origin, allowed);
@@ -264,17 +277,23 @@ export default {
 
     const lead = { name, contact, service, message, page, ts };
 
-    const [telegramResult, emailResult] = await Promise.allSettled([
-      sendTelegram(env, lead),
-      sendEmail(env, lead),
-    ]);
+    // Telegram is the channel the visitor gets no feedback from the page about,
+    // so it decides the answer. The email copy is started in parallel and kept
+    // alive after the response — waiting for Zoho used to delay the answer past
+    // the browser timeout and made a delivered lead look like a failure.
+    const email = sendEmail(env, lead).catch(() => false);
+    const telegramOk = await sendTelegram(env, lead).catch(() => false);
 
-    const telegramOk = telegramResult.status === 'fulfilled' && telegramResult.value === true;
-    const emailOk = emailResult.status === 'fulfilled' && emailResult.value === true;
-
-    if (!telegramOk && !emailOk) {
-      return json({ ok: false }, 502, cors);
+    if (telegramOk) {
+      if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(email);
+      return json({ ok: true }, 200, cors);
     }
+
+    const emailOk = await Promise.race([
+      email,
+      new Promise((resolve) => setTimeout(() => resolve(false), 6000)),
+    ]);
+    if (!emailOk) return json({ ok: false }, 502, cors);
 
     return json({ ok: true }, 200, cors);
   },

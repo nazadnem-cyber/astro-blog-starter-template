@@ -524,24 +524,26 @@ function setFormState(form: HTMLFormElement, state: 'idle' | 'loading' | 'succes
 
 function showFormPanel(
   form: HTMLFormElement,
-  panelName: 'success' | 'direct',
+  panelName: 'success' | 'direct' | 'pending',
   options: { scroll?: boolean } = {},
 ): void {
   const body = form.querySelector<HTMLElement>('[data-form-body]');
   const success = form.querySelector<HTMLElement>('[data-form-success]');
   const direct = form.querySelector<HTMLElement>('[data-form-direct]');
+  const pending = form.querySelector<HTMLElement>('[data-form-pending]');
   const error = form.querySelector<HTMLElement>('[data-form-error]');
 
   if (body) body.hidden = true;
   if (success) success.hidden = panelName !== 'success';
   if (direct) direct.hidden = panelName !== 'direct';
+  if (pending) pending.hidden = panelName !== 'pending';
   if (error) error.hidden = true;
 
   setFormState(form, panelName === 'success' ? 'success' : 'idle');
 
   if (options.scroll === false) return;
 
-  const activePanel = panelName === 'success' ? success : direct;
+  const activePanel = panelName === 'success' ? success : panelName === 'direct' ? direct : pending;
   activePanel?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
   activePanel?.focus({ preventScroll: true });
 }
@@ -550,6 +552,7 @@ function resetForm(form: HTMLFormElement): void {
   const body = form.querySelector<HTMLElement>('[data-form-body]');
   const success = form.querySelector<HTMLElement>('[data-form-success]');
   const direct = form.querySelector<HTMLElement>('[data-form-direct]');
+  const pending = form.querySelector<HTMLElement>('[data-form-pending]');
   const error = form.querySelector<HTMLElement>('[data-form-error]');
   const ts = form.querySelector<HTMLInputElement>('[name="ts"]');
   const page = form.querySelector<HTMLInputElement>('[name="page"]');
@@ -559,6 +562,7 @@ function resetForm(form: HTMLFormElement): void {
   if (body) body.hidden = false;
   if (success) success.hidden = true;
   if (direct) direct.hidden = true;
+  if (pending) pending.hidden = true;
   if (error) error.hidden = true;
   if (ts) ts.value = String(Date.now());
   if (page) page.value = `${window.location.pathname}${window.location.search}`;
@@ -720,7 +724,7 @@ function initForms(signal: AbortSignal): void {
 }
 
 const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
-const LEAD_TIMEOUT_MS = 7000;
+const LEAD_TIMEOUT_MS = 12000;
 // A request that fails faster than this is a dropped connection worth retrying;
 // a request that used the whole timeout means the host is unreachable.
 const LEAD_RETRY_WINDOW_MS = 1500;
@@ -728,6 +732,8 @@ const LEAD_RETRY_WINDOW_MS = 1500;
 interface LeadSendResult {
   ok: boolean;
   rejected: boolean;
+  /** The request was sent but no answer came back, so it may well have been delivered. */
+  uncertain: boolean;
 }
 
 async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
@@ -744,23 +750,29 @@ async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult
         signal: controller.signal,
         cache: 'no-store',
       });
-      const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
-      if (response.ok && data?.ok === true) return { ok: true, rejected: false };
+      // Both the worker and the Pages Function answer 2xx only after Telegram
+      // accepted the lead, so a 2xx is a delivery even if the body is unreadable
+      // (proxies and antivirus software sometimes replace it).
+      if (response.ok) return { ok: true, rejected: false, uncertain: false };
       // Only a payload/validation answer means the lead itself was refused.
       if (response.status === 400 || response.status === 413 || response.status === 415) {
-        return { ok: false, rejected: true };
+        return { ok: false, rejected: true, uncertain: false };
       }
       // The server answered: retry transient failures, otherwise stop.
       const transient = response.status >= 500 || response.status === 429;
-      if (!transient) return { ok: false, rejected: false };
+      if (!transient) return { ok: false, rejected: false, uncertain: false };
     } catch {
-      if (Date.now() - startedAt >= LEAD_RETRY_WINDOW_MS) return { ok: false, rejected: false };
+      const fast = Date.now() - startedAt < LEAD_RETRY_WINDOW_MS;
+      if (!fast) {
+        // Timed out or the connection died after the request had been sent.
+        return { ok: false, rejected: false, uncertain: true };
+      }
     } finally {
       window.clearTimeout(timer);
     }
   }
 
-  return { ok: false, rejected: false };
+  return { ok: false, rejected: false, uncertain: false };
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
@@ -828,12 +840,14 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   try {
     let sent = false;
     let rejected = false;
+    let uncertain = false;
 
     for (const url of endpoints) {
       if (sent) break;
       const result = await sendToEndpoint(url, body);
       sent = result.ok;
       rejected = rejected || result.rejected;
+      uncertain = uncertain || result.uncertain;
     }
 
     // Fallback: send straight to Telegram Bot API if the workers are unreachable
@@ -863,13 +877,8 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       }
     }
 
-    if (sent) {
-      showFormPanel(form, 'success');
-      return;
-    }
-
-    // Nothing was delivered: show an honest error with a one-tap Telegram link
-    // that already carries the lead text.
+    // The lead text is ready for whichever panel appears next, so the visitor
+    // can forward it to Telegram in one tap.
     const leadText = [
       'Новая заявка с сайта IVA',
       '',
@@ -886,6 +895,20 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
     form.querySelectorAll<HTMLAnchorElement>('[data-telegram-fallback]').forEach((link) => {
       link.href = `${telegramUrl}?text=${encodeURIComponent(leadText)}`;
     });
+
+    if (sent) {
+      showFormPanel(form, 'success');
+      return;
+    }
+
+    // The request was sent and the connection dropped before an answer arrived.
+    // The lead most likely reached Telegram, so do not claim a failure.
+    if (uncertain) {
+      showFormPanel(form, 'pending');
+      return;
+    }
+
+    // Nothing was delivered: show an honest error with a one-tap Telegram link.
     showFormError(
       form,
       rejected

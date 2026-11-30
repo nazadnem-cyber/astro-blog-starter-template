@@ -179,6 +179,24 @@ const groups = directions.map((direction) => ({
     <button class="panel-reset" type="button" data-form-reset>Отправить ещё одну заявку</button>
   </div>
 
+  <div class="form-panel form-pending" data-form-pending hidden tabindex="-1">
+    <span class="panel-icon panel-icon--wait"><Icon name="clock" size={24} /></span>
+    <h3>Связь прервалась</h3>
+    <p>
+      Заявка, скорее всего, уже отправлена — подтверждение от сервера не дошло. Ответим в течение {site.responseTime}.
+      Если ответа нет, продублируйте её в Telegram: текст заявки уже готов.
+    </p>
+    <div class="form-panel-actions">
+      <a class="btn btn--tg btn--sm" data-telegram-fallback href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="telegram" size={17} /> Telegram
+      </a>
+      <a class="btn btn--wa btn--sm" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={17} /> WhatsApp
+      </a>
+    </div>
+    <button class="panel-reset" type="button" data-form-reset>Отправить ещё одну заявку</button>
+  </div>
+
   <div class="form-panel form-direct" data-form-direct hidden tabindex="-1">
     <span class="panel-icon panel-icon--send"><Icon name="send" size={24} /></span>
     <h3>Напишите нам напрямую</h3>
@@ -486,6 +504,11 @@ const groups = directions.map((direction) => ({
   .panel-icon--send {
     background: var(--it-soft);
     color: var(--it);
+  }
+
+  .panel-icon--wait {
+    background: rgba(226, 149, 20, 0.14);
+    color: #a9660b;
   }
 
   .form-panel h3 {
