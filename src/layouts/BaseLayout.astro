@@ -47,6 +47,14 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       noindex={noindex}
     />
     <ClientRouter />
+    <script is:inline>
+      // A fresh load with a hash jumps to the target before fonts settle, which
+      // makes the native smooth scroll land off. Jump instantly here and let the
+      // module script place the target precisely.
+      if (window.location.hash.length > 1) {
+        document.documentElement.style.setProperty('scroll-behavior', 'auto');
+      }
+    </script>
     <slot name="head" />
   </head>
   <body>
