@@ -41,6 +41,7 @@ function init(): void {
   initReveal();
   initAccordions(signal);
   initForms(signal);
+  handleLeadRedirect();
 }
 
 function initHeader(signal: AbortSignal): void {
@@ -725,44 +726,71 @@ function initForms(signal: AbortSignal): void {
 
 const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
 
-interface LeadSendResult {
-  ok: boolean;
-  rejected: boolean;
-  uncertain: boolean;
+function buildLeadText(payload: Record<string, unknown>): string {
+  return [
+    'Новая заявка с сайта IVA',
+    '',
+    `Имя: ${String(payload.name ?? '')}`,
+    `Контакт: ${String(payload.contact ?? '')}`,
+    `Услуга: ${String(payload.service || 'не выбрана')}`,
+    `Сообщение: ${String(payload.message || '—')}`,
+    `Страница: ${String(payload.page || '—')}`,
+  ]
+    .join('\n')
+    .slice(0, 1000);
 }
 
-// Keep this deliberately simple: a single plain POST. Timeouts, aborts and
-// retries were causing delivered leads to look like failures.
-async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
+function applyLeadText(form: HTMLFormElement, text: string): void {
+  form.dataset.pendingLead = text;
+  const telegramUrl = form.dataset.telegramUrl?.trim() || 'https://t.me/bodromore';
+  form.querySelectorAll<HTMLAnchorElement>('[data-telegram-fallback]').forEach((link) => {
+    link.href = `${telegramUrl}?text=${encodeURIComponent(text)}`;
+  });
+}
+
+function restoreLeadText(form: HTMLFormElement): void {
+  let text = '';
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body,
-    });
-    if (response.ok) return { ok: true, rejected: false, uncertain: false };
-    if (response.status === 400 || response.status === 413 || response.status === 415) {
-      return { ok: false, rejected: true, uncertain: false };
-    }
-    return { ok: false, rejected: false, uncertain: false };
+    text = window.sessionStorage.getItem('iva-lead-text') ?? '';
   } catch {
-    return { ok: false, rejected: false, uncertain: true };
+    text = '';
+  }
+  if (text) applyLeadText(form, text);
+}
+
+function handleLeadRedirect(): void {
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get('lead');
+  if (result !== 'ok' && result !== 'fail') return;
+
+  params.delete('lead');
+  const query = params.toString();
+  window.history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+  );
+
+  const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
+  if (!form) return;
+  restoreLeadText(form);
+  if (result === 'ok') {
+    showFormPanel(form, 'success');
+  } else {
+    showFormError(form, 'Не удалось отправить заявку. Нажмите «Telegram» в панели ниже — текст заявки уже готов.');
   }
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
   if (form.dataset.state === 'loading') return;
 
-  const endpoint = form.dataset.endpoint?.trim() ?? '';
-  if (!endpoint) {
+  if (!form.dataset.endpoint?.trim()) {
     showFormPanel(form, 'direct');
     return;
   }
 
-  // The honeypot is silently cleared — never show a fake success without a real send.
   const honeypot = form.querySelector<HTMLInputElement>('[name="company"]');
   if (honeypot) honeypot.value = '';
-
   if (!validateForm(form)) return;
 
   const name = form.querySelector<HTMLInputElement>('[name="name"]');
@@ -773,8 +801,6 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   const page = form.querySelector<HTMLInputElement>('[name="page"]');
   const token = form.querySelector<HTMLInputElement>('[name="turnstileToken"]');
 
-  // Always refresh the timestamp right before sending — the page may have been
-  // open for hours and the worker rejects stale submissions.
   if (ts) ts.value = String(Date.now());
   if (page) page.value = `${window.location.pathname}${window.location.search}`;
 
@@ -784,7 +810,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   }
 
   const selected = service?.selectedOptions[0];
-  const payload = {
+  const payload: Record<string, unknown> = {
     name: name?.value.trim() ?? '',
     contact: contact?.value.trim() ?? '',
     service: selected?.value ? (selected.dataset.label ?? selected.textContent?.trim() ?? '') : '',
@@ -796,83 +822,22 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
     turnstileToken: token?.value ?? '',
   };
 
-  setFormState(form, 'loading');
-  const errorPanel = form.querySelector<HTMLElement>('[data-form-error]');
-  if (errorPanel) errorPanel.hidden = true;
-
-  const body = JSON.stringify(payload);
-  const configured = [form.dataset.endpoint?.trim(), form.dataset.endpointFallback?.trim()].filter(
-    (url): url is string => Boolean(url),
-  );
-  // A same-origin endpoint either answers at once (Cloudflare Pages Function) or
-  // 404s at once (static hosting), so it goes first. The worker is the reliable
-  // remote fallback; absolute values baked in at build time go last so a stale
-  // address such as the unreachable iva-21y.pages.dev cannot win.
-  const sameOrigin = configured.filter((url) => url.startsWith('/'));
-  const absolute = configured.filter((url) => !url.startsWith('/'));
-  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, ...absolute]));
-
+  const leadText = buildLeadText(payload);
+  applyLeadText(form, leadText);
   try {
-    let sent = false;
-    let rejected = false;
-    let uncertain = false;
-
-    for (const url of endpoints) {
-      if (sent) break;
-      const result = await sendToEndpoint(url, body);
-      sent = result.ok;
-      rejected = rejected || result.rejected;
-      uncertain = uncertain || result.uncertain;
-    }
-
-    // The lead text is ready for whichever panel appears next, so the visitor
-    // can forward it to Telegram in one tap.
-    const leadText = [
-      'Новая заявка с сайта IVA',
-      '',
-      `Имя: ${payload.name}`,
-      `Контакт: ${payload.contact}`,
-      `Услуга: ${payload.service || 'не выбрана'}`,
-      `Сообщение: ${payload.message || '—'}`,
-      `Страница: ${payload.page || '—'}`,
-    ]
-      .join('\n')
-      .slice(0, 1000);
-    form.dataset.pendingLead = leadText;
-    const telegramUrl = form.dataset.telegramUrl?.trim() || 'https://t.me/bodromore';
-    form.querySelectorAll<HTMLAnchorElement>('[data-telegram-fallback]').forEach((link) => {
-      link.href = `${telegramUrl}?text=${encodeURIComponent(leadText)}`;
-    });
-
-    if (sent) {
-      showFormPanel(form, 'success');
-      return;
-    }
-
-    // Nothing was confirmed: do not claim success. Show the honest fallback —
-    // the Telegram button below carries the ready-made lead text.
-    if (uncertain) {
-      showFormError(
-        form,
-        'Не удалось подтвердить отправку. Нажмите «Telegram» в панели ниже — текст заявки уже готов.',
-      );
-      return;
-    }
-
-    // Nothing was delivered: show an honest error with a one-tap Telegram link.
-    showFormError(
-      form,
-      rejected
-        ? 'Сервер не принял заявку. Проверьте поля или нажмите «Telegram» — текст заявки уже готов.'
-        : 'Автоотправка недоступна. Нажмите «Telegram» в панели ниже — там уже готов текст заявки.',
-    );
+    window.sessionStorage.setItem('iva-lead-text', leadText);
   } catch {
-    showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
-  } finally {
-    if (form.dataset.state !== 'success') {
-      setFormState(form, 'error');
-    }
+    // Storage may be unavailable; the redirect still works without it.
   }
+
+  setFormState(form, 'loading');
+
+  // A top-level GET navigation is the only channel that keeps working on
+  // networks which block cross-origin fetch and POST. The Worker validates the
+  // lead and redirects back to this page with ?lead=ok or ?lead=fail.
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(payload)) params.set(key, String(value));
+  window.location.assign(`${WORKER_ENDPOINT}/send?${params.toString()}`);
 }
 
 /* ------------------------------- Bootstrap ------------------------------ */

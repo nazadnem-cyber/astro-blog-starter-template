@@ -196,14 +196,55 @@ async function sendEmail(env, lead) {
   }
 }
 
+function formResponse(ok) {
+  // Loaded inside a hidden iframe. postMessage is allowed across origins, so
+  // the parent page can receive the result without any CORS headers at all.
+  const html = `<!doctype html><html><body><script>parent.postMessage({source:'iva-lead',ok:${ok ? 'true' : 'false'}},'*');</script></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+const SITE_BACK = 'https://nazadnem-cyber.github.io/astro-blog-starter-template/';
+
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // Top-level GET navigation works on networks that block cross-origin POST
+    // and fetch. The visitor is redirected back to the site with the result.
+    if (request.method === 'GET' && url.pathname === '/send') {
+      const params = url.searchParams;
+      const lead = {
+        name: clean(params.get('name'), 80),
+        contact: clean(params.get('contact'), 120),
+        service: clean(params.get('service'), 120),
+        message: clean(params.get('message'), 2000),
+        page: clean(params.get('page'), 300),
+        ts: Number(params.get('ts')),
+      };
+      const ok =
+        lead.name.length >= 2 &&
+        isValidContact(lead.contact) &&
+        Number.isFinite(lead.ts) &&
+        Date.now() - lead.ts <= MAX_FORM_AGE_MS &&
+        clean(params.get('company'), 200) === '' &&
+        params.get('consent') === 'true' &&
+        (await sendTelegram(env, lead).catch(() => false));
+      const location = `${SITE_BACK}?lead=${ok ? 'ok' : 'fail'}#lead`;
+      return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } });
+    }
+
     const allowed = parseAllowed(env.ALLOWED_ORIGINS);
     const origin = request.headers.get('Origin');
     const cors = corsHeaders(origin, allowed);
+    const contentType = request.headers.get('Content-Type') || '';
+    const isForm = contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data');
+    const respond = (data, status) => (isForm ? formResponse(status === 200 && data.ok === true) : json(data, status, cors));
 
     if (origin && (allowed.length === 0 || !allowed.includes(origin))) {
-      return json({ ok: false }, 403, cors);
+      return isForm ? formResponse(false) : json({ ok: false }, 403, cors);
     }
 
     if (request.method === 'OPTIONS') {
@@ -211,33 +252,39 @@ export default {
     }
 
     if (request.method !== 'POST') {
-      return json({ ok: false }, 405, { ...cors, Allow: 'POST, OPTIONS' });
+      return isForm ? formResponse(false) : json({ ok: false }, 405, { ...cors, Allow: 'POST, OPTIONS' });
     }
 
-    const contentType = request.headers.get('Content-Type') || '';
-    if (!contentType.includes('application/json') && !contentType.includes('text/plain')) {
+    if (!contentType.includes('application/json') && !contentType.includes('text/plain') && !isForm) {
       return json({ ok: false }, 415, cors);
     }
 
     const raw = await request.text();
     if (raw.length > MAX_BODY_BYTES) {
-      return json({ ok: false }, 413, cors);
+      return respond({ ok: false }, 413);
     }
 
     let payload;
-    try {
-      payload = JSON.parse(raw);
-    } catch {
-      return json({ ok: false }, 400, cors);
+    if (isForm) {
+      const params = new URLSearchParams(raw);
+      payload = Object.fromEntries(params.entries());
+      payload.consent = payload.consent === 'true';
+      payload.ts = Number(payload.ts);
+    } else {
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        return respond({ ok: false }, 400);
+      }
     }
 
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      return json({ ok: false }, 400, cors);
+      return respond({ ok: false }, 400);
     }
 
     // Honeypot: pretend everything is fine and send nothing.
     if (clean(payload.company, 200) !== '') {
-      return json({ ok: true }, 200, cors);
+      return respond({ ok: true }, 200);
     }
 
     const name = clean(payload.name, 80);
@@ -247,54 +294,30 @@ export default {
     const page = clean(payload.page, 300);
     const ts = Number(payload.ts);
 
-    if (name.length < 2) {
-      return json({ ok: false }, 400, cors);
-    }
-
-    if (!isValidContact(contact)) {
-      return json({ ok: false }, 400, cors);
-    }
-
-    if (payload.consent !== true) {
-      return json({ ok: false }, 400, cors);
-    }
-
-    if (!Number.isFinite(ts)) {
-      return json({ ok: false }, 400, cors);
-    }
-
-    const age = Date.now() - ts;
-    if (age > MAX_FORM_AGE_MS) {
-      return json({ ok: false }, 400, cors);
-    }
+    if (name.length < 2) return respond({ ok: false }, 400);
+    if (!isValidContact(contact)) return respond({ ok: false }, 400);
+    if (payload.consent !== true) return respond({ ok: false }, 400);
+    if (!Number.isFinite(ts)) return respond({ ok: false }, 400);
+    if (Date.now() - ts > MAX_FORM_AGE_MS) return respond({ ok: false }, 400);
 
     const turnstileToken = clean(payload.turnstileToken, 2048);
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const human = await verifyTurnstile(env, turnstileToken, ip);
-    if (!human) {
-      return json({ ok: false }, 400, cors);
-    }
+    if (!human) return respond({ ok: false }, 400);
 
     const lead = { name, contact, service, message, page, ts };
-
-    // Telegram is the channel the visitor gets no feedback from the page about,
-    // so it decides the answer. The email copy is started in parallel and kept
-    // alive after the response — waiting for Zoho used to delay the answer past
-    // the browser timeout and made a delivered lead look like a failure.
     const email = sendEmail(env, lead).catch(() => false);
     const telegramOk = await sendTelegram(env, lead).catch(() => false);
 
     if (telegramOk) {
       if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(email);
-      return json({ ok: true }, 200, cors);
+      return respond({ ok: true }, 200);
     }
 
     const emailOk = await Promise.race([
       email,
       new Promise((resolve) => setTimeout(() => resolve(false), 6000)),
     ]);
-    if (!emailOk) return json({ ok: false }, 502, cors);
-
-    return json({ ok: true }, 200, cors);
+    return respond({ ok: emailOk }, emailOk ? 200 : 502);
   },
 };
