@@ -43,6 +43,7 @@ function init(): void {
   initAccordions(signal);
   initForms(signal);
   handleLeadRedirect();
+  scrollToHash(signal);
 }
 
 function initHeader(signal: AbortSignal): void {
@@ -910,6 +911,44 @@ function handleLeadRedirect(): void {
   } else {
     showFormError(form, 'Не удалось отправить заявку. Нажмите «Telegram» в панели ниже — текст заявки уже готов.');
   }
+}
+
+/**
+ * The browser may resolve a URL hash before fonts and responsive layout settle,
+ * leaving the page short of the target. Re-align once the page is ready.
+ */
+function scrollToHash(signal: AbortSignal): void {
+  const hash = window.location.hash;
+  if (!hash || hash.length < 2) return;
+
+  let id = hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Keep the raw fragment if it is not valid percent-encoding.
+  }
+
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  const align = (): void => {
+    if (!target.isConnected) return;
+    target.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
+
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(align);
+  });
+
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      window.requestAnimationFrame(align);
+    });
+  }
+
+  // A nearby reveal animation moves the target up by 24px while it settles.
+  const settle = window.setTimeout(align, 700);
+  signal.addEventListener('abort', () => window.clearTimeout(settle), { once: true });
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
