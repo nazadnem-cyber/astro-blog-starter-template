@@ -719,6 +719,50 @@ function initForms(signal: AbortSignal): void {
   );
 }
 
+const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
+const LEAD_TIMEOUT_MS = 7000;
+// A request that fails faster than this is a dropped connection worth retrying;
+// a request that used the whole timeout means the host is unreachable.
+const LEAD_RETRY_WINDOW_MS = 1500;
+
+interface LeadSendResult {
+  ok: boolean;
+  rejected: boolean;
+}
+
+async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const startedAt = Date.now();
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), LEAD_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body,
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+      if (response.ok && data?.ok === true) return { ok: true, rejected: false };
+      // Only a payload/validation answer means the lead itself was refused.
+      if (response.status === 400 || response.status === 413 || response.status === 415) {
+        return { ok: false, rejected: true };
+      }
+      // The server answered: retry transient failures, otherwise stop.
+      const transient = response.status >= 500 || response.status === 429;
+      if (!transient) return { ok: false, rejected: false };
+    } catch {
+      if (Date.now() - startedAt >= LEAD_RETRY_WINDOW_MS) return { ok: false, rejected: false };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  return { ok: false, rejected: false };
+}
+
 async function submitForm(form: HTMLFormElement): Promise<void> {
   if (form.dataset.state === 'loading') return;
 
@@ -756,7 +800,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   const payload = {
     name: name?.value.trim() ?? '',
     contact: contact?.value.trim() ?? '',
-    service: selected?.dataset.label ?? selected?.textContent?.trim() ?? '',
+    service: selected?.value ? (selected.dataset.label ?? selected.textContent?.trim() ?? '') : '',
     message: message?.value.trim() ?? '',
     consent: true,
     company: '',
@@ -769,32 +813,30 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   const errorPanel = form.querySelector<HTMLElement>('[data-form-error]');
   if (errorPanel) errorPanel.hidden = true;
 
-  const requestController = new AbortController();
-  const timeout = window.setTimeout(() => requestController.abort(), 6000);
+  const body = JSON.stringify(payload);
+  const configured = [form.dataset.endpoint?.trim(), form.dataset.endpointFallback?.trim()].filter(
+    (url): url is string => Boolean(url),
+  );
+  // A same-origin endpoint either answers at once (Cloudflare Pages Function) or
+  // 404s at once (static hosting), so it goes first. The worker is the reliable
+  // remote fallback; absolute values baked in at build time go last so a stale
+  // address such as the unreachable iva-21y.pages.dev cannot win.
+  const sameOrigin = configured.filter((url) => url.startsWith('/'));
+  const absolute = configured.filter((url) => !url.startsWith('/'));
+  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, ...absolute]));
 
   try {
     let sent = false;
+    let rejected = false;
 
-    // Primary: Cloudflare Pages Function on the site domain (same-origin on iva-21y.pages.dev)
-    const endpoints = [endpoint, form.dataset.endpointFallback?.trim()].filter(Boolean);
     for (const url of endpoints) {
       if (sent) break;
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify(payload),
-          signal: requestController.signal,
-        });
-        const data = (await response.json().catch(() => null)) as { ok?: boolean } | null;
-        sent = response.ok && data?.ok === true;
-      } catch {
-        sent = false;
-      }
+      const result = await sendToEndpoint(url, body);
+      sent = result.ok;
+      rejected = rejected || result.rejected;
     }
-    window.clearTimeout(timeout);
 
-    // Fallback: send straight to Telegram Bot API if the worker is unreachable
+    // Fallback: send straight to Telegram Bot API if the workers are unreachable
     if (!sent) {
       const tgToken = form.dataset.telegramToken?.trim();
       const tgChat = form.dataset.telegramChat?.trim();
@@ -826,19 +868,33 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    if (!sent) {
-      // Nothing was delivered: show an honest error with a one-tap Telegram link.
-      const leadText = `${payload.name} — ${payload.contact}\n${payload.message}`.slice(0, 1000);
-      form.dataset.pendingLead = leadText;
-      const tgLink = form.querySelector<HTMLAnchorElement>('[data-telegram-fallback]');
-      if (tgLink) tgLink.href = `https://t.me/iva96_bot?text=${encodeURIComponent(leadText)}`;
-      showFormError(form, 'Автоотправка недоступна. Нажмите «Отправить в Telegram» в панели ниже — там уже готов текст заявки.');
-      return;
-    }
+    // Nothing was delivered: show an honest error with a one-tap Telegram link
+    // that already carries the lead text.
+    const leadText = [
+      'Новая заявка с сайта IVA',
+      '',
+      `Имя: ${payload.name}`,
+      `Контакт: ${payload.contact}`,
+      `Услуга: ${payload.service || 'не выбрана'}`,
+      `Сообщение: ${payload.message || '—'}`,
+      `Страница: ${payload.page || '—'}`,
+    ]
+      .join('\n')
+      .slice(0, 1000);
+    form.dataset.pendingLead = leadText;
+    const telegramUrl = form.dataset.telegramUrl?.trim() || 'https://t.me/bodromore';
+    form.querySelectorAll<HTMLAnchorElement>('[data-telegram-fallback]').forEach((link) => {
+      link.href = `${telegramUrl}?text=${encodeURIComponent(leadText)}`;
+    });
+    showFormError(
+      form,
+      rejected
+        ? 'Сервер не принял заявку. Проверьте поля или нажмите «Telegram» — текст заявки уже готов.'
+        : 'Автоотправка недоступна. Нажмите «Telegram» в панели ниже — там уже готов текст заявки.',
+    );
   } catch {
     showFormError(form, 'Не получилось отправить заявку. Напишите нам в Telegram или WhatsApp — ответим в течение 15 минут.');
   } finally {
-    window.clearTimeout(timeout);
     if (form.dataset.state !== 'success') {
       setFormState(form, 'error');
     }

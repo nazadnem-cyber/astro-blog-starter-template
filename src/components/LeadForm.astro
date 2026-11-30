@@ -11,9 +11,11 @@ interface Props {
 
 const { compact = false, heading, text } = Astro.props;
 
-const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-21y.pages.dev/api/lead').trim();
-const endpointFallback = (import.meta.env.PUBLIC_LEAD_ENDPOINT_FALLBACK ?? 'https://iva-lead.nazadnem.workers.dev').trim();
 const base = import.meta.env.BASE_URL;
+const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.nazadnem.workers.dev').trim();
+// Same-origin Pages Function first in line as a fallback when the site is served
+// from a domain the worker is not allowed to receive requests from.
+const endpointFallback = (import.meta.env.PUBLIC_LEAD_ENDPOINT_FALLBACK ?? `${base}api/lead`).trim();
 const telegramBotToken = (import.meta.env.PUBLIC_TELEGRAM_BOT_TOKEN ?? '').trim();
 const telegramChatId = (import.meta.env.PUBLIC_TELEGRAM_CHAT_ID ?? '').trim();
 const turnstileSitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
@@ -33,6 +35,7 @@ const groups = directions.map((direction) => ({
   data-endpoint-fallback={endpointFallback}
   data-telegram-token={telegramBotToken}
   data-telegram-chat={telegramChatId}
+  data-telegram-url={site.telegramUrl}
   data-turnstile-sitekey={turnstileSitekey}
   novalidate
 >
@@ -140,7 +143,7 @@ const groups = directions.map((direction) => ({
       <p class="form-error-title"><Icon name="info" size={18} /> Не получилось отправить</p>
       <p data-form-error-text>Напишите нам напрямую — ответим в течение 15 минут.</p>
       <div class="form-panel-actions">
-        <a class="btn btn--tg btn--sm" href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+        <a class="btn btn--tg btn--sm" data-telegram-fallback href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
           <Icon name="telegram" size={17} /> Telegram
         </a>
         <a class="btn btn--wa btn--sm" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
@@ -166,7 +169,7 @@ const groups = directions.map((direction) => ({
     <h3>Заявка почти ушла!</h3>
     <p data-form-success-text>Ответим в течение {site.responseTime}. Если удобнее — напишите нам сразу в мессенджер, так быстрее.</p>
     <div class="form-panel-actions">
-      <a class="btn btn--tg btn--sm" data-telegram-fallback href={`https://t.me/iva96_bot`} target="_blank" rel="noopener noreferrer">
+      <a class="btn btn--tg btn--sm" data-telegram-fallback href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
         <Icon name="telegram" size={17} /> Отправить в Telegram
       </a>
       <a class="btn btn--wa btn--sm" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">

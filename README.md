@@ -82,6 +82,7 @@ scripts/             # генерация og.png и robots.txt
 
 - Если `PUBLIC_LEAD_ENDPOINT` **не задан**, форма сразу показывает режим «Напишите нам напрямую» с Telegram и WhatsApp. Ошибок нет.
 - Если задан — отправляет JSON на воркер. Успех: «Заявка ушла! Ответим в течение 15 минут». Ошибка сети или воркера: сообщение с кнопками мессенджеров.
+- Форма пробует адреса по очереди: свой `/api/lead` на домене сайта (Pages Function), затем воркер, затем значения `PUBLIC_LEAD_ENDPOINT`/`PUBLIC_LEAD_ENDPOINT_FALLBACK`. У каждого запроса свой таймаут, поэтому «зависший» адрес больше не блокирует запасной.
 - Turnstile подключается только если задан `PUBLIC_TURNSTILE_SITEKEY` **и** `TURNSTILE_SECRET` на воркере.
 
 Переменные Cloudflare Pages (Settings → Environment variables):
@@ -89,6 +90,7 @@ scripts/             # генерация og.png и robots.txt
 | Переменная | Обязательно | Значение |
 | --- | --- | --- |
 | `PUBLIC_LEAD_ENDPOINT` | да, для работы формы | URL воркера заявок, например `https://iva-lead.<account>.workers.dev` |
+| `PUBLIC_LEAD_ENDPOINT_FALLBACK` | нет | Необязательный запасной адрес. По умолчанию форма сама пробует `/api/lead` на своём домене, поэтому старый `https://iva-21y.pages.dev/api/lead` указывать не нужно |
 | `PUBLIC_TURNSTILE_SITEKEY` | нет | Site key Turnstile |
 | `TELEGRAM_BOT_TOKEN` | да, для `functions/api/lead.js` | Секрет BotFather — задаётся **только** в панели Cloudflare как Secret, не в репозитории |
 | `TELEGRAM_CHAT_ID` | да, для `functions/api/lead.js` | ID чата, куда приходят заявки |
