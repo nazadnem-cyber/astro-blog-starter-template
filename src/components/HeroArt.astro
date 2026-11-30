@@ -52,9 +52,9 @@ for (let i = 0; i < 16; i++) {
 // Flickering beams rising from the platform and dissipating upward.
 const beams = Array.from({ length: 13 }, (_, i) => {
   const spread = (i - 6) / 6;
-  const bottomX = center.x + spread * 72;
-  const topX = center.x + spread * 200;
-  const topY = 170 + Math.abs(spread) * 50 + rand() * 30;
+  const bottomX = center.x + spread * 80;
+  const topX = center.x + spread * 330;
+  const topY = -55 + Math.abs(spread) * 45 + rand() * 26;
   return {
     d: `M ${bottomX.toFixed(1)} ${center.y - 6} Q ${(center.x + spread * 120).toFixed(1)} 430 ${topX.toFixed(1)} ${topY.toFixed(1)}`,
     width: 1.6 + rand() * 3.2,
@@ -274,7 +274,7 @@ const rings = [
 
   @keyframes brain-spin {
     from { transform: perspective(900px) rotateY(0deg); }
-    to { transform: perspective(900px) rotateY(360deg); }
+    to { transform: perspective(900px) rotateY(-360deg); }
   }
 
   @keyframes shadow-swing {
