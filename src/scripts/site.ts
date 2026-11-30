@@ -914,6 +914,20 @@ function handleLeadRedirect(): void {
 }
 
 /**
+ * Document-level offset of an element, ignoring any CSS transforms applied to it
+ * or its ancestors (getBoundingClientRect includes those).
+ */
+function layoutTop(element: HTMLElement): number {
+  let top = 0;
+  let node: HTMLElement | null = element;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
+
+/**
  * The browser may resolve a URL hash before fonts and responsive layout settle,
  * leaving the page short of the target. Re-align once the page is ready.
  */
@@ -931,24 +945,83 @@ function scrollToHash(signal: AbortSignal): void {
   const target = document.getElementById(id);
   if (!target) return;
 
-  const align = (): void => {
-    if (!target.isConnected) return;
-    target.scrollIntoView({ block: 'start', behavior: 'auto' });
+  let cancelled = false;
+  const cancel = (): void => {
+    cancelled = true;
   };
 
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(align);
-  });
+  // Stop correcting the position as soon as the visitor takes over scrolling.
+  const interrupts: Array<[keyof WindowEventMap, AddEventListenerOptions]> = [
+    ['wheel', { passive: true, once: true }],
+    ['touchstart', { passive: true, once: true }],
+    ['keydown', { once: true }],
+  ];
+  interrupts.forEach(([type, options]) => window.addEventListener(type, cancel, options));
+  signal.addEventListener(
+    'abort',
+    () => interrupts.forEach(([type]) => window.removeEventListener(type, cancel)),
+    { once: true },
+  );
+
+  // Use the layout position instead of scrollIntoView: the target often sits in a
+  // section that fades in with a translateY offset, and the browser would align to
+  // the animated position, leaving the form slightly off after the animation ends.
+  const align = (): void => {
+    if (cancelled || !target.isConnected) return;
+
+    const offset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const top = Math.min(Math.max(layoutTop(target) - offset, 0), max);
+
+    window.scrollTo({ top, behavior: 'instant' });
+  };
+
+  const alignSoon = (): void => {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(align));
+  };
+
+  alignSoon();
 
   if (document.fonts?.ready) {
-    void document.fonts.ready.then(() => {
-      window.requestAnimationFrame(align);
-    });
+    void document.fonts.ready.then(alignSoon);
   }
 
-  // A nearby reveal animation moves the target up by 24px while it settles.
-  const settle = window.setTimeout(align, 700);
-  signal.addEventListener('abort', () => window.clearTimeout(settle), { once: true });
+  // The section around the form fades in with a 24px offset, so the layout keeps
+  // moving after the first jump. Re-align when that animation ends and once more
+  // shortly after, in case the transition never reports back.
+  const reveal = target.closest<HTMLElement>('[data-reveal]');
+  if (reveal) {
+    reveal.addEventListener(
+      'transitionend',
+      (event) => {
+        if (event.target === reveal && event.propertyName === 'transform') align();
+      },
+      { signal },
+    );
+  }
+
+  const settleTimers = [600, 1200].map((delay) => window.setTimeout(align, delay));
+  signal.addEventListener(
+    'abort',
+    () => settleTimers.forEach((timer) => window.clearTimeout(timer)),
+    { once: true },
+  );
+
+  // Keep following the target while late assets and fonts still settle the layout.
+  window.addEventListener('load', align, { once: true, signal });
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(align);
+    observer.observe(document.body);
+    const stopObserver = window.setTimeout(() => observer.disconnect(), 2500);
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        window.clearTimeout(stopObserver);
+      },
+      { once: true },
+    );
+  }
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
