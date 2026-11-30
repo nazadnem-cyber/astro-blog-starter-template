@@ -740,15 +740,13 @@ async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const startedAt = Date.now();
 
-    // Do not cancel the request when the UI stops waiting. On some networks the
-    // request reaches the Worker but its response comes back very slowly — an
-    // abort here would kill a lead that was already on its way to Telegram.
+    // Plain fetch is important here: cache:'no-store' and keepalive break the
+    // request on some networks and prevent the lead from reaching the Worker.
+    // Do not cancel it when the UI stops waiting — let it finish in background.
     const responsePromise = fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body,
-      cache: 'no-store',
-      keepalive: true,
     }).then(
       (response) => response,
       () => null,
