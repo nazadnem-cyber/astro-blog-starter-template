@@ -1001,9 +1001,15 @@ function scrollToHash(signal: AbortSignal): void {
   }
 
   const settleTimers = [600, 1200].map((delay) => window.setTimeout(align, delay));
+  const restoreSmooth = window.setTimeout(() => {
+    document.documentElement.style.removeProperty('scroll-behavior');
+  }, 1400);
   signal.addEventListener(
     'abort',
-    () => settleTimers.forEach((timer) => window.clearTimeout(timer)),
+    () => {
+      settleTimers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(restoreSmooth);
+    },
     { once: true },
   );
 
