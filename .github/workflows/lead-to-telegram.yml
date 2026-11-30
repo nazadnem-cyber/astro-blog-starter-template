@@ -14,23 +14,38 @@ permissions:
 jobs:
   send:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Send lead
+      - name: Validate and send lead
         env:
           PAYLOAD: ${{ inputs.payload }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           node --input-type=module -e '
-          const lead = JSON.parse(process.env.PAYLOAD || "{}");
+          let lead;
+          try { lead = JSON.parse(process.env.PAYLOAD || "{}"); }
+          catch { process.exit(0); }
+          if (!lead || typeof lead !== "object" || Array.isArray(lead)) process.exit(0);
+          const clean = (v) => String(v ?? "").trim();
+          const name = clean(lead.name).slice(0, 80);
+          const contact = clean(lead.contact).slice(0, 120);
+          if (name.length < 2 || !contact || clean(lead.company) !== "") process.exit(0);
+          const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
+          const telegramOk = /^@[a-zA-Z0-9_]{3,32}$/.test(contact);
+          const digits = contact.replace(/\D/g, "");
+          const phoneOk = digits.length >= 10 && digits.length <= 15;
+          if (!emailOk && !telegramOk && !phoneOk) process.exit(0);
+          const ts = Number(lead.ts);
+          if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 2 * 60 * 60 * 1000) process.exit(0);
           const text = [
             "Новая заявка с сайта IVA",
             "",
-            `Имя: ${lead.name || "—"}`,
-            `Контакт: ${lead.contact || "—"}`,
-            `Услуга: ${lead.service || "не выбрана"}`,
-            `Сообщение: ${lead.message || "—"}`,
-            `Страница: ${lead.page || "—"}`,
+            `Имя: ${name}`,
+            `Контакт: ${contact}`,
+            `Услуга: ${clean(lead.service).slice(0, 120) || "не выбрана"}`,
+            `Сообщение: ${clean(lead.message).slice(0, 2000) || "—"}`,
+            `Страница: ${clean(lead.page).slice(0, 300) || "—"}`,
             `Время: ${new Date().toISOString()}`,
           ].join("\n");
           const res = await fetch(
@@ -47,7 +62,7 @@ jobs:
           );
           const data = await res.json().catch(() => null);
           if (!res.ok || !data?.ok) {
-            console.error("Telegram error:", res.status, JSON.stringify(data));
+            console.error("Telegram delivery failed:", res.status);
             process.exit(1);
           }
           console.log("Lead delivered to Telegram");

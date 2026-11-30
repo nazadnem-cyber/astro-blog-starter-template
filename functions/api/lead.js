@@ -1,3 +1,9 @@
+const ALLOWED_ORIGINS = [
+  'https://nazadnem-cyber.github.io',
+  'https://iva-21y.pages.dev',
+  'http://localhost:4321',
+];
+
 function formResponse(ok) {
   const html = `<!doctype html><html><body><script>parent.postMessage({source:'iva-lead',ok:${ok ? 'true' : 'false'}},'*');</script></body></html>`;
   return new Response(html, {
@@ -8,10 +14,24 @@ function formResponse(ok) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  const origin = request.headers.get('Origin') || '';
+  const headers = {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  };
+  if (ALLOWED_ORIGINS.includes(origin)) headers['Access-Control-Allow-Origin'] = origin;
+
+  const json = (data, status) => new Response(JSON.stringify(data), { status, headers });
+
   try {
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false }, 403);
+
     const contentType = request.headers.get('Content-Type') || '';
     const isForm = contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data');
     const raw = await request.text();
+    if (raw.length > 20 * 1024) return json({ ok: false }, 413);
+
     let payload;
     if (isForm) {
       const params = new URLSearchParams(raw);
@@ -58,25 +78,19 @@ export async function onRequestPost(context) {
     );
     const data = await tg.json().catch(() => null);
     return respond(tg.ok && data?.ok === true);
-  } catch (e) {
-    return json({ ok: false, error: String(e) }, 500);
+  } catch {
+    return json({ ok: false }, 500);
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
-}
-
-function json(data, status) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-  });
+export async function onRequestOptions(context) {
+  const origin = context.request.headers.get('Origin') || '';
+  const headers = {
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  if (ALLOWED_ORIGINS.includes(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  return new Response(null, { status: 204, headers });
 }
