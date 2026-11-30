@@ -836,10 +836,7 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   // address such as the unreachable iva-21y.pages.dev cannot win.
   const sameOrigin = configured.filter((url) => url.startsWith('/'));
   const absolute = configured.filter((url) => !url.startsWith('/'));
-  // A second independent host is tried as well: when one domain is unreachable
-  // from the visitor's network, the other can still deliver the lead.
-  const SECOND_ENDPOINT = 'https://iva-21y.pages.dev/api/lead';
-  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, SECOND_ENDPOINT, ...absolute]));
+  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, ...absolute]));
 
   try {
     let sent = false;
@@ -878,11 +875,13 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    // The request was sent but its answer did not arrive in time. The fetch is
-    // still running in the background and can deliver the lead to Telegram, so
-    // stop making the visitor wait and confirm the submission.
+    // Nothing was confirmed: do not claim success. Show the honest fallback —
+    // the Telegram button below carries the ready-made lead text.
     if (uncertain) {
-      showFormPanel(form, 'success');
+      showFormError(
+        form,
+        'Не удалось подтвердить отправку. Нажмите «Telegram» в панели ниже — текст заявки уже готов.',
+      );
       return;
     }
 

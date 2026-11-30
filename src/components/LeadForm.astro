@@ -16,8 +16,6 @@ const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.naza
 // Same-origin Pages Function first in line as a fallback when the site is served
 // from a domain the worker is not allowed to receive requests from.
 const endpointFallback = (import.meta.env.PUBLIC_LEAD_ENDPOINT_FALLBACK ?? `${base}api/lead`).trim();
-const telegramBotToken = (import.meta.env.PUBLIC_TELEGRAM_BOT_TOKEN ?? '').trim();
-const telegramChatId = (import.meta.env.PUBLIC_TELEGRAM_CHAT_ID ?? '').trim();
 const turnstileSitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 const uid = `lead-${Math.random().toString(36).slice(2, 8)}`;
 const id = (name: string): string => `${uid}-${name}`;
@@ -33,8 +31,6 @@ const groups = directions.map((direction) => ({
   data-lead-form
   data-endpoint={endpoint}
   data-endpoint-fallback={endpointFallback}
-  data-telegram-token={telegramBotToken}
-  data-telegram-chat={telegramChatId}
   data-telegram-url={site.telegramUrl}
   data-turnstile-sitekey={turnstileSitekey}
   novalidate

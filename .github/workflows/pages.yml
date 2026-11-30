@@ -29,8 +29,6 @@ jobs:
           SITE_URL: https://nazadnem-cyber.github.io
           SITE_BASE: /astro-blog-starter-template/
           PUBLIC_LEAD_ENDPOINT: https://iva-lead.nazadnem.workers.dev
-          PUBLIC_TELEGRAM_BOT_TOKEN: ${{ secrets.PUBLIC_TELEGRAM_BOT_TOKEN }}
-          PUBLIC_TELEGRAM_CHAT_ID: ${{ secrets.PUBLIC_TELEGRAM_CHAT_ID }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
