@@ -739,37 +739,48 @@ interface LeadSendResult {
 async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const startedAt = Date.now();
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), LEAD_TIMEOUT_MS);
 
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body,
-        signal: controller.signal,
-        cache: 'no-store',
-      });
-      // Both the worker and the Pages Function answer 2xx only after Telegram
-      // accepted the lead, so a 2xx is a delivery even if the body is unreadable
-      // (proxies and antivirus software sometimes replace it).
-      if (response.ok) return { ok: true, rejected: false, uncertain: false };
-      // Only a payload/validation answer means the lead itself was refused.
-      if (response.status === 400 || response.status === 413 || response.status === 415) {
-        return { ok: false, rejected: true, uncertain: false };
-      }
-      // The server answered: retry transient failures, otherwise stop.
-      const transient = response.status >= 500 || response.status === 429;
-      if (!transient) return { ok: false, rejected: false, uncertain: false };
-    } catch {
+    // Do not cancel the request when the UI stops waiting. On some networks the
+    // request reaches the Worker but its response comes back very slowly — an
+    // abort here would kill a lead that was already on its way to Telegram.
+    const responsePromise = fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body,
+      cache: 'no-store',
+      keepalive: true,
+    }).then(
+      (response) => response,
+      () => null,
+    );
+
+    const timeoutPromise = new Promise<'timeout'>((resolve) => {
+      window.setTimeout(() => resolve('timeout'), LEAD_TIMEOUT_MS);
+    });
+    const response = await Promise.race([responsePromise, timeoutPromise]);
+
+    if (response === 'timeout') {
+      // The fetch keeps running in the background and can still deliver the lead.
+      return { ok: false, rejected: false, uncertain: true };
+    }
+    if (!response) {
       const fast = Date.now() - startedAt < LEAD_RETRY_WINDOW_MS;
       if (!fast) {
-        // Timed out or the connection died after the request had been sent.
         return { ok: false, rejected: false, uncertain: true };
       }
-    } finally {
-      window.clearTimeout(timer);
+      continue;
     }
+    // Both the worker and the Pages Function answer 2xx only after Telegram
+    // accepted the lead, so a 2xx is a delivery even if the body is unreadable
+    // (proxies and antivirus software sometimes replace it).
+    if (response.ok) return { ok: true, rejected: false, uncertain: false };
+    // Only a payload/validation answer means the lead itself was refused.
+    if (response.status === 400 || response.status === 413 || response.status === 415) {
+      return { ok: false, rejected: true, uncertain: false };
+    }
+    // The server answered: retry transient failures, otherwise stop.
+    const transient = response.status >= 500 || response.status === 429;
+    if (!transient) return { ok: false, rejected: false, uncertain: false };
   }
 
   return { ok: false, rejected: false, uncertain: false };
@@ -901,36 +912,10 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
       return;
     }
 
-    // The request was sent but the answer did not arrive in time. On networks
-    // that block the Worker's response, Telegram has already accepted the lead.
-    // Try a direct Telegram send as a best-effort fallback, then confirm success
-    // instead of keeping the visitor waiting with a "pending" panel.
+    // The request was sent but its answer did not arrive in time. The fetch is
+    // still running in the background and can deliver the lead to Telegram, so
+    // stop making the visitor wait and confirm the submission.
     if (uncertain) {
-      const tgToken = form.dataset.telegramToken?.trim();
-      const tgChat = form.dataset.telegramChat?.trim();
-      if (tgToken && tgChat) {
-        const text = [
-          'Новая заявка с сайта IVA',
-          '',
-          `Имя: ${payload.name}`,
-          `Контакт: ${payload.contact}`,
-          `Услуга: ${payload.service || 'не выбрана'}`,
-          `Сообщение: ${payload.message || '—'}`,
-          `Страница: ${payload.page || '—'}`,
-        ].join('\n');
-        const directController = new AbortController();
-        const directTimer = window.setTimeout(() => directController.abort(), 3000);
-        try {
-          await fetch(
-            `https://api.telegram.org/bot${tgToken}/sendMessage?chat_id=${encodeURIComponent(tgChat)}&text=${encodeURIComponent(text.slice(0, 4000))}&disable_web_page_preview=true`,
-            { method: 'POST', signal: directController.signal },
-          );
-        } catch {
-          // Direct send is best-effort; the worker may already have delivered.
-        } finally {
-          window.clearTimeout(directTimer);
-        }
-      }
       showFormPanel(form, 'success');
       return;
     }
