@@ -1,0 +1,54 @@
+name: Send lead to Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'Lead data as JSON'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send lead
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node --input-type=module -e '
+          const lead = JSON.parse(process.env.PAYLOAD || "{}");
+          const text = [
+            "Новая заявка с сайта IVA",
+            "",
+            `Имя: ${lead.name || "—"}`,
+            `Контакт: ${lead.contact || "—"}`,
+            `Услуга: ${lead.service || "не выбрана"}`,
+            `Сообщение: ${lead.message || "—"}`,
+            `Страница: ${lead.page || "—"}`,
+            `Время: ${new Date().toISOString()}`,
+          ].join("\n");
+          const res = await fetch(
+            `https://api.telegram.org/bot${process.env.TG_TOKEN}/sendMessage`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: process.env.TG_CHAT,
+                text: text.slice(0, 4000),
+                disable_web_page_preview: true,
+              }),
+            },
+          );
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) {
+            console.error("Telegram error:", res.status, JSON.stringify(data));
+            process.exit(1);
+          }
+          console.log("Lead delivered to Telegram");
+          '

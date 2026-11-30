@@ -232,6 +232,9 @@ export default {
         clean(params.get('company'), 200) === '' &&
         params.get('consent') === 'true' &&
         (await sendTelegram(env, lead).catch(() => false));
+      if (params.get('format') === 'json') {
+        return json({ ok }, ok ? 200 : 502, { 'Access-Control-Allow-Origin': '*' });
+      }
       const location = `${SITE_BACK}?lead=${ok ? 'ok' : 'fail'}#lead`;
       return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } });
     }
