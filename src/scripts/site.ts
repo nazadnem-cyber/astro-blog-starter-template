@@ -724,10 +724,8 @@ function initForms(signal: AbortSignal): void {
 }
 
 const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
-const LEAD_TIMEOUT_MS = 5000;
-// A request that fails faster than this is a dropped connection worth retrying;
-// a request that used the whole timeout means the host is unreachable.
-const LEAD_RETRY_WINDOW_MS = 1500;
+const LEAD_TIMEOUT_MS = 3000;
+const LEAD_ATTEMPTS = 3;
 
 interface LeadSendResult {
   ok: boolean;
@@ -737,12 +735,13 @@ interface LeadSendResult {
 }
 
 async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  let uncertain = false;
+
+  for (let attempt = 0; attempt < LEAD_ATTEMPTS; attempt += 1) {
     const startedAt = Date.now();
 
-    // Plain fetch is important here: cache:'no-store' and keepalive break the
-    // request on some networks and prevent the lead from reaching the Worker.
-    // Do not cancel it when the UI stops waiting — let it finish in background.
+    // Plain fetch matters: cache:'no-store' and keepalive break delivery on some
+    // networks. Never abort: the first attempt may still reach the Worker.
     const responsePromise = fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -757,31 +756,24 @@ async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult
     });
     const response = await Promise.race([responsePromise, timeoutPromise]);
 
-    if (response === 'timeout') {
-      // The fetch keeps running in the background and can still deliver the lead.
-      return { ok: false, rejected: false, uncertain: true };
-    }
-    if (!response) {
-      const fast = Date.now() - startedAt < LEAD_RETRY_WINDOW_MS;
-      if (!fast) {
-        return { ok: false, rejected: false, uncertain: true };
-      }
+    if (response === 'timeout' || !response) {
+      // The connection is slow or broken. Retry: on many networks the first
+      // request stalls while the next one goes through immediately.
+      uncertain = true;
       continue;
     }
+
     // Both the worker and the Pages Function answer 2xx only after Telegram
-    // accepted the lead, so a 2xx is a delivery even if the body is unreadable
-    // (proxies and antivirus software sometimes replace it).
+    // accepted the lead, so a 2xx is a delivery even if the body is unreadable.
     if (response.ok) return { ok: true, rejected: false, uncertain: false };
-    // Only a payload/validation answer means the lead itself was refused.
     if (response.status === 400 || response.status === 413 || response.status === 415) {
       return { ok: false, rejected: true, uncertain: false };
     }
-    // The server answered: retry transient failures, otherwise stop.
     const transient = response.status >= 500 || response.status === 429;
     if (!transient) return { ok: false, rejected: false, uncertain: false };
   }
 
-  return { ok: false, rejected: false, uncertain: false };
+  return { ok: false, rejected: false, uncertain };
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
