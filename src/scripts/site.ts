@@ -407,6 +407,20 @@ function initSnow(signal: AbortSignal): void {
   const context = canvas.getContext('2d');
   if (!context) return;
 
+  // Pre-rendered soft flake: a bright core with a cool, transparent halo.
+  const sprite = document.createElement('canvas');
+  sprite.width = 64;
+  sprite.height = 64;
+  const spriteContext = sprite.getContext('2d');
+  if (!spriteContext) return;
+  const gradient = spriteContext.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+  gradient.addColorStop(0.3, 'rgba(214, 227, 247, 0.85)');
+  gradient.addColorStop(0.65, 'rgba(128, 153, 194, 0.4)');
+  gradient.addColorStop(1, 'rgba(128, 153, 194, 0)');
+  spriteContext.fillStyle = gradient;
+  spriteContext.fillRect(0, 0, 64, 64);
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let width = 0;
   let height = 0;
@@ -419,13 +433,13 @@ function initSnow(signal: AbortSignal): void {
     return {
       x: Math.random() * width,
       y: anywhere ? Math.random() * height : -6 - Math.random() * 24,
-      radius: 0.55 + depth * 1.75,
+      radius: 0.7 + depth * 1.9,
       speed: 12 + depth * 34,
       drift: (Math.random() - 0.5) * 6,
       sway: 7 + Math.random() * 15,
       phase: Math.random() * Math.PI * 2,
       phaseSpeed: 0.25 + Math.random() * 0.5,
-      alpha: 0.16 + depth * 0.26,
+      alpha: 0.2 + depth * 0.28,
     };
   };
 
@@ -462,17 +476,9 @@ function initSnow(signal: AbortSignal): void {
       if (flake.x < -20) flake.x = width + 12;
       if (flake.x > width + 20) flake.x = -12;
 
-      context.beginPath();
-      context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-      context.fillStyle = `rgba(128, 153, 194, ${flake.alpha.toFixed(3)})`;
-      context.fill();
-
-      if (flake.radius > 1.5) {
-        context.beginPath();
-        context.arc(flake.x, flake.y - flake.radius * 0.2, flake.radius * 0.42, 0, Math.PI * 2);
-        context.fillStyle = `rgba(255, 255, 255, ${(flake.alpha * 0.75).toFixed(3)})`;
-        context.fill();
-      }
+      const size = flake.radius * 4.4;
+      context.globalAlpha = flake.alpha;
+      context.drawImage(sprite, flake.x - size / 2, flake.y - size / 2, size, size);
     }
 
     frame = window.requestAnimationFrame(render);
