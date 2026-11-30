@@ -724,56 +724,30 @@ function initForms(signal: AbortSignal): void {
 }
 
 const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
-const LEAD_TIMEOUT_MS = 3000;
-const LEAD_ATTEMPTS = 3;
 
 interface LeadSendResult {
   ok: boolean;
   rejected: boolean;
-  /** The request was sent but no answer came back, so it may well have been delivered. */
   uncertain: boolean;
 }
 
+// Keep this deliberately simple: a single plain POST. Timeouts, aborts and
+// retries were causing delivered leads to look like failures.
 async function sendToEndpoint(url: string, body: string): Promise<LeadSendResult> {
-  let uncertain = false;
-
-  for (let attempt = 0; attempt < LEAD_ATTEMPTS; attempt += 1) {
-    const startedAt = Date.now();
-
-    // Plain fetch matters: cache:'no-store' and keepalive break delivery on some
-    // networks. Never abort: the first attempt may still reach the Worker.
-    const responsePromise = fetch(url, {
+  try {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body,
-    }).then(
-      (response) => response,
-      () => null,
-    );
-
-    const timeoutPromise = new Promise<'timeout'>((resolve) => {
-      window.setTimeout(() => resolve('timeout'), LEAD_TIMEOUT_MS);
     });
-    const response = await Promise.race([responsePromise, timeoutPromise]);
-
-    if (response === 'timeout' || !response) {
-      // The connection is slow or broken. Retry: on many networks the first
-      // request stalls while the next one goes through immediately.
-      uncertain = true;
-      continue;
-    }
-
-    // Both the worker and the Pages Function answer 2xx only after Telegram
-    // accepted the lead, so a 2xx is a delivery even if the body is unreadable.
     if (response.ok) return { ok: true, rejected: false, uncertain: false };
     if (response.status === 400 || response.status === 413 || response.status === 415) {
       return { ok: false, rejected: true, uncertain: false };
     }
-    const transient = response.status >= 500 || response.status === 429;
-    if (!transient) return { ok: false, rejected: false, uncertain: false };
+    return { ok: false, rejected: false, uncertain: false };
+  } catch {
+    return { ok: false, rejected: false, uncertain: true };
   }
-
-  return { ok: false, rejected: false, uncertain };
 }
 
 async function submitForm(form: HTMLFormElement): Promise<void> {
