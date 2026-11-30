@@ -1,7 +1,7 @@
 ---
 const base = import.meta.env.BASE_URL;
 const ringGlowId = `hero-ring-${Math.random().toString(36).slice(2, 8)}`;
-const beamGradId = `hero-beam-${Math.random().toString(36).slice(2, 8)}`;
+const beamGradients = Array.from({ length: 3 }, () => `hero-beam-${Math.random().toString(36).slice(2, 8)}`);
 
 function makeRandom(seed: number): () => number {
   let t = seed >>> 0;
@@ -58,6 +58,7 @@ const beams = Array.from({ length: 13 }, (_, i) => {
   return {
     d: `M ${bottomX.toFixed(1)} ${center.y - 6} Q ${(center.x + spread * 120).toFixed(1)} 430 ${topX.toFixed(1)} ${topY.toFixed(1)}`,
     width: 1.6 + rand() * 3.2,
+    color: i % 3,
     delay: `${(-i * 0.29).toFixed(2)}s`,
     duration: `${(3.2 + rand() * 2.8).toFixed(2)}s`,
   };
@@ -98,10 +99,20 @@ const rings = [
         <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"></stop>
         <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
       </radialGradient>
-      <linearGradient id={beamGradId} x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"></stop>
-        <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.42"></stop>
+      <linearGradient id={beamGradients[0]} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.95"></stop>
+        <stop offset="45%" stop-color="#3b82f6" stop-opacity="0.6"></stop>
+        <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id={beamGradients[1]} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#0891b2" stop-opacity="0.95"></stop>
+        <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.6"></stop>
         <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id={beamGradients[2]} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.95"></stop>
+        <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.6"></stop>
+        <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"></stop>
       </linearGradient>
       <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%">
         <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
@@ -118,7 +129,7 @@ const rings = [
         <path
           class="beam"
           d={beam.d}
-          stroke={`url(#${beamGradId})`}
+          stroke={`url(#${beamGradients[beam.color]})`}
           stroke-width={beam.width.toFixed(1)}
           style={`--delay:${beam.delay};--dur:${beam.duration}`}
         ></path>
@@ -160,7 +171,7 @@ const rings = [
     position: relative;
     width: 100%;
     max-width: 413px;
-    margin: -390px auto 0;
+    margin: -390px 0 0 auto;
     aspect-ratio: 1082 / 722;
     isolation: isolate;
   }
@@ -170,8 +181,8 @@ const rings = [
     content: '';
     position: absolute;
     top: -4%;
-    left: -21%;
-    width: 142%;
+    left: 14.5%;
+    width: 71%;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
@@ -198,7 +209,6 @@ const rings = [
   .brain-overlay {
     overflow: visible;
     pointer-events: none;
-    mix-blend-mode: multiply;
   }
 
   /* Crop (258,128,752,548) of the 1082×722 source image. */
@@ -264,7 +274,7 @@ const rings = [
 
   @keyframes brain-spin {
     from { transform: perspective(900px) rotateY(0deg); }
-    to { transform: perspective(900px) rotateY(360deg); }
+    to { transform: perspective(900px) rotateY(-360deg); }
   }
 
   @keyframes shadow-swing {
@@ -279,11 +289,11 @@ const rings = [
   }
 
   @keyframes beam-flicker {
-    0% { transform: translateY(6px) scaleY(0.82) scaleX(0.9); opacity: 0; }
-    22% { opacity: 0.95; }
-    48% { transform: translateY(-14px) scaleY(1.08) scaleX(1.15); opacity: 0.55; }
-    72% { opacity: 0.75; }
-    100% { transform: translateY(-32px) scaleY(1.25) scaleX(1.4); opacity: 0; }
+    0% { transform: translateY(6px) scaleY(0.82) scaleX(0.9); opacity: 0; filter: brightness(0.7); }
+    22% { opacity: 1; filter: brightness(1.6); }
+    48% { transform: translateY(-14px) scaleY(1.08) scaleX(1.15); opacity: 0.6; filter: brightness(0.9); }
+    72% { opacity: 0.9; filter: brightness(1.9); }
+    100% { transform: translateY(-32px) scaleY(1.25) scaleX(1.4); opacity: 0; filter: brightness(0.7); }
   }
 
   @keyframes ring-fly {
