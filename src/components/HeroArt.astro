@@ -165,11 +165,14 @@ const rings = [
     isolation: isolate;
   }
 
-  /* Soft light circle, slightly deeper than the page — no black plate. */
+  /* Perfect circle, lifted so its top matches the "ИТ" heading on the left. */
   .brain-stage::before {
     content: '';
     position: absolute;
-    inset: 5% 3%;
+    top: -2%;
+    left: -9%;
+    width: 118%;
+    aspect-ratio: 1;
     border-radius: 50%;
     background:
       radial-gradient(circle at 50% 40%, #eef1fc 0%, #e3e9fa 55%, #d7def6 100%);
@@ -205,7 +208,7 @@ const rings = [
     top: 17.7%;
     width: 45.7%;
     height: 58.2%;
-    animation: brain-float var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite;
+    animation: brain-float var(--spin-dur, 20s) linear var(--spin-delay, 0s) infinite;
   }
 
   .brain-rotor {
@@ -217,7 +220,7 @@ const rings = [
     mix-blend-mode: multiply;
     transform-box: fill-box;
     transform-origin: center;
-    animation: brain-swing var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite alternate;
+    animation: brain-spin var(--spin-dur, 20s) linear var(--spin-delay, 0s) infinite;
     will-change: transform;
   }
 
@@ -230,7 +233,7 @@ const rings = [
     border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(3, 7, 24, 0.65) 0%, rgba(3, 7, 24, 0) 72%);
     filter: blur(6px);
-    animation: shadow-swing var(--spin-dur, 20s) ease-in-out var(--spin-delay, 0s) infinite alternate;
+    animation: shadow-swing var(--spin-dur, 20s) linear var(--spin-delay, 0s) infinite;
     will-change: transform, opacity;
   }
 
@@ -259,14 +262,15 @@ const rings = [
   .orbit--2 .ring { color: #22d3ee; }
   .orbit--3 .ring { color: #f472b6; }
 
-  @keyframes brain-swing {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(180deg); }
+  @keyframes brain-spin {
+    from { transform: perspective(900px) rotateY(0deg); }
+    to { transform: perspective(900px) rotateY(360deg); }
   }
 
   @keyframes shadow-swing {
-    from { transform: translateX(-5%) scaleX(0.92); opacity: 0.55; }
-    to { transform: translateX(5%) scaleX(1.08); opacity: 0.9; }
+    0% { transform: translateX(-5%) scaleX(0.92); opacity: 0.55; }
+    50% { transform: translateX(5%) scaleX(1.08); opacity: 0.9; }
+    100% { transform: translateX(-5%) scaleX(0.92); opacity: 0.55; }
   }
 
   @keyframes brain-float {
