@@ -292,7 +292,7 @@ function isActive(href: string): boolean {
     transform-origin: center;
     /* Static glow: animating `filter` breaks on some mobile browsers. */
     filter: drop-shadow(0 0 5px currentColor);
-    animation: garland-blink 1.5s ease-in-out infinite;
+    animation: garland-blink 3.2s ease-in-out infinite;
     animation-delay: var(--gd, 0s);
   }
 
@@ -311,7 +311,6 @@ function isActive(href: string): boolean {
   @media (max-width: 960px) {
     .garland-bulb {
       r: 20px;
-      animation-duration: 1.3s;
     }
   }
 
