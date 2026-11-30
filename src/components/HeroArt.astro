@@ -159,8 +159,8 @@ const rings = [
   .brain-stage {
     position: relative;
     width: 100%;
-    max-width: 620px;
-    margin-inline: auto;
+    max-width: 413px;
+    margin: -390px auto 0;
     aspect-ratio: 1082 / 722;
     isolation: isolate;
   }
@@ -169,9 +169,9 @@ const rings = [
   .brain-stage::before {
     content: '';
     position: absolute;
-    top: -2%;
-    left: -9%;
-    width: 118%;
+    top: -4%;
+    left: -21%;
+    width: 142%;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
@@ -287,11 +287,11 @@ const rings = [
   }
 
   @keyframes ring-fly {
-    0% { transform: translateY(16px) scale(0.86) rotate(0deg); opacity: 0; }
+    0% { transform: perspective(700px) translateY(16px) scale(0.86) rotateX(0deg); opacity: 0; }
     18% { opacity: 0.95; }
-    55% { transform: translateY(-34px) scale(1.06) rotate(180deg); opacity: 0.9; }
+    55% { transform: perspective(700px) translateY(-34px) scale(1.06) rotateX(180deg); opacity: 0.9; }
     85% { opacity: 0.35; }
-    100% { transform: translateY(18px) scale(0.88) rotate(360deg); opacity: 0; }
+    100% { transform: perspective(700px) translateY(18px) scale(0.88) rotateX(360deg); opacity: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
