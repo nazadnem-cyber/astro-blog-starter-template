@@ -836,7 +836,10 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   // address such as the unreachable iva-21y.pages.dev cannot win.
   const sameOrigin = configured.filter((url) => url.startsWith('/'));
   const absolute = configured.filter((url) => !url.startsWith('/'));
-  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, ...absolute]));
+  // A second independent host is tried as well: when one domain is unreachable
+  // from the visitor's network, the other can still deliver the lead.
+  const SECOND_ENDPOINT = 'https://iva-21y.pages.dev/api/lead';
+  const endpoints = Array.from(new Set([...sameOrigin, WORKER_ENDPOINT, SECOND_ENDPOINT, ...absolute]));
 
   try {
     let sent = false;
