@@ -6,19 +6,20 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const base = import.meta.env.BASE_URL;
 const pupilId = `pupil-${Math.random().toString(36).slice(2, 8)}`;
 
-// Spiral garland woven over and under the right stroke of the V.
+// Spiral garland wound around the vertical I stroke, alternating front/back
+// so it reads as a helix rather than a flat sine wave.
 const garland = (() => {
-  const x0 = 628;
-  const y0 = 190;
-  const x1 = 478;
-  const y1 = 470;
+  const x0 = 120;
+  const y0 = 262;
+  const x1 = 120;
+  const y1 = 646;
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len = Math.hypot(dx, dy);
   const nx = -dy / len;
   const ny = dx / len;
-  const loops = 4;
-  const amp = 58;
+  const loops = 5;
+  const amp = 46;
   const offsetAt = (t: number) => Math.sin(t * loops * Math.PI * 2) * amp;
   const at = (t: number) => {
     const offset = offsetAt(t);
@@ -36,7 +37,7 @@ const garland = (() => {
   }
 
   const colors = ['#ef4444', '#ffc53d', '#22c55e'];
-  const bulbs = Array.from({ length: 8 }, (_, k) => {
+  const bulbs = Array.from({ length: 10 }, (_, k) => {
     const t = (2 * k + 1) / (4 * loops);
     return {
       ...at(t),
@@ -83,37 +84,65 @@ function isActive(href: string): boolean {
               <stop offset="1" stop-color="#141b3a"></stop>
             </radialGradient>
             <linearGradient id="santa-red" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#ff6b6b"></stop>
-              <stop offset="1" stop-color="#c81e2c"></stop>
+              <stop stop-color="#ff8a80"></stop>
+              <stop offset="0.45" stop-color="#e63946"></stop>
+              <stop offset="1" stop-color="#9d1526"></stop>
             </linearGradient>
+            <radialGradient id="pom-grad" cx="34%" cy="28%" r="72%">
+              <stop stop-color="#ffffff"></stop>
+              <stop offset="0.55" stop-color="#eef2fb"></stop>
+              <stop offset="1" stop-color="#a9b6d0"></stop>
+            </radialGradient>
+            <filter id="hat-shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="5" dy="9" stdDeviation="7" flood-color="#0b1533" flood-opacity="0.3"></feDropShadow>
+            </filter>
           </defs>
           <image href={`${base}logo.png`} width="960" height="959" mask="url(#pupil-mask)"></image>
           <circle cx="449" cy="514" r="52" fill="#101a38"></circle>
           <circle class="brand-pupil" cx="449" cy="514" r="38" fill={`url(#${pupilId})`}></circle>
           <circle class="brand-pupil brand-pupil--glint" cx="437" cy="500" r="8" fill="#ffffff" opacity="0.7"></circle>
 
-          <!-- New Year hat and garland on the upper right arm of the V -->
-          <g transform="translate(620 200) rotate(22) scale(1.36) translate(-620 -200)">
-            <path d="M580 190C578 145 600 108 630 96C662 115 674 155 665 190Z" fill="url(#santa-red)"></path>
-            <circle cx="630" cy="96" r="16" fill="#ffffff"></circle>
-            <rect x="568" y="184" width="120" height="26" rx="13" fill="#ffffff"></rect>
+          <!-- Detailed New Year hat sitting on the top of the A -->
+          <g transform="translate(766 300) rotate(-13) scale(1.32)" filter="url(#hat-shadow)">
+            <ellipse cx="4" cy="26" rx="68" ry="14" fill="#0b1533" opacity="0.22"></ellipse>
+            <path d="M-54 2C-48 -52 -24 -96 2 -116C26 -94 48 -50 56 2Z" fill="url(#santa-red)" stroke="#7f1020" stroke-width="3"></path>
+            <path d="M4 -113C26 -92 46 -48 56 2L18 2C22 -42 14 -82 4 -113Z" fill="#8e1224" opacity="0.4"></path>
+            <path d="M-7 -107C-15 -70 -13 -34 -9 -4" stroke="#ffd6d6" stroke-width="3" opacity="0.35" fill="none" stroke-linecap="round"></path>
+            <path d="M20 -92C30 -62 34 -30 34 -2" stroke="#5f0c1c" stroke-width="3" opacity="0.25" fill="none" stroke-linecap="round"></path>
+            <rect x="-62" y="-10" width="124" height="34" rx="17" fill="#8e1224" opacity="0.35"></rect>
+            <rect x="-62" y="-14" width="124" height="30" rx="15" fill="#ffffff"></rect>
+            <g fill="#ffffff">
+              <circle cx="-48" cy="-5" r="15"></circle>
+              <circle cx="-24" cy="-11" r="16"></circle>
+              <circle cx="0" cy="-7" r="16"></circle>
+              <circle cx="25" cy="-11" r="16"></circle>
+              <circle cx="49" cy="-5" r="15"></circle>
+            </g>
+            <path d="M-53 5C-30 13 26 13 53 5" stroke="#d7dce8" stroke-width="3" opacity="0.85" fill="none"></path>
+            <circle cx="2" cy="-122" r="25" fill="url(#pom-grad)"></circle>
+            <g fill="#ffffff" opacity="0.75">
+              <circle cx="-8" cy="-131" r="6"></circle>
+              <circle cx="10" cy="-126" r="5"></circle>
+              <circle cx="1" cy="-138" r="4"></circle>
+            </g>
+            <circle cx="-6" cy="-132" r="5" fill="#ffffff" opacity="0.95"></circle>
           </g>
 
-          <!-- Garland turns behind the letter: dimmed, without drawing over the logo -->
+          <!-- Garland turns behind the I: dimmed, without drawing over the logo -->
           <g opacity="0.45">
-            <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
             <g stroke="#ffffff" stroke-width="2.5">
               {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
-                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="16" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
               ))}
             </g>
           </g>
 
-          <!-- Garland passes in front of the letter -->
-          <path d={garland.paths.front} stroke="#22a06b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <!-- Garland passes in front of the I -->
+          <path d={garland.paths.front} stroke="#22a06b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2.5">
             {garland.bulbs.filter((bulb) => bulb.front).map((bulb) => (
-              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="16" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
             ))}
           </g>
         </svg>
