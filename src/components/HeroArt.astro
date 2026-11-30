@@ -4,6 +4,7 @@ const clipId = `hero-clip-${Math.random().toString(36).slice(2, 8)}`;
 const brainClipId = `hero-brain-${Math.random().toString(36).slice(2, 8)}`;
 const brainFillId = `hero-fill-${Math.random().toString(36).slice(2, 8)}`;
 const ringGlowId = `hero-ring-${Math.random().toString(36).slice(2, 8)}`;
+const beamGradId = `hero-beam-${Math.random().toString(36).slice(2, 8)}`;
 
 // Side-view brain silhouette: cerebrum, cerebellum and stem.
 const brainShape = [
@@ -109,6 +110,20 @@ for (let i = 0; i < 12; i++) {
   );
 }
 
+// Flickering light beams rising from the fractal and dissipating upward.
+const beams = Array.from({ length: 11 }, (_, i) => {
+  const spread = (i - 5) / 5;
+  const bottomX = center.x + spread * 62;
+  const topX = center.x + spread * 148;
+  const topY = 168 + Math.abs(spread) * 26 + rand() * 18;
+  return {
+    d: `M ${bottomX.toFixed(1)} ${center.y - 4} Q ${(center.x + spread * 96).toFixed(1)} 350 ${topX.toFixed(1)} ${topY.toFixed(1)}`,
+    width: 1.4 + rand() * 2.6,
+    delay: `${(-i * 0.31).toFixed(2)}s`,
+    duration: `${(3.4 + rand() * 2.6).toFixed(2)}s`,
+  };
+});
+
 // Glowing rings that fly above the fractal and around the brain.
 const rings = [
   { rx: 118, ry: 38, color: '#38bdf8', delay: '0s', duration: '9s', rotate: -8 },
@@ -140,6 +155,11 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
         <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"></stop>
         <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
       </radialGradient>
+      <linearGradient id={beamGradId} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"></stop>
+        <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.42"></stop>
+        <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"></stop>
+      </linearGradient>
       <radialGradient id={brainFillId} cx="42%" cy="34%" r="72%">
         <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.5"></stop>
         <stop offset="60%" stop-color="#4c1d95" stop-opacity="0.35"></stop>
@@ -162,6 +182,19 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
 
     <circle cx="280" cy="244" r="232" fill="#04060e"></circle>
     <circle cx="280" cy="244" r="232" fill={`url(#${glowId})`}></circle>
+
+    <!-- Flickering beams dispersing upward from the fractal -->
+    <g class="beams" filter="url(#soft-glow)" fill="none" stroke-linecap="round">
+      {beams.map((beam) => (
+        <path
+          class="beam"
+          d={beam.d}
+          stroke={`url(#${beamGradId})`}
+          stroke-width={beam.width.toFixed(1)}
+          style={`--delay:${beam.delay};--dur:${beam.duration}`}
+        ></path>
+      ))}
+    </g>
 
     <g clip-path={`url(#${clipId})`}>
       <!-- Brain body and bright contour -->
@@ -280,6 +313,14 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
     animation: fractal-glow 7s ease-in-out infinite;
   }
 
+  .beam {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: beam-flicker var(--dur, 4s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform, opacity;
+  }
+
   .orbit {
     transform-box: view-box;
     transform-origin: 280px 438px;
@@ -317,6 +358,14 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
     50% { opacity: 1; }
   }
 
+  @keyframes beam-flicker {
+    0% { transform: translateY(6px) scaleY(0.82) scaleX(0.9); opacity: 0; }
+    22% { opacity: 0.95; }
+    48% { transform: translateY(-14px) scaleY(1.08) scaleX(1.15); opacity: 0.55; }
+    72% { opacity: 0.75; }
+    100% { transform: translateY(-32px) scaleY(1.25) scaleX(1.4); opacity: 0; }
+  }
+
   @keyframes ring-fly {
     0% { transform: translateY(16px) scale(0.86) rotate(0deg); opacity: 0; }
     18% { opacity: 0.95; }
@@ -329,10 +378,12 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
     .tracts,
     .mesh,
     .spark,
+    .beam,
     .fractal,
     .orbit {
       animation: none;
     }
+    .beam { opacity: 0.35; }
     .orbit { opacity: 0.7; }
   }
 </style>
