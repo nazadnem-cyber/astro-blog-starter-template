@@ -27,6 +27,7 @@ const groups = directions.map((direction) => ({
 ---
 
 <form
+  id="lead-form"
   class:list={['lead-form', { 'lead-form--compact': compact }]}
   data-lead-form
   data-endpoint={endpoint}
@@ -217,6 +218,11 @@ const groups = directions.map((direction) => ({
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow);
+  }
+
+  /* html already has scroll-padding-top, so don't double the header offset. */
+  #lead-form {
+    scroll-margin-top: 0;
   }
 
   .lead-form--compact {
