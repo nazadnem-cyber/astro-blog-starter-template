@@ -6,6 +6,17 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const base = import.meta.env.BASE_URL;
 const pupilId = `pupil-${Math.random().toString(36).slice(2, 8)}`;
 
+// Deterministic randomness: bulbs stay the same on every build, but their
+// phase, colour and size are scattered instead of running top-to-bottom.
+function makeBrandRandom(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+const brandRand = makeBrandRandom(20261130);
+
 // Spiral garland wound around the vertical I stroke, alternating front/back
 // so it reads as a helix rather than a flat sine wave.
 const garland = (() => {
@@ -42,8 +53,9 @@ const garland = (() => {
     return {
       ...at(t),
       front: offsetAt(t) >= 0,
-      color: colors[k % 3],
-      delay: `${(k * 0.18).toFixed(2)}s`,
+      color: colors[Math.floor(brandRand() * colors.length)],
+      r: 9 + Math.round(brandRand() * 6),
+      delay: `${(-brandRand() * 3.2).toFixed(2)}s`,
     };
   });
   return { paths, bulbs };
@@ -133,7 +145,7 @@ function isActive(href: string): boolean {
             <path d={garland.paths.back} stroke="#0f7a5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
             <g stroke="#ffffff" stroke-width="2.5">
               {garland.bulbs.filter((bulb) => !bulb.front).map((bulb) => (
-                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+                <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r={bulb.r} fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
               ))}
             </g>
           </g>
@@ -142,7 +154,7 @@ function isActive(href: string): boolean {
           <path d={garland.paths.front} stroke="#22a06b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
           <g stroke="#ffffff" stroke-width="2.5">
             {garland.bulbs.filter((bulb) => bulb.front).map((bulb) => (
-              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r="13" fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
+              <circle class="garland-bulb" cx={bulb.x} cy={bulb.y} r={bulb.r} fill="currentColor" style={`color:${bulb.color};--gd:${bulb.delay}`}></circle>
             ))}
           </g>
         </svg>
