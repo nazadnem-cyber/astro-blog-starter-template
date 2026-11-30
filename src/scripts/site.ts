@@ -903,7 +903,38 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
 
     // The request was sent and the connection dropped before an answer arrived.
     // The lead most likely reached Telegram, so do not claim a failure.
+    // But we still try to send directly to Telegram as a fallback,
+    // because the worker may have failed to deliver (e.g. network restrictions).
     if (uncertain) {
+      // Direct Telegram send as fallback when worker is uncertain
+      const tgToken = form.dataset.telegramToken?.trim();
+      const tgChat = form.dataset.telegramChat?.trim();
+      if (tgToken && tgChat) {
+        const text = [
+          'Новая заявка с сайта IVA',
+          '',
+          `Имя: ${payload.name}`,
+          `Контакт: ${payload.contact}`,
+          `Услуга: ${payload.service || 'не выбрана'}`,
+          `Сообщение: ${payload.message || '—'}`,
+          `Страница: ${payload.page || '—'}`,
+        ].join('\n');
+        try {
+          const tgRes = await fetch(
+            `https://api.telegram.org/bot${tgToken}/sendMessage?chat_id=${encodeURIComponent(tgChat)}&text=${encodeURIComponent(text.slice(0, 4000))}&disable_web_page_preview=true`,
+            { method: 'POST' },
+          );
+          const tgData = (await tgRes.json().catch(() => null)) as { ok?: boolean } | null;
+          const directSent = tgRes.ok && tgData?.ok === true;
+          if (directSent) {
+            // Even if worker was uncertain, if direct send succeeded, show success
+            showFormPanel(form, 'success');
+            return;
+          }
+        } catch {
+          // Direct send failed, continue with pending state
+        }
+      }
       showFormPanel(form, 'pending');
       return;
     }
