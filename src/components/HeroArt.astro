@@ -1,25 +1,8 @@
 ---
-const glowId = `hero-glow-${Math.random().toString(36).slice(2, 8)}`;
-const clipId = `hero-clip-${Math.random().toString(36).slice(2, 8)}`;
-const brainClipId = `hero-brain-${Math.random().toString(36).slice(2, 8)}`;
-const brainFillId = `hero-fill-${Math.random().toString(36).slice(2, 8)}`;
+const base = import.meta.env.BASE_URL;
 const ringGlowId = `hero-ring-${Math.random().toString(36).slice(2, 8)}`;
 const beamGradId = `hero-beam-${Math.random().toString(36).slice(2, 8)}`;
 
-// Side-view brain silhouette: cerebrum, cerebellum and stem.
-const brainShape = [
-  'M 132 248',
-  'C 120 174 170 116 236 106',
-  'C 296 96 350 114 380 150',
-  'C 420 146 448 178 448 216',
-  'C 462 252 448 296 414 314',
-  'C 408 350 366 372 326 362',
-  'C 306 382 266 384 246 362',
-  'C 198 368 158 334 154 296',
-  'C 134 286 128 268 132 248 Z',
-].join(' ');
-
-// Deterministic PRNG — the artwork is identical on every build.
 function makeRandom(seed: number): () => number {
   let t = seed >>> 0;
   return () => {
@@ -30,127 +13,89 @@ function makeRandom(seed: number): () => number {
     return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
   };
 }
-
 const rand = makeRandom(2026);
-interface Point { x: number; y: number }
 
-// Points inside the brain silhouette: two hemispheres + cerebellum + stem.
-const nodes: Point[] = [];
-const lobes = [
-  { cx: 208, cy: 214, rx: 116, ry: 122 },
-  { cx: 352, cy: 214, rx: 116, ry: 122 },
-  { cx: 280, cy: 322, rx: 72, ry: 38 },
-  { cx: 280, cy: 362, rx: 20, ry: 38 },
-];
-for (const lobe of lobes) {
-  const count = lobe.rx > 100 ? 62 : lobe.rx > 50 ? 26 : 10;
-  for (let i = 0; i < count; i++) {
-    const theta = rand() * Math.PI * 2;
-    const radius = Math.sqrt(rand()) * 0.94;
-    nodes.push({
-      x: lobe.cx + Math.cos(theta) * lobe.rx * radius,
-      y: lobe.cy + Math.sin(theta) * lobe.ry * radius,
-    });
-  }
-}
+// Randomised 360° rotation: different speed, direction and starting angle
+// on each build, so the brain never spins in a predictable way.
+const spin = {
+  duration: `${(22 + rand() * 20).toFixed(1)}s`,
+  delay: `${(-rand() * 18).toFixed(1)}s`,
+  direction: rand() > 0.5 ? 'normal' : 'reverse',
+  start: `${Math.floor(rand() * 360)}deg`,
+};
 
-// Neural mesh: connect nearby nodes.
-const mesh: { x1: number; y1: number; x2: number; y2: number; hot: boolean }[] = [];
-for (let i = 0; i < nodes.length; i++) {
-  for (let j = i + 1; j < nodes.length; j++) {
-    const a = nodes[i];
-    const b = nodes[j];
-    const dist = Math.hypot(a.x - b.x, a.y - b.y);
-    if (dist > 11 && dist < 46) {
-      mesh.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, hot: rand() > 0.86 });
-    }
-  }
-}
+const center = { x: 540, y: 612 };
 
-// Magenta neural tracts — flowing curves across the hemispheres.
-const tracts: string[] = [];
-for (let k = 0; k < 7; k++) {
-  const y = 150 + k * 28;
-  let d = `M 150 ${y + 12}`;
-  for (let x = 158; x <= 410; x += 22) {
-    const wobble = Math.sin(x / 24 + k * 0.8) * 16 + Math.cos(x / 41 + k) * 7;
-    d += ` L ${x} ${(y + wobble).toFixed(1)}`;
-  }
-  tracts.push(d);
-}
-
-// Static fractal below the brain: 12-fold radial mandala with branching spokes.
+// Static fractal mandala under the brain — matches the glowing platform.
 const fractalRays: string[] = [];
-const fractalNodes: Point[] = [];
-const center = { x: 280, y: 438 };
-for (let i = 0; i < 12; i++) {
-  const angle = (i / 12) * Math.PI * 2;
+const fractalNodes: { x: number; y: number }[] = [];
+for (let i = 0; i < 16; i++) {
+  const angle = (i / 16) * Math.PI * 2;
   const ux = Math.cos(angle);
   const uy = Math.sin(angle);
   for (let ring = 1; ring <= 4; ring++) {
-    const r = 18 + ring * 16;
-    const x = center.x + ux * r;
-    const y = center.y + uy * r * 0.42;
-    fractalNodes.push({ x, y });
-    if (ring > 1) {
-      const prev = 18 + (ring - 1) * 16;
-      fractalRays.push(
-        `M ${(center.x + ux * prev).toFixed(1)} ${(center.y + uy * prev * 0.42).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`,
-      );
-    }
+    const prev = 22 + (ring - 1) * 20;
+    const r = 22 + ring * 20;
+    fractalRays.push(
+      `M ${(center.x + ux * prev).toFixed(1)} ${(center.y + uy * prev * 0.42).toFixed(1)} L ${(center.x + ux * r).toFixed(1)} ${(center.y + uy * r * 0.42).toFixed(1)}`,
+    );
+    fractalNodes.push({ x: center.x + ux * r, y: center.y + uy * r * 0.42 });
   }
-  const tipX = center.x + ux * 96;
-  const tipY = center.y + uy * 40;
-  const spread = 0.16;
+  const tipX = center.x + ux * 122;
+  const tipY = center.y + uy * 50;
   fractalRays.push(
-    `M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(center.x + Math.cos(angle - spread) * 82).toFixed(1)} ${(center.y + Math.sin(angle - spread) * 34).toFixed(1)}`,
+    `M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(center.x + Math.cos(angle - 0.17) * 100).toFixed(1)} ${(center.y + Math.sin(angle - 0.17) * 41).toFixed(1)}`,
   );
   fractalRays.push(
-    `M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(center.x + Math.cos(angle + spread) * 82).toFixed(1)} ${(center.y + Math.sin(angle + spread) * 34).toFixed(1)}`,
+    `M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(center.x + Math.cos(angle + 0.17) * 100).toFixed(1)} ${(center.y + Math.sin(angle + 0.17) * 41).toFixed(1)}`,
   );
 }
 
-// Flickering light beams rising from the fractal and dissipating upward.
-const beams = Array.from({ length: 11 }, (_, i) => {
-  const spread = (i - 5) / 5;
-  const bottomX = center.x + spread * 62;
-  const topX = center.x + spread * 148;
-  const topY = 168 + Math.abs(spread) * 26 + rand() * 18;
+// Flickering beams rising from the platform and dissipating upward.
+const beams = Array.from({ length: 13 }, (_, i) => {
+  const spread = (i - 6) / 6;
+  const bottomX = center.x + spread * 72;
+  const topX = center.x + spread * 200;
+  const topY = 170 + Math.abs(spread) * 50 + rand() * 30;
   return {
-    d: `M ${bottomX.toFixed(1)} ${center.y - 4} Q ${(center.x + spread * 96).toFixed(1)} 350 ${topX.toFixed(1)} ${topY.toFixed(1)}`,
-    width: 1.4 + rand() * 2.6,
-    delay: `${(-i * 0.31).toFixed(2)}s`,
-    duration: `${(3.4 + rand() * 2.6).toFixed(2)}s`,
+    d: `M ${bottomX.toFixed(1)} ${center.y - 6} Q ${(center.x + spread * 120).toFixed(1)} 430 ${topX.toFixed(1)} ${topY.toFixed(1)}`,
+    width: 1.6 + rand() * 3.2,
+    delay: `${(-i * 0.29).toFixed(2)}s`,
+    duration: `${(3.2 + rand() * 2.8).toFixed(2)}s`,
   };
 });
 
-// Glowing rings that fly above the fractal and around the brain.
+// Glowing rings flying around the platform.
 const rings = [
-  { rx: 118, ry: 38, color: '#38bdf8', delay: '0s', duration: '9s', rotate: -8 },
-  { rx: 92, ry: 30, color: '#a855f7', delay: '-2.4s', duration: '11s', rotate: 12 },
-  { rx: 148, ry: 48, color: '#22d3ee', delay: '-4.8s', duration: '13s', rotate: -14 },
-  { rx: 70, ry: 22, color: '#f472b6', delay: '-1.2s', duration: '8s', rotate: 20 },
+  { rx: 168, ry: 52, color: '#38bdf8', delay: '0s', duration: '9s', rotate: -8 },
+  { rx: 124, ry: 38, color: '#a855f7', delay: '-2.4s', duration: '11s', rotate: 12 },
+  { rx: 206, ry: 64, color: '#22d3ee', delay: '-4.8s', duration: '13s', rotate: -14 },
+  { rx: 92, ry: 28, color: '#f472b6', delay: '-1.2s', duration: '8s', rotate: 20 },
 ];
-
-// A few bright synaptic nodes pulse in place.
-const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
 ---
 
 <div class="brain-stage">
+  <img class="brain-bg" src={`${base}brain-bg.jpg`} alt="" aria-hidden="true" />
+
+  <div class="brain-float">
+    <img
+      class="brain-rotor"
+      src={`${base}brain-fg.png`}
+      alt=""
+      aria-hidden="true"
+      style={`--spin-dur:${spin.duration};--spin-delay:${spin.delay};--spin-dir:${spin.direction};--spin-start:${spin.start}`}
+    />
+  </div>
+
   <svg
-    class="hero-art"
-    viewBox="0 0 560 540"
+    class="brain-overlay"
+    viewBox="0 0 1082 722"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
     focusable="false"
   >
     <defs>
-      <radialGradient id={glowId} cx="50%" cy="38%" r="66%">
-        <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.42"></stop>
-        <stop offset="55%" stop-color="#6d28d9" stop-opacity="0.16"></stop>
-        <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
-      </radialGradient>
       <radialGradient id={ringGlowId} cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"></stop>
         <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
@@ -160,17 +105,6 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
         <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.42"></stop>
         <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"></stop>
       </linearGradient>
-      <radialGradient id={brainFillId} cx="42%" cy="34%" r="72%">
-        <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.5"></stop>
-        <stop offset="60%" stop-color="#4c1d95" stop-opacity="0.35"></stop>
-        <stop offset="100%" stop-color="#020617" stop-opacity="0.7"></stop>
-      </radialGradient>
-      <clipPath id={clipId}>
-        <circle cx="280" cy="244" r="232"></circle>
-      </clipPath>
-      <clipPath id={brainClipId}>
-        <path d={brainShape}></path>
-      </clipPath>
       <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%">
         <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
         <feMerge>
@@ -180,10 +114,7 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
       </filter>
     </defs>
 
-    <circle cx="280" cy="244" r="232" fill="#04060e"></circle>
-    <circle cx="280" cy="244" r="232" fill={`url(#${glowId})`}></circle>
-
-    <!-- Flickering beams dispersing upward from the fractal -->
+    <!-- Flickering beams dispersing upward -->
     <g class="beams" filter="url(#soft-glow)" fill="none" stroke-linecap="round">
       {beams.map((beam) => (
         <path
@@ -196,64 +127,18 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
       ))}
     </g>
 
-    <g clip-path={`url(#${clipId})`}>
-      <!-- Brain body and bright contour -->
-      <path d={brainShape} fill={`url(#${brainFillId})`} stroke="#7dd3fc" stroke-width="1.8" opacity="0.9" filter="url(#soft-glow)"></path>
-      <g clip-path={`url(#${brainClipId})`}>
-      <!-- Magenta neural tracts -->
-      <g class="tracts" filter="url(#soft-glow)" fill="none" stroke-linecap="round">
-        {tracts.map((d, i) => (
-          <path d={d} stroke={i % 2 === 0 ? '#ec4899' : '#f43f5e'} stroke-width={i % 3 === 0 ? 2.4 : 1.6} opacity="0.7"></path>
-        ))}
-      </g>
-
-      <!-- Wireframe neural mesh -->
-      <g class="mesh" fill="none" stroke-linecap="round">
-        {mesh.map((edge, i) => (
-          <line
-            x1={edge.x1.toFixed(1)} y1={edge.y1.toFixed(1)}
-            x2={edge.x2.toFixed(1)} y2={edge.y2.toFixed(1)}
-            stroke={edge.hot ? '#67e8f9' : '#3b82f6'}
-            stroke-width={edge.hot ? 1.5 : 0.9}
-            opacity={edge.hot ? 0.85 : 0.5}
-          ></line>
-        ))}
-      </g>
-
-      <!-- Synaptic nodes -->
-      <g class="nodes">
-        {nodes.map((node, i) => (
-          <circle cx={node.x.toFixed(1)} cy={node.y.toFixed(1)} r={i % 9 === 0 ? 2.6 : 1.5} fill={i % 7 === 0 ? '#f0abfc' : '#7dd3fc'} opacity={i % 5 === 0 ? 0.95 : 0.65}></circle>
-        ))}
-      </g>
-
-      <!-- Pulsing synapses -->
-      <g class="sparks" filter="url(#soft-glow)">
-        {sparks.map((node, i) => (
-          <circle
-            class="spark"
-            cx={node.x.toFixed(1)} cy={node.y.toFixed(1)} r="2.6"
-            fill={i % 2 === 0 ? '#ffffff' : '#f0abfc'}
-            style={`--sd:${(i * 0.19).toFixed(2)}s`}
-          ></circle>
-        ))}
-      </g>
-      </g>
-    </g>
-
     <!-- Static fractal under the brain -->
     <g class="fractal" filter="url(#soft-glow)">
-      <ellipse cx={center.x} cy={center.y} rx="104" ry="44" fill={`url(#${ringGlowId})`}></ellipse>
+      <ellipse cx={center.x} cy={center.y} rx="140" ry="58" fill={`url(#${ringGlowId})`}></ellipse>
       {fractalRays.map((d, i) => (
-        <path d={d} stroke={i % 3 === 0 ? '#22d3ee' : '#3b82f6'} stroke-width="1.4" opacity="0.8" fill="none"></path>
+        <path d={d} stroke={i % 3 === 0 ? '#22d3ee' : '#3b82f6'} stroke-width="1.3" opacity="0.8" fill="none"></path>
       ))}
       {fractalNodes.map((node, i) => (
-        <circle cx={node.x.toFixed(1)} cy={node.y.toFixed(1)} r={i % 4 === 0 ? 2.4 : 1.4} fill={i % 3 === 0 ? '#f0abfc' : '#7dd3fc'} opacity="0.9"></circle>
+        <circle cx={node.x.toFixed(1)} cy={node.y.toFixed(1)} r={i % 4 === 0 ? 2.3 : 1.3} fill={i % 3 === 0 ? '#f0abfc' : '#7dd3fc'} opacity="0.9"></circle>
       ))}
-      <ellipse cx={center.x} cy={center.y} rx="16" ry="7" fill="#67e8f9" opacity="0.9"></ellipse>
     </g>
 
-    <!-- Animated rings flying around the fractal -->
+    <!-- Glowing rings flying around the platform -->
     <g class="ring-field">
       {rings.map((ring, i) => (
         <g class={`orbit orbit--${i}`} style={`--delay:${ring.delay};--dur:${ring.duration}`}>
@@ -274,43 +159,49 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
 
 <style>
   .brain-stage {
+    position: relative;
     width: 100%;
-    max-width: 560px;
+    max-width: 620px;
     margin-inline: auto;
+    aspect-ratio: 1082 / 722;
   }
 
-  .hero-art {
+  .brain-bg,
+  .brain-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .brain-bg {
+    object-fit: cover;
+  }
+
+  .brain-overlay {
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Crop (250,120,760,560) of the 1082×722 source image. */
+  .brain-float {
+    position: absolute;
+    left: 23.1%;
+    top: 16.6%;
+    width: 47.1%;
+    height: 60.9%;
+    animation: brain-float 8s ease-in-out infinite;
+  }
+
+  .brain-rotor {
     display: block;
     width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-
-  .tracts,
-  .mesh,
-  .nodes,
-  .fractal {
-    transform-box: view-box;
-    transform-origin: 280px 244px;
-  }
-
-  .tracts {
-    animation: tract-shift 14s ease-in-out infinite alternate;
-  }
-
-  .mesh {
-    animation: mesh-breathe 11s ease-in-out infinite;
-  }
-
-  .spark {
+    height: 100%;
+    object-fit: contain;
     transform-box: fill-box;
     transform-origin: center;
-    animation: spark-pulse 2.8s ease-in-out infinite;
-    animation-delay: var(--sd, 0s);
-  }
-
-  .fractal {
-    animation: fractal-glow 7s ease-in-out infinite;
+    animation: brain-spin var(--spin-dur, 30s) linear var(--spin-delay, 0s) var(--spin-dir, normal) infinite;
+    will-change: transform;
   }
 
   .beam {
@@ -323,7 +214,7 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
 
   .orbit {
     transform-box: view-box;
-    transform-origin: 280px 438px;
+    transform-origin: 540px 612px;
     animation: ring-fly var(--dur, 10s) ease-in-out infinite;
     animation-delay: var(--delay, 0s);
     will-change: transform, opacity;
@@ -338,24 +229,14 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
   .orbit--2 .ring { color: #22d3ee; }
   .orbit--3 .ring { color: #f472b6; }
 
-  @keyframes tract-shift {
-    from { transform: translateY(-3px) scale(1); opacity: 0.75; }
-    to { transform: translateY(3px) scale(1.012); opacity: 1; }
+  @keyframes brain-spin {
+    from { transform: rotate(var(--spin-start, 0deg)); }
+    to { transform: rotate(calc(var(--spin-start, 0deg) + 360deg)); }
   }
 
-  @keyframes mesh-breathe {
-    0%, 100% { transform: scale(1); opacity: 0.9; }
-    50% { transform: scale(1.018); opacity: 1; }
-  }
-
-  @keyframes spark-pulse {
-    0%, 100% { transform: scale(0.7); opacity: 0.35; }
-    50% { transform: scale(1.6); opacity: 1; }
-  }
-
-  @keyframes fractal-glow {
-    0%, 100% { opacity: 0.82; }
-    50% { opacity: 1; }
+  @keyframes brain-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
   }
 
   @keyframes beam-flicker {
@@ -375,15 +256,12 @@ const sparks = nodes.filter((_, i) => i % 13 === 0).slice(0, 26);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tracts,
-    .mesh,
-    .spark,
+    .brain-float,
+    .brain-rotor,
     .beam,
-    .fractal,
     .orbit {
       animation: none;
     }
     .beam { opacity: 0.35; }
-    .orbit { opacity: 0.7; }
   }
 </style>
