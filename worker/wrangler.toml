@@ -16,4 +16,4 @@ account_id = "56acd1a72b31b3fbcac3b925a5f7f970"
 # ZOHO_ACCOUNTS_DOMAIN / ZOHO_MAIL_DOMAIN — необязательно, по умолчанию .com
 
 [vars]
-ALLOWED_ORIGINS = "https://iva-21y.pages.dev,https://nazadnem-cyber.github.io,http://localhost:4321"
+ALLOWED_ORIGINS = "https://ivaviva.ru,https://www.ivaviva.ru,https://iva-21y.pages.dev,https://nazadnem-cyber.github.io,http://localhost:4321"
