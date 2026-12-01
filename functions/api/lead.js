@@ -1,6 +1,8 @@
 const ALLOWED_ORIGINS = [
   'https://nazadnem-cyber.github.io',
   'https://iva-21y.pages.dev',
+  'https://ivaviva.ru',
+  'https://www.ivaviva.ru',
   'http://localhost:4321',
 ];
 

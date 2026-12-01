@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-export const SITE = process.env.SITE_URL || 'https://iva-21y.pages.dev';
+export const SITE = process.env.SITE_URL || 'https://ivaviva.ru';
 
 export default defineConfig({
   site: SITE,
