@@ -206,7 +206,7 @@ function formResponse(ok) {
   });
 }
 
-const SITE_BACK = 'https://nazadnem-cyber.github.io/astro-blog-starter-template/';
+const SITE_BACK = 'https://nazadnem-cyber.github.io/iva/';
 
 export default {
   async fetch(request, env, ctx) {

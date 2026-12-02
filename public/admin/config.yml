@@ -1,12 +1,12 @@
 backend:
   name: github
-  repo: nazadnem-cyber/astro-blog-starter-template
+  repo: nazadnem-cyber/iva
   branch: main
   base_url: https://iva-oauth.nazadnem-cyber.workers.dev
   auth_endpoint: auth
 
 locale: ru
-logo_url: /favicon.svg
+logo_url: ../favicon.svg
 
 media_folder: public/uploads
 public_folder: /uploads

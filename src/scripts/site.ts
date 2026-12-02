@@ -853,7 +853,7 @@ function initForms(signal: AbortSignal): void {
 
 const WORKER_ENDPOINT = 'https://iva-lead.nazadnem.workers.dev';
 const GITHUB_DISPATCH_URL =
-  'https://api.github.com/repos/nazadnem-cyber/astro-blog-starter-template/actions/workflows/lead-to-telegram.yml/dispatches';
+  'https://api.github.com/repos/nazadnem-cyber/iva/actions/workflows/lead-to-telegram.yml/dispatches';
 // GitHub is reachable from Russian networks where Cloudflare and Telegram APIs
 // are not. A workflow dispatched here delivers the lead to Telegram server-side.
 const GITHUB_TOKEN = import.meta.env.PUBLIC_GITHUB_TOKEN ?? '';
@@ -1083,22 +1083,26 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
 
   // Primary: GitHub API. It is reachable from networks that block Cloudflare
   // and Telegram. The dispatched workflow delivers the lead server-side.
-  try {
-    const response = await fetch(GITHUB_DISPATCH_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ ref: 'main', inputs: { payload: JSON.stringify(payload) } }),
-    });
-    if (response.ok || response.status === 204) {
-      showFormPanel(form, 'success');
-      return;
+  // Skipped when no dispatch token is baked into the build, so the form does
+  // not waste a guaranteed 401 before falling back.
+  if (GITHUB_TOKEN) {
+    try {
+      const response = await fetch(GITHUB_DISPATCH_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${GITHUB_TOKEN}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: 'main', inputs: { payload: JSON.stringify(payload) } }),
+      });
+      if (response.ok || response.status === 204) {
+        showFormPanel(form, 'success');
+        return;
+      }
+    } catch {
+      // Fall back to the Worker navigation below.
     }
-  } catch {
-    // Fall back to the Worker navigation below.
   }
 
   // Fallback: top-level GET navigation to the Worker (CORS-free).

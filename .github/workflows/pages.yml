@@ -27,7 +27,7 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: https://nazadnem-cyber.github.io
-          SITE_BASE: /astro-blog-starter-template/
+          SITE_BASE: /iva/
           PUBLIC_LEAD_ENDPOINT: https://iva-lead.nazadnem.workers.dev
           PUBLIC_GITHUB_TOKEN: ${{ secrets.PUBLIC_GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3

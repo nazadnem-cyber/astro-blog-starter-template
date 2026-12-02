@@ -168,7 +168,7 @@ npx wrangler secret put TURNSTILE_SECRET
 
 Админка: `/admin/`. Конфиг: `public/admin/config.yml`.
 
-- Backend: GitHub, репозиторий `nazadnem-cyber/astro-blog-starter-template`, ветка `main`.
+- Backend: GitHub, репозиторий `nazadnem-cyber/iva`, ветка `main`.
 - Коллекции: `news` (Markdown) и `settings` (правит `src/data/site.json`).
 - Загрузки: `public/uploads` → публичный путь `/uploads`.
 - Editorial workflow выключен.
@@ -213,6 +213,28 @@ npx wrangler secret put GITHUB_CLIENT_SECRET
 6. Добавьте переменные `PUBLIC_LEAD_ENDPOINT` и, при необходимости, `PUBLIC_TURNSTILE_SITEKEY`.
 
 Деплой на `main` запускается автоматически. **Не используйте** `wrangler pages deploy` — он создаст отдельный деплой мимо Git.
+
+## GitHub Pages (основной рабочий адрес)
+
+Основной публичный адрес — `https://nazadnem-cyber.github.io/iva/`. Он собирается и публикуется
+автоматически из `main` workflow `.github/workflows/pages.yml` и не зависит от Cloudflare.
+
+- `SITE_URL=https://nazadnem-cyber.github.io`, `SITE_BASE=/iva/` — canonical, OG-теги, sitemap,
+  `robots.txt` и RSS учитывают префикс `/iva/`.
+- Заявки уходят через GitHub Actions (`lead-to-telegram.yml`), резервный путь — навигация на
+  `https://iva-lead.nazadnem.workers.dev/send` (там же редирект обратно на `/iva/`).
+- Cloudflare Pages продолжает собирать тот же `main` для домена `ivaviva.ru` — оба адреса
+  показывают один и тот же сайт.
+
+Локальная проверка сборки под GitHub Pages:
+
+```bash
+SITE_URL=https://nazadnem-cyber.github.io SITE_BASE=/iva/ npm run build
+```
+
+После деплоя проверяйте: `/iva/`, `/iva/services/`, `/iva/news/`, `/iva/rss.xml`,
+`/iva/sitemap-index.xml`, `/iva/robots.txt`, `/iva/404.html`.
+
 
 ## Что заменить перед запуском
 
