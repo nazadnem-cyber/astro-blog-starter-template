@@ -206,7 +206,7 @@ function formResponse(ok) {
   });
 }
 
-const SITE_BACK = 'https://nazadnem-cyber.github.io/iva/';
+const SITE_BACK = 'https://ivaviva.ru/';
 
 export default {
   async fetch(request, env, ctx) {

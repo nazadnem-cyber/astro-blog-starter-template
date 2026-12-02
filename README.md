@@ -216,24 +216,29 @@ npx wrangler secret put GITHUB_CLIENT_SECRET
 
 ## GitHub Pages (основной рабочий адрес)
 
-Основной публичный адрес — `https://nazadnem-cyber.github.io/iva/`. Он собирается и публикуется
-автоматически из `main` workflow `.github/workflows/pages.yml` и не зависит от Cloudflare.
+Основной публичный адрес — `https://ivaviva.ru/` (и `https://www.ivaviva.ru/`). Сайт собирается и
+публикуется автоматически из `main` workflow `.github/workflows/pages.yml`; домен подключён к
+GitHub Pages как custom domain.
 
-- `SITE_URL=https://nazadnem-cyber.github.io`, `SITE_BASE=/iva/` — canonical, OG-теги, sitemap,
-  `robots.txt` и RSS учитывают префикс `/iva/`.
+- `SITE_URL=https://ivaviva.ru`, `SITE_BASE=/` — canonical, OG-теги, sitemap, `robots.txt` и RSS
+  указывают на корень домена.
+- DNS в Cloudflare: `A @` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+  `185.199.111.153`; `CNAME www` → `nazadnem-cyber.github.io`. Обе записи **DNS only**
+  (серое облако): прокси Cloudflare для этого домена обрывает соединение в российских сетях.
 - Заявки уходят через GitHub Actions (`lead-to-telegram.yml`), резервный путь — навигация на
-  `https://iva-lead.nazadnem.workers.dev/send` (там же редирект обратно на `/iva/`).
-- Cloudflare Pages продолжает собирать тот же `main` для домена `ivaviva.ru` — оба адреса
-  показывают один и тот же сайт.
+  `https://iva-lead.nazadnem.workers.dev/send` (там же редирект обратно на `https://ivaviva.ru/`).
+- `https://nazadnem-cyber.github.io/iva/` — технический адрес проекта; при включённом custom domain
+  GitHub перенаправляет его на `https://ivaviva.ru/`.
+- Cloudflare Pages (`iva`) продолжает собирать тот же `main`, но домен на него больше не указывает.
 
-Локальная проверка сборки под GitHub Pages:
+Локальная проверка сборки под домен:
 
 ```bash
-SITE_URL=https://nazadnem-cyber.github.io SITE_BASE=/iva/ npm run build
+SITE_URL=https://ivaviva.ru SITE_BASE=/ npm run build
 ```
 
-После деплоя проверяйте: `/iva/`, `/iva/services/`, `/iva/news/`, `/iva/rss.xml`,
-`/iva/sitemap-index.xml`, `/iva/robots.txt`, `/iva/404.html`.
+После деплоя проверяйте: `/`, `/services/`, `/news/`, `/rss.xml`, `/sitemap-index.xml`,
+`/robots.txt`, `/404.html`, `/admin/`.
 
 
 ## Что заменить перед запуском

@@ -26,8 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          SITE_URL: https://nazadnem-cyber.github.io
-          SITE_BASE: /iva/
+          SITE_URL: https://ivaviva.ru
+          SITE_BASE: /
           PUBLIC_LEAD_ENDPOINT: https://iva-lead.nazadnem.workers.dev
           PUBLIC_GITHUB_TOKEN: ${{ secrets.PUBLIC_GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
