@@ -120,7 +120,7 @@ const groups = directions.map((direction) => ({
     <div class="consent-row">
       <input id={id('consent')} type="checkbox" name="consent" required aria-describedby={id('consent-error')} />
       <label for={id('consent')}>
-        Согласен с <a href={`${base}privacy/`}>политикой обработки персональных данных</a> и на обработку моих данных для ответа на заявку.
+        Даю согласие на обработку моих данных для ответа на заявку в соответствии с <a href={`${base}privacy/`}>политикой обработки персональных данных</a>.
       </label>
     </div>
     <p class="field-error" id={id('consent-error')} data-error-for="consent" aria-live="polite"></p>
