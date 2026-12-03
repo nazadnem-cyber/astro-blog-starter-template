@@ -212,7 +212,7 @@ function initScrollTop(signal: AbortSignal): void {
 
 /* --------------------------- Hummingbird Easter egg --------------------------- */
 
-const HUMMINGBIRD_PROMO = 'КАЛИБРИ';
+const HUMMINGBIRD_PROMO = 'КОЛИБРИ';
 const HUMMINGBIRD_PROMO_FLAG = 'iva-hummingbird-promo';
 const HUMMINGBIRD_TOAST_FLAG = 'iva-hummingbird-toast';
 const HUMMINGBIRD_CAUGHT_FLAG = 'iva-hummingbird-caught';
