@@ -73,8 +73,17 @@ const rings = [
 ];
 ---
 
-<div class="brain-stage">
-  <img class="brain-bg" src={`${base}brain-bg.png`} alt="" aria-hidden="true" />
+<div class="brain-stage" data-hero-art>
+  <img
+    class="brain-bg"
+    src={`${base}brain-bg.webp`}
+    width="1082"
+    height="722"
+    alt=""
+    aria-hidden="true"
+    decoding="async"
+    fetchpriority="high"
+  />
 
   <div class="brain-float" style={`--spin-dur:${spin.duration};--spin-delay:${spin.delay}`}>
     <div class="brain-shadow"></div>
@@ -88,9 +97,12 @@ const rings = [
       ].map((layer) => (
         <img
           class:list={['brain-layer', { 'brain-layer--core': layer.opacity === 1 }]}
-          src={`${base}brain-fg.png`}
+          src={`${base}brain-fg.webp`}
+          width="494"
+          height="420"
           alt=""
           aria-hidden="true"
+          decoding="async"
           style={`--z:${layer.z}px;--s:${layer.scale};--o:${layer.opacity}`}
         />
       ))}
@@ -134,8 +146,19 @@ const rings = [
       </filter>
     </defs>
 
-    <!-- Flickering beams dispersing upward -->
-    <g class="beams" filter="url(#soft-glow)" fill="none" stroke-linecap="round">
+    <!-- Flickering beams dispersing upward. The blurred copy is static so the
+         expensive SVG glow filter is rasterised once instead of every frame. -->
+    <g class="beams-glow" filter="url(#soft-glow)" fill="none" stroke-linecap="round" aria-hidden="true">
+      {beams.map((beam) => (
+        <path
+          d={beam.d}
+          stroke={`url(#${beamGradients[beam.color]})`}
+          stroke-width={(beam.width * 1.8).toFixed(1)}
+          opacity="0.5"
+        ></path>
+      ))}
+    </g>
+    <g class="beams" fill="none" stroke-linecap="round">
       {beams.map((beam) => (
         <path
           class="beam"
@@ -252,10 +275,7 @@ const rings = [
     opacity: var(--o, 1);
     transform: translateZ(var(--z, 0px)) scale(var(--s, 1));
     backface-visibility: visible;
-  }
-
-  .brain-layer {
-    filter: saturate(0.85) brightness(0.92) blur(0.6px);
+    filter: saturate(0.85) brightness(0.92);
   }
 
   .brain-layer--core {
@@ -361,5 +381,15 @@ const rings = [
       animation: none;
     }
     .beam { opacity: 0.35; }
+  }
+
+  /* Once the hero is scrolled away its decorative loops would keep the GPU
+     busy for nothing. */
+  .brain-stage[data-paused='true'] .brain-float,
+  .brain-stage[data-paused='true'] .brain-rotor,
+  .brain-stage[data-paused='true'] .brain-shadow,
+  .brain-stage[data-paused='true'] .beam,
+  .brain-stage[data-paused='true'] .orbit {
+    animation-play-state: paused;
   }
 </style>

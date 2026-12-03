@@ -44,7 +44,7 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
         </p>
 
         <h1 class="hero-anim">
-          ИТ, маркетинг и дизайн <span class="hero-accent">под ключ</span> для вашего бизнеса
+          ИТ, маркетинг и дизайн <span class="hero-accent">под ключ</span> для&nbsp;вашего бизнеса
         </h1>
 
         <p class="hero-sub hero-anim">
@@ -162,7 +162,6 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
   .hero-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(26px);
     pointer-events: none;
   }
 
@@ -176,7 +175,7 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
   }
 
   .hero-blob--2 {
-    top: 12%;
+    top: 110px;
     right: -120px;
     width: 460px;
     height: 460px;
@@ -239,6 +238,8 @@ const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    /* Keep the highlighted phrase on one line so the gradient never splits. */
+    white-space: nowrap;
   }
 
   .hero-sub {

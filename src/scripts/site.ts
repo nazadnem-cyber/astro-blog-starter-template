@@ -39,6 +39,7 @@ function init(): void {
   initScrollTop(signal);
   initHummingbird(signal);
   initSnow(signal);
+  initHeroPause(signal);
   initReveal();
   initAccordions(signal);
   initForms(signal);
@@ -286,10 +287,17 @@ function initHummingbird(signal: AbortSignal): void {
   let target = randomPoint();
   let angle = 0;
   let last = performance.now();
+  let nextFrame = 0;
+  const FRAME_MS = 1000 / 30;
   // Keep the bird flying on touch devices too; reduced-motion just slows it down.
   const motionScale = prefersReducedMotion() ? 0.45 : 1;
 
   const render = (now: number): void => {
+    if (now < nextFrame) {
+      frame = window.requestAnimationFrame(render);
+      return;
+    }
+    nextFrame = now + FRAME_MS;
     const delta = Math.min(60, now - last);
     last = now;
     const dx = target.x - x;
@@ -313,6 +321,22 @@ function initHummingbird(signal: AbortSignal): void {
   };
 
   frame = window.requestAnimationFrame(render);
+
+  // Stop the loop while the tab is in the background.
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!frame) {
+        last = performance.now();
+        nextFrame = 0;
+        frame = window.requestAnimationFrame(render);
+      }
+    },
+    { signal },
+  );
 
   const showToast = (): void => {
     if (!toast) return;
@@ -422,12 +446,15 @@ function initSnow(signal: AbortSignal): void {
   spriteContext.fillStyle = gradient;
   spriteContext.fillRect(0, 0, 64, 64);
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = 1;
   let width = 0;
   let height = 0;
   let flakes: Snowflake[] = [];
   let frame = 0;
   let last = performance.now();
+  let nextFrame = 0;
+  // Soft blurred flakes gain nothing from a 3x canvas: half the work, same look.
+  const FRAME_MS = 1000 / 30;
 
   const makeFlake = (anywhere: boolean): Snowflake => {
     const depth = Math.random();
@@ -445,7 +472,7 @@ function initSnow(signal: AbortSignal): void {
   };
 
   const build = (): void => {
-    const count = Math.round(Math.min(72, Math.max(18, (width * height) / 22000)));
+    const count = Math.round(Math.min(42, Math.max(14, (width * height) / 30000)));
     flakes = Array.from({ length: count }, () => makeFlake(true));
   };
 
@@ -461,6 +488,11 @@ function initSnow(signal: AbortSignal): void {
   };
 
   const render = (now: number): void => {
+    if (now < nextFrame) {
+      frame = window.requestAnimationFrame(render);
+      return;
+    }
+    nextFrame = now + FRAME_MS;
     const delta = Math.min(64, now - last) / 1000;
     last = now;
     context.clearRect(0, 0, width, height);
@@ -488,6 +520,7 @@ function initSnow(signal: AbortSignal): void {
   const start = (): void => {
     if (frame) return;
     last = performance.now();
+    nextFrame = 0;
     frame = window.requestAnimationFrame(render);
   };
 
@@ -510,6 +543,20 @@ function initSnow(signal: AbortSignal): void {
 
   signal.addEventListener('abort', stop, { once: true });
   start();
+}
+
+function initHeroPause(signal: AbortSignal): void {
+  const art = document.querySelector<HTMLElement>('[data-hero-art]');
+  if (!art || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      art.dataset.paused = String(!entry.isIntersecting);
+    },
+    { threshold: 0 },
+  );
+  observer.observe(art);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
 
 function initReveal(): void {
