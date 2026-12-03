@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import LeadForm from '../components/LeadForm.astro';
 import PageHero from '../components/PageHero.astro';
 import site from '../data/site.json';
-import { breadcrumbSchema, professionalServiceSchema } from '../lib/schema';
+import { breadcrumbSchema } from '../lib/schema';
 
 const baseUrl = Astro.site ?? Astro.url.origin;
 const crumbs = [
@@ -13,7 +13,7 @@ const crumbs = [
   { label: 'Контакты', href: '/contacts/' },
 ];
 
-const jsonLd = [professionalServiceSchema(baseUrl), breadcrumbSchema(baseUrl, crumbs)];
+const jsonLd = [breadcrumbSchema(baseUrl, crumbs)];
 
 const channels = [
   {
@@ -36,8 +36,8 @@ const channels = [
 ---
 
 <BaseLayout
-  title="Контакты — IVA, ИТ, маркетинг и дизайн"
-  description="Напишите в Telegram, WhatsApp, позвоните или оставьте заявку. Отвечаем в течение 15 минут, работаем круглосуточно и удалённо по всей России."
+  title="Контакты IVA — Telegram, WhatsApp, телефон и заявка"
+  description="Напишите в Telegram, WhatsApp, позвоните или оставьте заявку. Отвечаем в течение 15 минут, работаем удалённо по всей России."
   jsonLd={jsonLd}
 >
   <PageHero
@@ -178,7 +178,7 @@ const channels = [
         <div class="contact-note">
           <Icon name="lock" size={17} />
           <p>
-            Данные из формы уходят напрямую в Telegram и на почту. Мы не храним их на сервере и не используем cookie.
+            Данные из формы уходят напрямую в Telegram и на почту. Мы не храним их на сервере.
             Подробнее — в <a href={`${import.meta.env.BASE_URL}privacy/`}>политике конфиденциальности</a>.
           </p>
         </div>

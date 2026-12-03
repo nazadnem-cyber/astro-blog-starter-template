@@ -27,6 +27,14 @@ await mkdir(publicDir, { recursive: true });
 const robots = `User-agent: *
 Allow: /
 Disallow: ${basePath}admin/
+Disallow: ${basePath}api/
+
+User-agent: Yandex
+Allow: /
+Disallow: ${basePath}admin/
+Disallow: ${basePath}api/
+# Склеиваем UTM-метки и рекламные идентификаторы в один адрес
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid /
 
 Sitemap: ${site}${basePath}sitemap-index.xml
 `;

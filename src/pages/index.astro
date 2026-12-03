@@ -14,19 +14,18 @@ import WhyUs from '../components/WhyUs.astro';
 import site from '../data/site.json';
 import { directions, services } from '../data/services';
 import { faq } from '../data/faq';
-import { faqSchema, professionalServiceSchema } from '../lib/schema';
+import { faqSchema } from '../lib/schema';
 
-const baseUrl = Astro.site ?? Astro.url.origin;
 const posts = (await getCollection('news'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 
-const jsonLd = [professionalServiceSchema(baseUrl), faqSchema(faq)];
+const jsonLd = [faqSchema(faq)];
 ---
 
 <BaseLayout
-  title="IVA — ИТ, маркетинг и дизайн для малого бизнеса"
-  description="Техническая поддержка, сайты и реклама, соцсети, фирменный стиль и мерч для магазинов, кафе и локальных брендов. Отвечаем за 15 минут, работаем по договору."
+  title="ИТ-поддержка, сайты и реклама для малого бизнеса — IVA"
+  description="Техподдержка, сайты и реклама, SMM, фирменный стиль и мерч для магазинов, кафе и локальных брендов. Удалённо по всей России, ответ за 15 минут, работа по договору."
   jsonLd={jsonLd}
 >
   <section class="hero">

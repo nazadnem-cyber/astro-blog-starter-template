@@ -20,6 +20,7 @@ import MessengerWidget from '../components/MessengerWidget.astro';
 import MobileBar from '../components/MobileBar.astro';
 import ScrollTop from '../components/ScrollTop.astro';
 import Snow from '../components/Snow.astro';
+import { professionalServiceSchema, websiteSchema } from '../lib/schema';
 
 interface Props {
   title: string;
@@ -27,12 +28,17 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   publishedTime?: string;
+  modifiedTime?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description, image, type, publishedTime, noindex, jsonLd } = Astro.props;
-const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const { title, description, image, type, publishedTime, modifiedTime, noindex, jsonLd } = Astro.props;
+const baseUrl = Astro.site ?? Astro.url.origin;
+// The company and site entities are emitted on every page, so individual
+// pages only add their own page-level schema (FAQ, Article, breadcrumbs).
+const pageSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const schemas = [professionalServiceSchema(baseUrl), websiteSchema(baseUrl), ...pageSchemas];
 ---
 
 <!doctype html>
@@ -44,6 +50,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       image={image}
       type={type}
       publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
       noindex={noindex}
     />
     <ClientRouter />

@@ -30,6 +30,9 @@ jobs:
           SITE_BASE: /
           PUBLIC_LEAD_ENDPOINT: https://iva-lead.nazadnem.workers.dev
           PUBLIC_GITHUB_TOKEN: ${{ secrets.PUBLIC_GITHUB_TOKEN }}
+          PUBLIC_YANDEX_METRICA_ID: ${{ vars.PUBLIC_YANDEX_METRICA_ID }}
+          PUBLIC_YANDEX_VERIFICATION: ${{ vars.PUBLIC_YANDEX_VERIFICATION }}
+          PUBLIC_GOOGLE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_VERIFICATION }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

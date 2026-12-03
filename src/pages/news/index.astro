@@ -7,7 +7,7 @@ import Icon from '../../components/Icon.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import PageHero from '../../components/PageHero.astro';
 import site from '../../data/site.json';
-import { breadcrumbSchema } from '../../lib/schema';
+import { breadcrumbSchema, newsListSchema } from '../../lib/schema';
 
 const baseUrl = Astro.site ?? Astro.url.origin;
 const crumbs = [
@@ -20,11 +20,22 @@ const posts = (await getCollection('news')).sort(
 );
 
 const [featured, ...rest] = posts;
-const jsonLd = [breadcrumbSchema(baseUrl, crumbs)];
+const jsonLd = [
+  breadcrumbSchema(baseUrl, crumbs),
+  newsListSchema(
+    baseUrl,
+    posts.map((post) => ({
+      title: post.data.title,
+      description: post.data.description,
+      date: post.data.date,
+      slug: post.id,
+    })),
+  ),
+];
 ---
 
 <BaseLayout
-  title="Новости и заметки — IVA"
+  title="Блог IVA — об ИТ, маркетинге и дизайне для бизнеса"
   description="Практические заметки об ИТ, маркетинге и дизайне для малого бизнеса: как не переплачивать, что проверить перед запуском и какие решения работают."
   jsonLd={jsonLd}
 >

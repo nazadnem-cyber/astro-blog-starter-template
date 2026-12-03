@@ -16,7 +16,23 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/admin'),
+      // Service and legal pages that should not compete in search results.
+      filter: (page) =>
+        !page.includes('/admin') &&
+        !/\/404\/?$/.test(page) &&
+        !/\/privacy\/?$/.test(page),
+      serialize(item) {
+        const path = new URL(item.url).pathname;
+        const isHome = path === '/' || path === '';
+        const isServices = path.includes('/services');
+        const isNews = path.includes('/news');
+
+        return {
+          ...item,
+          changefreq: isHome || isNews ? 'weekly' : 'monthly',
+          priority: isHome ? 1 : isServices ? 0.9 : isNews ? 0.7 : 0.6,
+        };
+      },
     }),
   ],
 });

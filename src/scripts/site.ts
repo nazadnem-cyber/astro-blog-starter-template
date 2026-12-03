@@ -20,6 +20,56 @@ interface IvaWindow extends Window {
 
 const ivaWindow = window as IvaWindow;
 
+const METRIKA_ID = (import.meta.env.PUBLIC_YANDEX_METRICA_ID ?? '').trim();
+let metrikaFirstPage = true;
+
+interface YmWindow extends Window {
+  ym?: (...args: unknown[]) => void;
+}
+
+function reachGoal(goal: string): void {
+  if (!METRIKA_ID) return;
+  const ym = (window as YmWindow).ym;
+  if (typeof ym !== 'function') return;
+  ym(Number(METRIKA_ID), 'reachGoal', goal);
+}
+
+function trackMetrikaPageview(): void {
+  if (!METRIKA_ID) return;
+  const ym = (window as YmWindow).ym;
+  if (typeof ym !== 'function') return;
+
+  // The first page view is sent by the counter's own init call.
+  if (metrikaFirstPage) {
+    metrikaFirstPage = false;
+    return;
+  }
+
+  ym(Number(METRIKA_ID), 'hit', window.location.href, { title: document.title });
+}
+
+function initAnalytics(signal: AbortSignal): void {
+  if (!METRIKA_ID) return;
+
+  trackMetrikaPageview();
+
+  // One delegated listener covers header, footer, article CTAs and the mobile bar.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!target) return;
+
+      const href = target.getAttribute('href') ?? '';
+      if (href.startsWith('tel:')) reachGoal('phone_click');
+      else if (href.startsWith('mailto:')) reachGoal('email_click');
+      else if (href.includes('t.me/')) reachGoal('telegram_click');
+      else if (href.includes('wa.me/')) reachGoal('whatsapp_click');
+    },
+    { signal },
+  );
+}
+
 let controller: AbortController | null = null;
 let revealObserver: IntersectionObserver | null = null;
 
@@ -43,6 +93,7 @@ function init(): void {
   initReveal();
   initAccordions(signal);
   initForms(signal);
+  initAnalytics(signal);
   handleLeadRedirect();
   scrollToHash(signal);
 }
@@ -368,6 +419,7 @@ function initHummingbird(signal: AbortSignal): void {
     bird.hidden = true;
     window.sessionStorage.setItem(HUMMINGBIRD_PROMO_FLAG, '1');
     applyHummingbirdPromo();
+    reachGoal('hummingbird_caught');
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     modal.querySelector<HTMLButtonElement>('.hummingbird-close')?.focus();
@@ -385,6 +437,7 @@ function initHummingbird(signal: AbortSignal): void {
         applyHummingbirdPromo();
         window.sessionStorage.setItem(HUMMINGBIRD_TOAST_FLAG, '1');
         showToast();
+        reachGoal('promo_copy');
       });
       close();
       const href = claim.getAttribute('href');
@@ -715,6 +768,7 @@ function showFormPanel(
   if (error) error.hidden = true;
 
   setFormState(form, panelName === 'success' ? 'success' : 'idle');
+  if (panelName === 'success') reachGoal('lead_submit');
 
   if (options.scroll === false) return;
 

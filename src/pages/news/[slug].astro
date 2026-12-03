@@ -46,6 +46,25 @@ const allPosts = (await getCollection('news')).sort(
 );
 const related = allPosts.filter((post) => post.id !== entry.id).slice(0, 2);
 
+// Contextual links from an article to the services it mentions, so readers and
+// search crawlers can move from a topic page to a commercial page.
+const serviceLinks: Record<string, Array<{ label: string; href: string }>> = {
+  'ИТ': [
+    { label: 'Техническая поддержка', href: 'services/#it-support' },
+    { label: 'Создание и продвижение сайтов', href: 'services/#web-development' },
+  ],
+  'Маркетинг': [
+    { label: 'SMM', href: 'services/#smm' },
+    { label: 'SEO', href: 'services/#seo' },
+    { label: 'Продвижение на Авито', href: 'services/#avito' },
+  ],
+  'Дизайн': [
+    { label: 'Фирменный стиль и логотип', href: 'services/#branding' },
+    { label: 'Разработка и создание мерча', href: 'services/#merch' },
+  ],
+};
+const relatedServices = serviceLinks[tag] ?? [];
+
 const jsonLd = [
   articleSchema({
     baseUrl,
@@ -64,6 +83,7 @@ const jsonLd = [
   description={description}
   type="article"
   publishedTime={date.toISOString()}
+  modifiedTime={date.toISOString()}
   jsonLd={jsonLd}
 >
   <article class="article">
@@ -99,6 +119,24 @@ const jsonLd = [
         <div class="prose article-prose">
           <Content />
         </div>
+
+        {
+          relatedServices.length > 0 && (
+            <nav class="article-related" aria-label="Услуги по теме статьи">
+              <p class="article-related-label">По теме</p>
+              <ul role="list">
+                {relatedServices.map((link) => (
+                  <li>
+                    <a href={`${import.meta.env.BASE_URL}${link.href}`}>
+                      {link.label}
+                      <Icon name="arrow-right" size={15} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
 
         <div class="article-foot">
           <div class="share">
@@ -245,6 +283,48 @@ const jsonLd = [
 
   .article-prose {
     max-width: 72ch;
+  }
+
+  .article-related {
+    display: grid;
+    gap: 8px;
+    margin-top: clamp(26px, 3.6vw, 38px);
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .article-related-label {
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  .article-related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-related a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--it);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .article-related a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .article-foot {

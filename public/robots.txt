@@ -1,5 +1,13 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /api/
+
+User-agent: Yandex
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+# Склеиваем UTM-метки и рекламные идентификаторы в один адрес
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid /
 
 Sitemap: https://ivaviva.ru/sitemap-index.xml
