@@ -3,6 +3,13 @@ import site from '../data/site.json';
 import Icon from './Icon.astro';
 import LeadForm from './LeadForm.astro';
 
+interface Props {
+  /** Preselect a service in the lead form (slug). */
+  service?: string;
+}
+
+const { service } = Astro.props;
+
 const points = [
   'Ответим в течение 15 минут в рабочее время',
   'Зададим пару вопросов и назовём вилку стоимости',
@@ -50,7 +57,11 @@ const points = [
       </div>
 
       <div class="cta-form" data-reveal style="--reveal-delay: 120ms;">
-        <LeadForm heading="Оставить заявку" text="Ответим в течение 15 минут и предложим следующий шаг." />
+        <LeadForm
+          heading="Оставить заявку"
+          text="Ответим в течение 15 минут и предложим следующий шаг."
+          service={service}
+        />
       </div>
     </div>
   </div>

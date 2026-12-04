@@ -53,6 +53,14 @@ const jsonLd = [
 
 const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.soft};`;
 
+const formats: Record<string, string> = {
+  it: 'Удалённо и с выездом',
+  marketing: 'Удалённо по России',
+  design: 'Удалённо по России',
+};
+
+const format = formats[service.direction] ?? 'Удалённо по России';
+
 const trust = [
   { icon: 'file-text', text: 'Работаем по договору' },
   { icon: 'shield', text: 'Гарантия 30 дней' },
@@ -99,7 +107,7 @@ const trust = [
         </div>
         <div>
           <dt>Формат</dt>
-          <dd>Удалённо и с выездом</dd>
+          <dd>{format}</dd>
         </div>
       </dl>
 
@@ -318,7 +326,7 @@ const trust = [
     </section>
   </div>
 
-  <CtaSection />
+  <CtaSection service={service.slug} />
 </BaseLayout>
 
 <style>

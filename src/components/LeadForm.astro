@@ -7,9 +7,11 @@ interface Props {
   compact?: boolean;
   heading?: string;
   text?: string;
+  /** Slug of the service to preselect (used on service landing pages). */
+  service?: string;
 }
 
-const { compact = false, heading, text } = Astro.props;
+const { compact = false, heading, text, service: selectedService } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
 const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT ?? 'https://iva-lead.nazadnem.workers.dev').trim();
@@ -91,7 +93,7 @@ const groups = directions.map((direction) => ({
                   {group.label} — комплексно
                 </option>
                 {group.items.map((service) => (
-                  <option value={service.slug} data-label={service.title}>
+                  <option value={service.slug} data-label={service.title} selected={service.slug === selectedService}>
                     {service.title}
                   </option>
                 ))}
