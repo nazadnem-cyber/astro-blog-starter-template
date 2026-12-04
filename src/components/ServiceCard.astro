@@ -16,7 +16,7 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
 
 {
   variant === 'compact' ? (
-    <a class="service-mini" href={`${import.meta.env.BASE_URL}services/#${service.slug}`} style={accentStyle} data-reveal>
+    <a class="service-mini" href={`${import.meta.env.BASE_URL}services/${service.slug}/`} style={accentStyle} data-reveal>
       <span class="icon-tile icon-tile--sm">
         <Icon name={service.icon} size={20} />
       </span>
@@ -36,7 +36,12 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
         <span class:list={['chip', `chip--${direction.id}`]}>{direction.label}</span>
       </div>
 
-      <h3>{service.title}</h3>
+      <h3 class="service-title">
+        <a href={`${import.meta.env.BASE_URL}services/${service.slug}/`}>
+          {service.title}
+          <Icon name="arrow-up-right" size={17} />
+        </a>
+      </h3>
       <p class="service-description">{service.description}</p>
 
       <div class="service-includes">
@@ -57,10 +62,16 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
         {service.complex && <span class="complex-badge">Комплексная услуга</span>}
       </div>
 
-      <a class="btn btn--secondary btn--sm service-cta" href={`${import.meta.env.BASE_URL}contacts/?service=${service.slug}`}>
-        Обсудить задачу
-        <Icon name="arrow-right" size={17} />
-      </a>
+      <div class="service-actions">
+        <a class="btn btn--secondary btn--sm service-cta" href={`${import.meta.env.BASE_URL}contacts/?service=${service.slug}`}>
+          Обсудить задачу
+          <Icon name="arrow-right" size={17} />
+        </a>
+        <a class="service-more" href={`${import.meta.env.BASE_URL}services/${service.slug}/`}>
+          Подробнее
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
     </article>
   )
 }
@@ -179,6 +190,33 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
     font-size: clamp(1.18rem, 1.6vw, 1.34rem);
   }
 
+  .service-title a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s var(--ease);
+  }
+
+  .service-title :global(svg) {
+    flex: 0 0 auto;
+    color: var(--ink-soft);
+    opacity: 0.55;
+    transition:
+      color 0.3s var(--ease),
+      opacity 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .service-title a:hover {
+    color: var(--accent);
+  }
+
+  .service-title a:hover :global(svg) {
+    color: var(--accent);
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+
   .service-description {
     color: var(--ink-soft);
     font-size: 0.92rem;
@@ -250,14 +288,39 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
     font-weight: 600;
   }
 
-  .service-cta {
-    align-self: flex-start;
+  .service-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
     margin-top: auto;
   }
 
   .service-cta:hover {
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  .service-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .service-more :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .service-more:hover {
+    color: var(--accent);
+  }
+
+  .service-more:hover :global(svg) {
+    transform: translateX(3px);
   }
 
   @media (max-width: 560px) {
@@ -269,8 +332,15 @@ const accentStyle = `--accent: ${direction.color}; --accent-soft: ${direction.so
       padding: 22px 18px;
     }
 
-    .service-cta {
+    .service-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .service-cta,
+    .service-more {
       width: 100%;
+      justify-content: center;
     }
   }
 </style>

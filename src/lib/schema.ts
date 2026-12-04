@@ -146,7 +146,7 @@ export function servicesSchema(baseUrl: URL | string, services: Service[]): Sche
     '@type': 'ItemList',
     name: 'Услуги IVA',
     itemListElement: services.map((service, index) => {
-      const url = new URL(`${base}services/#${service.slug}`, String(baseUrl)).href;
+      const url = new URL(`${base}services/${service.slug}/`, String(baseUrl)).href;
       const price = priceValue(service.priceFrom);
 
       return {
@@ -185,6 +185,52 @@ export function servicesSchema(baseUrl: URL | string, services: Service[]): Sche
         },
       };
     }),
+  };
+}
+
+export function servicePageSchema(options: {
+  baseUrl: URL | string;
+  service: Service;
+  content: { h1: string; seoDescription: string; keywords: string[] };
+}): Schema {
+  const root = siteRoot(options.baseUrl);
+  const url = new URL(`${base}services/${options.service.slug}/`, String(options.baseUrl)).href;
+  const price = priceValue(options.service.priceFrom);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: options.service.title,
+    serviceType: options.service.title,
+    description: options.content.seoDescription,
+    url,
+    category: options.service.direction,
+    keywords: options.content.keywords.join(', '),
+    areaServed: {
+      '@type': 'Country',
+      name: site.region,
+    },
+    provider: {
+      '@type': 'ProfessionalService',
+      '@id': `${root}#organization`,
+      name: site.brand,
+      url: `${root}/`,
+      telephone: site.phoneHref,
+      email: site.email,
+    },
+    ...(price
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'RUB',
+            price,
+            description: `от ${options.service.priceFrom}`,
+            availability: 'https://schema.org/InStock',
+            url,
+          },
+        }
+      : {}),
   };
 }
 

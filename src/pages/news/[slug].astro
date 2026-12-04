@@ -50,17 +50,17 @@ const related = allPosts.filter((post) => post.id !== entry.id).slice(0, 2);
 // search crawlers can move from a topic page to a commercial page.
 const serviceLinks: Record<string, Array<{ label: string; href: string }>> = {
   'ИТ': [
-    { label: 'Техническая поддержка', href: 'services/#it-support' },
-    { label: 'Создание и продвижение сайтов', href: 'services/#web-development' },
+    { label: 'Техническая поддержка', href: 'services/it-support/' },
+    { label: 'Создание и продвижение сайтов', href: 'services/web-development/' },
   ],
   'Маркетинг': [
-    { label: 'SMM', href: 'services/#smm' },
-    { label: 'SEO', href: 'services/#seo' },
-    { label: 'Продвижение на Авито', href: 'services/#avito' },
+    { label: 'SMM', href: 'services/smm/' },
+    { label: 'SEO', href: 'services/seo/' },
+    { label: 'Продвижение на Авито', href: 'services/avito/' },
   ],
   'Дизайн': [
-    { label: 'Фирменный стиль и логотип', href: 'services/#branding' },
-    { label: 'Разработка и создание мерча', href: 'services/#merch' },
+    { label: 'Фирменный стиль и логотип', href: 'services/branding/' },
+    { label: 'Разработка и создание мерча', href: 'services/merch/' },
   ],
 };
 const relatedServices = serviceLinks[tag] ?? [];
